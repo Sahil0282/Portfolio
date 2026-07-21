@@ -1,0 +1,84 @@
+---
+/**
+ * Recognition — expedition log. A row of log cards, one per award: year +
+ * a drawn phosphor ring seal in the head, the award title, and the issuing
+ * institution as a mono annotation. Same framed/stamp visual family as the
+ * project cards; rings stroke-draw and cards rise on scroll. TODO tokens stay.
+ */
+import { recognition } from '../data';
+import Todo from './Todo.astro';
+---
+<section class="band band--tight" id="recognition" aria-labelledby="recognition-label">
+  <div class="wrap">
+    <div class="lane lane--pad" data-lane>
+    <span class="harbor" data-harbor aria-hidden="true" style="top: 0.25rem"></span>
+    <h2 class="section-label reveal" id="recognition-label">03 — RECOGNITION</h2>
+    <div class="log draw">
+      <ul class="log__grid">
+        {recognition.map(({ year, title, org, todo }, i) => (
+          <li class="log__card reveal" style={`--d:${i * 120}ms`}>
+            <div class="log__head">
+              <span class="log__year">{year}</span>
+              <svg class="log__mark" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="7" pathLength="1" style={`--d:${300 + i * 120}ms`} />
+                <circle class="log__core fade" cx="12" cy="12" r="1.8" style={`--d:${560 + i * 120}ms`} />
+              </svg>
+            </div>
+            <p class="log__title">{title}</p>
+            <p class="log__org">{org}{todo && <> <Todo value={todo} /></>}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .log__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+  }
+  .log__card {
+    border: var(--hairline);
+    border-radius: var(--radius);
+    background: rgba(8, 16, 20, 0.5);
+    padding: 18px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .log__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .log__year {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--dim);
+  }
+  .log__mark { width: 22px; height: 22px; }
+  .log__mark circle {
+    fill: none;
+    stroke: var(--phos);
+    stroke-width: 1.2;
+  }
+  .log__core { fill: var(--phos); stroke: none !important; }
+  .log__title {
+    font-size: 1.05rem;
+    line-height: 1.4;
+    font-weight: 560;
+    color: var(--ink);
+    flex: 1;
+  }
+  .log__org {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+</style>

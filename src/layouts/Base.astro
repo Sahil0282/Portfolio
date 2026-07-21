@@ -1,0 +1,413 @@
+---
+/** Base layout. Zero framework JS; one small inline script drives the whole
+    chart: gallery swap, draw/reveal-on-entry, and the boat sailing the sea
+    lane. The page is fully readable with the script disabled — every scripted
+    behavior is opt-IN (default CSS is the static, stacked, drawn chart). */
+import '../styles/global.css';
+import { site } from '../data';
+import ChartPaper from '../components/ChartPaper.astro';
+
+const title = `${site.shortName} — Full-stack developer (backend, systems, applied AI)`;
+const description =
+  'Full-stack developer in Pune working across Python, FastAPI, React and ' +
+  'applied retrieval systems. I build tools that make opaque systems legible.';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#04080a" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- The Opening Moment gate. Runs before first paint: adds html.intro
+         once per visit (sessionStorage), never under reduced motion; any
+         scroll/click/key skips straight to the settled state. Without JS the
+         class is never added and the page loads settled. -->
+    <script is:inline>
+      (() => {
+        try {
+          if (
+            !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            !sessionStorage.getItem('sd-intro')
+          ) {
+            sessionStorage.setItem('sd-intro', '1');
+            document.documentElement.classList.add('intro');
+            const done = () => document.documentElement.classList.remove('intro');
+            addEventListener('scroll', done, { once: true, passive: true });
+            addEventListener('pointerdown', done, { once: true });
+            addEventListener('keydown', done, { once: true });
+            setTimeout(done, 2400);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Preload the two fonts used above the fold: Archivo (name, body) and
+         IBM Plex Mono 400 (labels, coordinates, links). -->
+    <link
+      rel="preload"
+      href="/fonts/archivo-latin-var.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/plex-mono-400-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <!-- Open Graph. No photo, by design. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+
+    <slot name="head" />
+  </head>
+  <body>
+    <ChartPaper />
+    <slot />
+
+    <!-- Click-to-expand lightbox for project screenshots. Native <dialog>:
+         Esc + focus-trap for free; JS just sets the source and opens it. -->
+    <dialog class="lightbox" data-lightbox-dialog aria-label="Screenshot preview">
+      <button type="button" class="lightbox__close" data-lightbox-close aria-label="Close preview">✕</button>
+      <img class="lightbox__img" data-lightbox-img alt="" />
+    </dialog>
+
+    <script>
+      // The ONE script on the page.
+
+      // ── Survey insets: click a thumb to swap the figure. ──
+      document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+        const frames = gallery.querySelectorAll<HTMLElement>('[data-frame]');
+        const thumbs = gallery.querySelectorAll<HTMLElement>('[data-thumb]');
+        thumbs.forEach((thumb) => {
+          thumb.addEventListener('click', () => {
+            const i = thumb.dataset.thumb;
+            frames.forEach((f) => f.classList.toggle('is-active', f.dataset.frame === i));
+            thumbs.forEach((t) => t.setAttribute('aria-pressed', String(t === thumb)));
+          });
+        });
+      });
+
+      // ── Lightbox: click a screenshot to open the full-res image. Native
+      //    <dialog> gives Esc + focus-trap; we just wire the source. ──
+      const lb = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
+      const lbImg = lb?.querySelector<HTMLImageElement>('[data-lightbox-img]');
+      if (lb && lbImg) {
+        document.querySelectorAll<HTMLElement>('[data-lightbox]').forEach((stage) => {
+          stage.addEventListener('click', () => {
+            const active =
+              stage.querySelector<HTMLElement>('.gallery__frame.is-active') ||
+              stage.querySelector<HTMLElement>('[data-frame]');
+            const full = active?.dataset.full;
+            if (!full) return;
+            lbImg.src = full;
+            lbImg.alt = active?.dataset.alt || '';
+            lb.showModal();
+          });
+        });
+        lb.querySelector('[data-lightbox-close]')?.addEventListener('click', () => lb.close());
+        lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+        lb.addEventListener('close', () => lbImg.removeAttribute('src'));
+      }
+
+      // ── The chart draws itself: strokes (.draw) and text (.reveal) plot on
+      //    entry, once each. Transformed slides trigger this as they pan in. ──
+      const targets = document.querySelectorAll('.draw, .reveal');
+      const io = new IntersectionObserver(
+        (entries, obs) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-on');
+              obs.unobserve(e.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -12% 0px' }
+      );
+      targets.forEach((el) => io.observe(el));
+      addEventListener('pageshow', () => {
+        targets.forEach((el) => {
+          if (el.getBoundingClientRect().top < innerHeight) el.classList.add('is-on');
+        });
+      });
+
+      // ── Projects deck: one card centred, the rest fanned behind it. Advance
+      //    exactly one card at a time (arrows / dots / keyboard / swipe) on a
+      //    fixed, capped animation — never tied to scroll distance. Opt-in:
+      //    enabled at ≥900px with motion allowed; otherwise the cards stay a
+      //    plain, readable vertical stack (the no-JS / phone / reduced-motion
+      //    rendering). Runs before the boat so its resize handler fires first
+      //    (it changes the Work section height the boat then measures). ──
+      const deck = document.querySelector<HTMLElement>('[data-deck]');
+      if (deck) {
+        const stage = deck.querySelector<HTMLElement>('[data-deck-stage]');
+        const cards = [...deck.querySelectorAll<HTMLElement>('[data-card]')];
+        const dots = [...deck.querySelectorAll<HTMLElement>('[data-deck-dot]')];
+        const prevBtn = deck.querySelector<HTMLButtonElement>('[data-deck-prev]');
+        const nextBtn = deck.querySelector<HTMLButtonElement>('[data-deck-next]');
+        const curEl = deck.querySelector<HTMLElement>('[data-deck-cur]');
+        const total = cards.length;
+        const deckReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let active = 0;
+        let on = false;
+
+        const place = () => {
+          cards.forEach((card, i) => {
+            const rel = i - active;
+            let t: string, o: number, z: number;
+            if (rel === 0) {
+              t = 'translateX(-50%)'; o = 1; z = 30;
+            } else if (rel > 0) {
+              const r = Math.min(rel, 3); // deeper cards share the back slot
+              // Fan the upcoming cards up-and-right so they peek at the top and
+              // right edges — "there's more in the stack."
+              t = `translateX(calc(-50% + ${26 * r}px)) translateY(${-18 * r}px) scale(${1 - 0.05 * r}) rotate(${2 * r}deg)`;
+              o = rel === 1 ? 0.6 : rel === 2 ? 0.34 : 0;
+              z = 20 - r;
+            } else {
+              t = 'translateX(-165%) rotate(-5deg) scale(0.9)'; o = 0; z = 0; // viewed → off left
+            }
+            card.style.transform = t;
+            card.style.opacity = String(o);
+            card.style.zIndex = String(z);
+            card.setAttribute('aria-hidden', rel === 0 ? 'false' : 'true');
+            // Only the front card is reachable by tab / pointer.
+            card.querySelectorAll<HTMLElement>('a, button, [tabindex]').forEach((el) => {
+              if (rel !== 0) el.setAttribute('tabindex', '-1');
+              else if (el.getAttribute('tabindex') === '-1') el.removeAttribute('tabindex');
+            });
+          });
+          // The visible card must never be blank if its reveals never fired.
+          cards[active]?.querySelectorAll('.reveal, .draw').forEach((el) => el.classList.add('is-on'));
+          dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === active)));
+          if (curEl) curEl.textContent = String(active + 1).padStart(2, '0');
+          // Disabling an arrow that holds focus would blur it and drop keyboard
+          // control out of the deck — hand focus to the other arrow first.
+          const nextHadFocus = document.activeElement === nextBtn;
+          const prevHadFocus = document.activeElement === prevBtn;
+          if (prevBtn) prevBtn.disabled = active === 0;
+          if (nextBtn) nextBtn.disabled = active === total - 1;
+          if (nextHadFocus && nextBtn?.disabled && prevBtn && !prevBtn.disabled) prevBtn.focus();
+          else if (prevHadFocus && prevBtn?.disabled && nextBtn && !nextBtn.disabled) nextBtn.focus();
+        };
+
+        const go = (i: number) => { active = Math.max(0, Math.min(total - 1, i)); place(); };
+
+        const clearInline = () => {
+          cards.forEach((card) => {
+            card.style.transform = '';
+            card.style.opacity = '';
+            card.style.zIndex = '';
+            card.removeAttribute('aria-hidden');
+            card.querySelectorAll<HTMLElement>('[tabindex="-1"]').forEach((el) => el.removeAttribute('tabindex'));
+          });
+        };
+
+        const sync = () => {
+          const shouldOn = innerWidth >= 900 && !deckReduced;
+          if (shouldOn === on) { if (on) place(); return; }
+          on = shouldOn;
+          deck.classList.toggle('deck--on', on);
+          if (on) place(); else clearInline();
+        };
+
+        prevBtn?.addEventListener('click', () => go(active - 1));
+        nextBtn?.addEventListener('click', () => go(active + 1));
+        dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+        deck.addEventListener('keydown', (e) => {
+          if (!on) return;
+          if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1); }
+          else if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1); }
+        });
+        // Swipe / click-drag on the stage — one step per gesture.
+        let sx = 0, swiping = false;
+        stage?.addEventListener('pointerdown', (e) => { if (!on) return; sx = e.clientX; swiping = true; });
+        addEventListener('pointerup', (e) => {
+          if (!swiping) return;
+          swiping = false;
+          const dx = e.clientX - sx;
+          if (Math.abs(dx) > 44) go(active + (dx < 0 ? 1 : -1));
+        });
+
+        sync();
+        addEventListener('resize', sync);
+      }
+
+      // ── Contact form: post to Web3Forms, show inline status (no page nav).
+      //    Native action is the belt-and-braces fallback if this handler
+      //    fails; JS-off users get the mailto via @media (scripting: none). ──
+      const cform = document.querySelector<HTMLFormElement>('[data-contact-form]');
+      const cstatus = document.querySelector<HTMLElement>('[data-contact-status]');
+      if (cform && cstatus) {
+        cform.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = cform.querySelector('button');
+          const setStatus = (msg: string, kind?: 'ok' | 'err') => {
+            cstatus.textContent = msg;
+            cstatus.removeAttribute('data-ok');
+            cstatus.removeAttribute('data-err');
+            if (kind === 'ok') cstatus.setAttribute('data-ok', '');
+            if (kind === 'err') cstatus.setAttribute('data-err', '');
+          };
+          setStatus('Sending…');
+          if (btn) btn.disabled = true;
+          try {
+            const res = await fetch('https://api.web3forms.com/submit', {
+              method: 'POST',
+              headers: { Accept: 'application/json' },
+              body: new FormData(cform),
+            });
+            const json = await res.json();
+            if (json.success) {
+              setStatus('Message sent — thanks. I’ll reply soon.', 'ok');
+              cform.reset();
+            } else {
+              setStatus('Could not send. Please email me directly.', 'err');
+            }
+          } catch {
+            setStatus('Network error. Please email me directly.', 'err');
+          }
+          if (btn) btn.disabled = false;
+        });
+      }
+
+      // ── The sea lane: the boat sails down the reserved route column from the
+      //    hero through Work / Skills / Recognition, then docks at Contact.
+      //    Opt-in — without this script the boat simply moors in the hero.
+      //    Skipped under reduced motion. ──
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const boat = document.querySelector<HTMLElement>('[data-boat]');
+      const mount = document.querySelector<HTMLElement>('[data-boat-mount]');
+      const dockEl = document.querySelector<HTMLElement>('[data-dock]');
+
+      if (!reduced && boat && mount) {
+        let vw = 0, vh = 0, wide = false;
+        let startX = 0, startY = 0; // boat mount centre, document coords
+        let maxScroll = 0;
+        let dockX = 0, dockY = 0;
+        let bw = 0, bh = 0;
+        let lastBX = 0, lastBY = 0; // previous boat position — drives the wake
+        let moveT: ReturnType<typeof setTimeout> | undefined;
+
+        // Lane geometry: from the first harbor to the last, in document coords.
+        let harbors: { x: number; y: number }[] = [];
+        let laneTop = 0, laneBottom = 0, laneX = 0;
+
+        const clamp01 = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t);
+        const ss = (t: number) => { const c = clamp01(t); return c * c * (3 - 2 * c); };
+        const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+        const measure = () => {
+          vw = innerWidth;
+          vh = innerHeight;
+          if (vw === 0 || vh === 0) {
+            // Transient zero viewport (prerender/bfcache/pane init) — try
+            // again next frame rather than locking in a bogus layout mode.
+            requestAnimationFrame(() => { measure(); frame(); });
+            return;
+          }
+          wide = vw >= 900;
+          const m = mount.getBoundingClientRect();
+          startX = m.left + m.width / 2;
+          startY = m.top + m.height / 2 + scrollY;
+          bw = boat.offsetWidth;
+          bh = boat.offsetHeight;
+          harbors = [...document.querySelectorAll<HTMLElement>('[data-harbor]')].map((el) => {
+            const r = el.getBoundingClientRect();
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2 + scrollY };
+          });
+          if (harbors.length) {
+            laneTop = harbors[0].y;
+            laneBottom = harbors[harbors.length - 1].y;
+            laneX = harbors[0].x;
+          }
+          if (dockEl) {
+            const d = dockEl.getBoundingClientRect();
+            dockX = d.left + d.width / 2;
+            dockY = d.top + d.height / 2 + scrollY;
+          }
+          maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+        };
+
+        const frame = () => {
+          ticking = false;
+          const sy = scrollY;
+          let x: number, y: number, rot = 0, scale = 1;
+
+          if (wide && harbors.length) {
+            const approach = laneTop - vh * 0.85;          // where casting-off begins
+            const t2 = ss((sy - (maxScroll - 420)) / 420); // docking (unchanged pattern)
+            if (sy < approach || !laneBottom) {
+              x = startX; y = startY - sy; rot = 0; scale = 1;          // moored in hero
+            } else {
+              const p = clamp01((sy - approach) / Math.max(1, (laneBottom - vh * 0.4) - approach));
+              const castT = ss(clamp01((sy - approach) / (vh * 0.7)));
+              const laneY = lerp(laneTop, laneBottom, p) - sy;           // viewport coords
+              x = lerp(startX, laneX + Math.sin(p * Math.PI * 4) * 6, castT);
+              y = lerp(startY - sy, laneY, castT);
+              rot = Math.cos(p * Math.PI * 4) * 1.4;
+              scale = lerp(1, 0.82, castT);
+            }
+            if (t2 > 0) {                                   // final leg: lane → dock
+              x = lerp(x, dockX, t2);
+              y = lerp(y, dockY - sy - 26, t2);
+              rot = rot * (1 - t2);
+              scale = lerp(scale, 1, t2);
+            }
+          } else {
+            // Narrow viewports: no lane — the boat rises to a top-starboard
+            // lane (above the content flow), then docks at the completed chart.
+            const t = ss(sy / Math.max(1, vh * 0.9));
+            let px = lerp(startX, vw * 0.84, t);
+            let py = lerp(startY - sy, vh * 0.07, t);
+            const t2 = ss((sy - (maxScroll - 380)) / 380);
+            x = lerp(px, dockX, t2);
+            y = lerp(py, dockY - sy - 20, t2);
+            rot = 0;
+          }
+          boat.style.transform =
+            `translate3d(${(x - bw / 2).toFixed(2)}px, ${(y - bh * 0.68).toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+          // Heel lags the lean via a slow CSS transition — the roll.
+          boat.style.setProperty('--heel', `${(rot * 0.55).toFixed(2)}deg`);
+          // Wake: only while actually under way (position changed on screen,
+          // not merely riding along with the page scroll), with a short decay.
+          const moved = Math.abs(x - lastBX) + Math.abs(y - lastBY) > 0.8;
+          lastBX = x; lastBY = y;
+          if (moved) {
+            boat.classList.add('is-moving');
+            clearTimeout(moveT);
+            moveT = setTimeout(() => boat.classList.remove('is-moving'), 350);
+          }
+        };
+
+        let ticking = false;
+        const onScroll = () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(frame);
+          }
+        };
+
+        measure();
+        frame();
+        boat.classList.add('boat--sail');
+        addEventListener('scroll', onScroll, { passive: true });
+        addEventListener('resize', () => { measure(); frame(); });
+        addEventListener('load', () => { measure(); frame(); });
+        // Image + font heights settle document coords — re-measure once ready.
+        document.fonts?.ready.then(() => { measure(); frame(); });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,122 @@
+---
+/**
+ * Skills — the instrument legend. Every skill is a real technology mark in the
+ * site's phosphor palette, sorted into three labelled zones (LANGUAGES,
+ * BACKEND & WEB, DATA & INFRA) so the whole stack is legible at a glance — no
+ * tabs, no animation gating, no illegible scatter. Each zone is a caption + a
+ * grid of framed icon cells; cells rise and fade in on scroll, one after
+ * another, and light to phosphor on hover.
+ *
+ * No-JS / reduced-motion: every cell renders static and readable (the global
+ * .reveal fallbacks). Icons come from src/lib/icons.ts at build time.
+ */
+import { skills } from '../data';
+import { icons } from '../lib/icons';
+
+const nn = (n: number) => String(n).padStart(2, '0');
+---
+<section class="band band--tight" id="skills" aria-labelledby="skills-label">
+  <div class="wrap">
+    <div class="lane lane--pad" data-lane>
+      <span class="harbor" data-harbor aria-hidden="true" style="top: 0.25rem"></span>
+      <h2 class="section-label reveal" id="skills-label">02 — SKILLS</h2>
+
+      <div class="kits">
+        {skills.map((g) => (
+          <section class="kit" aria-labelledby={`kit-${g.id}`}>
+            <p class="kit__cap reveal" id={`kit-${g.id}`}>
+              <span class="kit__tick" aria-hidden="true"></span>
+              {g.label}
+              <span class="kit__count">{nn(g.items.length)} ENTRIES</span>
+            </p>
+            <ul class="kit__grid">
+              {g.items.map((name, i) => (
+                <li class="kit__cell reveal" style={`--d:${i * 45}ms`}>
+                  <span class="kit__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor" set:html={icons[name] ?? ''}></svg>
+                  </span>
+                  <span class="kit__name">{name}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .kits { display: flex; flex-direction: column; gap: 2.75rem; }
+
+  /* Zone caption: a mono legend header with a phosphor tick and an entry-count
+     read out on the far right — an instrument-panel label. */
+  .kit__cap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .kit__tick { width: 26px; height: 1px; background: var(--phos); flex: none; }
+  .kit__count { margin-left: auto; font-size: 10px; letter-spacing: 0.12em; color: var(--phos-dim); }
+
+  /* The legend grid: framed cells that flow and wrap. */
+  .kit__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 10px;
+  }
+  .kit__cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+    padding: 18px 10px 14px;
+    border: var(--hairline);
+    border-radius: var(--radius);
+    background: rgba(8, 16, 20, 0.4);
+    /* First two segments = the scroll reveal (matches the global .reveal
+       timing); the rest = the hover lift. Declared together so neither
+       transition clobbers the other. */
+    transition:
+      opacity 500ms ease var(--d, 0ms),
+      transform 500ms ease var(--d, 0ms),
+      border-color 160ms ease,
+      background 160ms ease;
+  }
+  .kit__icon svg {
+    width: 26px;
+    height: 26px;
+    color: var(--phos-dim);
+    transition: color 160ms ease;
+  }
+  .kit__name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--dim);
+    text-align: center;
+    transition: color 160ms ease;
+  }
+  .kit__cell:hover {
+    border-color: var(--phos-dim);
+    background: rgba(63, 224, 201, 0.05);
+  }
+  .kit__cell:hover .kit__icon svg { color: var(--phos); }
+  .kit__cell:hover .kit__name { color: var(--ink); }
+
+  @media (max-width: 480px) {
+    .kit__grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+    .kit__cell { padding: 15px 8px 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kit__cell { transition: border-color 160ms ease, background 160ms ease; }
+    .kit__icon svg, .kit__name { transition: color 160ms ease; }
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+/**
+ * Renders a value that may be an unresolved TODO token.
+ * If it's a TODO(...) token → visible amber placeholder.
+ * Otherwise → the plain text. Never invents a value. (SPEC.md §0)
+ */
+import { isTodo, todoText } from '../data';
+
+interface Props {
+  value: string;
+}
+const { value } = Astro.props;
+---
+{isTodo(value)
+  ? <span class="todo" role="note" aria-label={`Unresolved: ${todoText(value)}`}>[TODO: {todoText(value)}]</span>
+  : <>{value}</>
+}

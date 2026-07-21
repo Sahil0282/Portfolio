@@ -1,0 +1,176 @@
+---
+/**
+ * Surveyed Work — a card deck. One project card is centred and fully legible;
+ * the next ones peek out behind it, fanned, so it reads as "there's more in the
+ * stack." Arrow / dot / keyboard / swipe controls advance exactly ONE card at a
+ * time on a fixed, capped animation — never tied to scroll distance, so 3
+ * projects and 12 navigate identically. A live index (NN / TOTAL + dots) always
+ * says where you are.
+ *
+ * Fully driven by the `projects` array. The deck is opt-in (JS adds .deck--on
+ * at ≥900px, motion allowed); without it — no JS, reduced motion, phones — the
+ * cards render as a plain readable vertical stack and the controls hide. The
+ * reserved sea-lane column still runs down the left; the boat descends it.
+ *
+ * Adding a project = one object in src/data.ts. Cards, dots and index derive
+ * from the array.
+ */
+import { projects } from '../data';
+import Island from './Island.astro';
+
+const N = projects.length;
+const nn = (n: number) => String(n).padStart(2, '0');
+---
+<section class="band" id="work" aria-labelledby="work-label">
+  <div class="wrap">
+    <h2 class="section-label reveal" id="work-label">01 — WORK · {N} PROJECTS</h2>
+
+    <div class="lane lane--pad" data-lane>
+      <span class="harbor" data-harbor aria-hidden="true" style="top: 0.9rem"></span>
+
+      <div class="deck" data-deck aria-roledescription="carousel" aria-label="Projects">
+        <div class="deck__stage" data-deck-stage>
+          {projects.map((project, index) => (
+            <div
+              class="deck__card"
+              data-card={String(index)}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${N} — ${project.title}`}
+            >
+              <Island project={project} index={index} />
+            </div>
+          ))}
+        </div>
+
+        <div class="deck__controls" data-deck-controls>
+          <button class="deck__arrow" data-deck-prev type="button" aria-label="Previous project">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
+          </button>
+
+          <div class="deck__meter">
+            <p class="deck__index">
+              <b data-deck-cur>01</b><span class="deck__index-sep">/</span><span>{nn(N)}</span>
+            </p>
+            <div class="deck__dots" role="tablist" aria-label="Choose a project">
+              {projects.map((p, i) => (
+                <button
+                  class="deck__dot"
+                  data-deck-dot={String(i)}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  aria-label={`${i + 1} — ${p.title}`}
+                ></button>
+              ))}
+            </div>
+          </div>
+
+          <button class="deck__arrow" data-deck-next type="button" aria-label="Next project">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .deck { --peek: 40px; --card-h: 470px; }
+
+  /* ── Default = the readable fallback: cards stacked in normal flow, controls
+       hidden. This IS the no-JS / reduced-motion / phone rendering. ── */
+  .deck__stage { display: flex; flex-direction: column; gap: 1.25rem; }
+  .deck__card { min-width: 0; }
+  .deck__controls { display: none; }
+
+  /* ── Deck active (JS adds .deck--on at ≥900px, motion allowed). ── */
+  .deck--on .deck__stage {
+    display: block;
+    position: relative;
+    height: calc(var(--card-h) + var(--peek));
+    padding-top: var(--peek);
+    overflow: hidden;
+  }
+  .deck--on .deck__card {
+    position: absolute;
+    top: var(--peek);
+    left: 50%;
+    width: min(100%, 900px);
+    height: var(--card-h);
+    transform-origin: top center;
+    transition:
+      transform 460ms cubic-bezier(0.33, 0, 0.2, 1),
+      opacity 460ms ease;
+    will-change: transform, opacity;
+  }
+  .deck--on .deck__card > :global(.island) { height: 100%; overflow: hidden; }
+
+  .deck--on .deck__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    margin-top: 1.75rem;
+  }
+  .deck__arrow {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 1px solid var(--phos-dim);
+    border-radius: 50%;
+    color: var(--phos);
+    cursor: pointer;
+    flex: none;
+    transition: border-color 140ms ease, background 140ms ease, opacity 140ms ease;
+  }
+  .deck__arrow svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .deck__arrow:hover { border-color: var(--phos); background: color-mix(in srgb, var(--phos) 8%, transparent); }
+  .deck__arrow:disabled { opacity: 0.32; cursor: default; }
+
+  .deck__meter { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .deck__index {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--dim);
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .deck__index b { color: var(--phos); font-weight: 500; font-size: 15px; }
+  .deck__index-sep { color: var(--line); }
+
+  .deck__dots { display: flex; gap: 2px; }
+  /* 24px hit target (WCAG 2.5.8) with an 8px visual dot drawn inside. */
+  .deck__dot {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .deck__dot::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--phos-dim);
+    border-radius: 50%;
+    transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+  }
+  .deck__dot:hover::before { border-color: var(--phos); }
+  .deck__dot[aria-selected='true']::before {
+    background: var(--phos);
+    border-color: var(--phos);
+    transform: scale(1.18);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .deck--on .deck__card { transition: none; }
+  }
+</style>

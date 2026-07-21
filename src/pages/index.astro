@@ -1,0 +1,19 @@
+---
+/** The one page. Landmark order: header (hero), main (projects, skills,
+    recognition), footer (contact). One <h1> — the name. */
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Projects from '../components/Projects.astro';
+import Skills from '../components/Skills.astro';
+import Recognition from '../components/Recognition.astro';
+import Contact from '../components/Contact.astro';
+---
+<Base>
+  <Hero />
+  <main>
+    <Projects />
+    <Skills />
+    <Recognition />
+  </main>
+  <Contact />
+</Base>

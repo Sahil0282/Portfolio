@@ -1,0 +1,172 @@
+---
+/** Hero — about Sahil, not the projects. Opens on near-empty "uncharted"
+    black: just the graticule, coordinates, name, one line, links, compass.
+    Everything plots itself in over ~2s via CSS-only load animations. */
+import { hero } from '../data';
+import Compass from './Compass.astro';
+import Boat from './Boat.astro';
+---
+<header class="hero">
+  <div class="wrap hero__grid">
+    <div class="hero__main">
+      <p class="hero__eyebrow a-appear" style="--dl:1400ms">{hero.eyebrow}</p>
+      <h1 class="hero__name a-rise" style="--dl:1480ms">{hero.name}</h1>
+      <p class="hero__line a-rise" style="--dl:1560ms">
+        I build tools that make opaque systems <em class="hero__legible">legible<svg class="hero__stroke" viewBox="0 0 120 10"
+          preserveAspectRatio="none" aria-hidden="true"><path pathLength="1"
+          class="a-draw" d="M 2 6 C 30 2, 62 9, 90 4 S 112 3, 118 6"
+          style="--dl:2050ms; animation-duration: 700ms" /></svg></em>.
+      </p>
+      <dl class="hero__facts a-rise" style="--dl:1640ms">
+        {hero.facts.map((f) => (
+          <div class="hero__fact">
+            <dt>{f.k}</dt>
+            <dd>{f.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <div class="hero__aside">
+      <Compass />
+      <div class="hero__water">
+        <Boat />
+        <svg class="swell a-appear" viewBox="0 0 56 16" aria-hidden="true" style="--sd:1200ms; --dl:950ms">
+          <path d="M 2 5 Q 9 0.5 16 5 T 30 5" />
+          <path d="M 20 12 Q 27 7.5 34 12 T 48 12" />
+        </svg>
+      </div>
+    </div>
+  </div>
+  <p class="hero__cue a-appear" style="--dl:2050ms" aria-hidden="true">
+    <span class="hero__cue-line"></span>SCROLL
+  </p>
+</header>
+
+<style>
+  .hero {
+    min-height: 92svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    padding-block: clamp(4rem, 9vh, 7rem) 5.5rem;
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3rem 5rem;
+    align-items: center;
+  }
+
+  .hero__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--dim);
+    margin-bottom: 2.75rem;
+  }
+
+  .hero__name {
+    font-size: var(--fs-hero);
+    line-height: 1.02;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+
+  .hero__line {
+    margin-top: 1.75rem;
+    font-size: clamp(1.5rem, 2.7vw, 1.95rem);
+    line-height: 1.28;
+    font-weight: 560;
+    letter-spacing: -0.018em;
+    max-width: 26ch;
+  }
+  .hero__legible {
+    font-style: normal;
+    color: var(--phos);
+    position: relative;
+    display: inline-block;
+  }
+  .hero__stroke {
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    bottom: -0.28em;
+    width: calc(100% + 4px);
+    height: 0.32em;
+    overflow: visible;
+  }
+  .hero__stroke path {
+    fill: none;
+    stroke: var(--phos);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .hero__facts {
+    margin-top: 2.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 58ch;
+  }
+  .hero__fact {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    gap: 0 1.25rem;
+    align-items: baseline;
+  }
+  .hero__fact dt {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--dim);
+  }
+  .hero__fact dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .hero__aside { justify-self: end; }
+  .hero__water {
+    margin-top: 2.2rem;
+    display: flex;
+    align-items: flex-end;
+    gap: 1.6rem;
+  }
+  .hero__water .swell { margin-bottom: 14px; }
+
+  .hero__cue {
+    position: absolute;
+    bottom: 1.6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero__cue-line {
+    width: 1px;
+    height: 34px;
+    background: var(--phos-dim);
+  }
+
+  @media (max-width: 860px) {
+    .hero { min-height: auto; }
+    .hero__grid { grid-template-columns: 1fr; }
+    .hero__aside { justify-self: start; margin-top: 1rem; }
+    .hero__cue { display: none; }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+/**
+ * Hero compass rose. Draws itself on load via CSS animations (works with JS
+ * disabled; collapses under prefers-reduced-motion). The orange centre dot +
+ * "YOU ARE HERE" is one of the page's few --flare uses.
+ */
+import { site } from '../data';
+
+// Tick ring: 24 ticks, longer at the cardinals. Built at compile time.
+const ticks: string[] = [];
+for (let i = 0; i < 24; i++) {
+  const a = (i / 24) * Math.PI * 2 - Math.PI / 2;
+  const cardinal = i % 6 === 0;
+  const r1 = cardinal ? 86 : 92;
+  const r2 = 100;
+  const f = (v: number) => v.toFixed(1);
+  ticks.push(
+    `M ${f(Math.cos(a) * r1)} ${f(Math.sin(a) * r1)} L ${f(Math.cos(a) * r2)} ${f(Math.sin(a) * r2)}`,
+  );
+}
+const tickPath = ticks.join(' ');
+const cardinals = [
+  { t: 'N', x: 0, y: -103 },
+  { t: 'E', x: 107, y: 4.5 },
+  { t: 'S', x: 0, y: 112 },
+  { t: 'W', x: -107, y: 4.5 },
+];
+---
+<figure class="compass" aria-hidden="true">
+  <svg viewBox="-118 -118 236 236" fill="none" stroke-linecap="square">
+    <circle r="100" pathLength="1" class="a-draw c-ring" style="--dl:400ms" />
+    <circle r="84" pathLength="1" class="a-draw c-ring c-ring--in" style="--dl:550ms" />
+    <path d={tickPath} pathLength="1" class="a-draw c-ticks" style="--dl:700ms; animation-duration: 900ms" />
+    <line x1="-56" y1="0" x2="56" y2="0" class="c-cross a-appear" style="--dl:1250ms" />
+    <line x1="0" y1="-44" x2="0" y2="44" pathLength="1" class="a-draw c-needle" style="--dl:1250ms" />
+    <path d="M -5 -36 L 0 -46 L 5 -36" pathLength="1" class="a-draw c-needle" style="--dl:1500ms" />
+    {cardinals.map(({ t, x, y }) => (
+      <text x={x} y={y} text-anchor="middle" class="c-card a-appear" style="--dl:1550ms">{t}</text>
+    ))}
+    <circle r="3.2" class="c-centre a-appear" style="--dl:1650ms" />
+  </svg>
+  <figcaption class="compass__cap">
+    <p class="compass__coords a-appear" style="--dl:1750ms">{site.coords}</p>
+  </figcaption>
+</figure>
+
+<style>
+  .compass { width: min(280px, 60vw); }
+  .compass svg { width: 100%; height: auto; }
+
+  .c-ring { stroke: var(--phos-dim); stroke-width: 1.25; }
+  .c-ring--in { stroke: var(--line); stroke-width: 1; }
+  .c-ticks { stroke: var(--phos-dim); stroke-width: 1; }
+  .c-needle { stroke: var(--phos); stroke-width: 1.5; }
+  .c-cross { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+  .c-card {
+    fill: var(--dim);
+    stroke: none;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .c-centre { fill: var(--phos-dim); stroke: none; }
+
+  .compass__cap { margin-top: 1.1rem; }
+  .compass__coords {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--dim);
+  }
+</style>
