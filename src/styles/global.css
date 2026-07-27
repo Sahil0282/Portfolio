@@ -254,8 +254,13 @@ body > * { position: relative; }
 .stamp--phos .stamp__value { color: var(--phos); }
 .stamp__rule { height: 1px; background: var(--line); }
 
-/* ── Lightbox (native <dialog>): full-res screenshot, dimmed page behind. ── */
+/* ── Lightbox (native <dialog>): full-res screenshot, dimmed page behind. ──
+   Pinned to the VIEWPORT explicitly: without this Chrome lays the dialog out
+   `position: absolute` at the top of the document, so opening it while
+   scrolled down showed it far above the fold. */
 .lightbox {
+  position: fixed;
+  inset: 0;
   border: 0;
   padding: 0;
   background: transparent;
@@ -265,6 +270,7 @@ body > * { position: relative; }
   height: 100%;
   margin: 0;
   overflow: hidden;
+  overscroll-behavior: contain; /* wheel over the preview never moves the page */
 }
 .lightbox[open] {
   display: flex;
@@ -316,8 +322,19 @@ body > * { position: relative; }
 /* Opacity floors at 0.001, not 0: content still counts as painted (no LCP
    delay) while being visually invisible during the entrance. */
 @keyframes draw-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes rise { from { opacity: 0.001; transform: translateY(10px); } }
+@keyframes rise { from { opacity: 0.001; transform: translateY(16px); } }
 @keyframes appear { from { opacity: 0.001; } }
+
+/* One shared "settle" curve — a smooth, premium deceleration (ease-out-expo
+   family). Everything that draws or rises in uses it, so the whole chart moves
+   as one system.
+   And one "glide" — a gentle S-curve for the project deck's page-turn: eases
+   in softly, travels visibly, settles long. Settle front-loads motion (good
+   for reveals); glide spreads it out (good for a card you WATCH move). */
+:root {
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glide: cubic-bezier(0.45, 0.05, 0.15, 1);
+}
 
 /* ── The Opening Moment ─────────────────────────────────────────────────────
    Plays once per visit: a tiny head script adds html.intro (sessionStorage-
@@ -331,10 +348,10 @@ body > * { position: relative; }
   stroke-dashoffset: 0;
 }
 html.intro .a-draw {
-  animation: draw-in 900ms cubic-bezier(0.33, 0, 0.2, 1) var(--dl, 0ms) backwards;
+  animation: draw-in 1050ms var(--ease-settle) var(--dl, 0ms) backwards;
 }
-html.intro .a-rise { animation: rise 480ms ease var(--dl, 0ms) backwards; }
-html.intro .a-appear { animation: appear 600ms ease var(--dl, 0ms) backwards; }
+html.intro .a-rise { animation: rise 640ms var(--ease-settle) var(--dl, 0ms) backwards; }
+html.intro .a-appear { animation: appear 760ms ease var(--dl, 0ms) backwards; }
 /* The world assembles around the boat at ~0.8s: chart paper + graticule. */
 html.intro .paper { animation: appear 700ms ease 800ms backwards; }
 html.intro body::before { animation: appear 700ms ease 800ms backwards; }
@@ -343,7 +360,7 @@ html.intro body::before { animation: appear 700ms ease 800ms backwards; }
 .draw :is(path, circle, line, polyline):not(.dashed) {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 1100ms cubic-bezier(0.33, 0, 0.2, 1) var(--d, 0ms);
+  transition: stroke-dashoffset 1150ms var(--ease-settle) var(--d, 0ms);
 }
 .draw.is-on :is(path, circle, line, polyline):not(.dashed) { stroke-dashoffset: 0; }
 
@@ -351,7 +368,7 @@ html.intro body::before { animation: appear 700ms ease 800ms backwards; }
 .draw .dashed,
 .draw .fade {
   opacity: 0;
-  transition: opacity 700ms ease var(--d, 0ms);
+  transition: opacity 820ms ease var(--d, 0ms);
 }
 .draw.is-on .dashed,
 .draw.is-on .fade { opacity: 1; }
@@ -360,15 +377,15 @@ html.intro body::before { animation: appear 700ms ease 800ms backwards; }
 .draw .grow {
   transform: scaleY(0);
   transform-origin: top center;
-  transition: transform 900ms cubic-bezier(0.33, 0, 0.2, 1) var(--d, 0ms);
+  transition: transform 950ms var(--ease-settle) var(--d, 0ms);
 }
 .draw.is-on .grow { transform: scaleY(1); }
 
-/* Text blocks surface up 10px on entry. */
+/* Text blocks surface up on entry — a smooth, seamless rise. */
 .reveal {
   opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 500ms ease var(--d, 0ms), transform 500ms ease var(--d, 0ms);
+  transform: translateY(16px);
+  transition: opacity 680ms var(--ease-settle) var(--d, 0ms), transform 680ms var(--ease-settle) var(--d, 0ms);
 }
 .reveal.is-on { opacity: 1; transform: none; }
 

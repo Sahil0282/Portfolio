@@ -58,6 +58,17 @@ export const hero = {
   ],
 };
 
+// ── Hero chart furniture — the opening sheet's margin apparatus: a title
+//    cartouche (bottom-right) and a scale bar (bottom-left). Place + surveyor
+//    are derived from `site` in the component; only the chart-specific strings
+//    live here. "THE APPROACHES" / "SOUNDINGS IN METRES" are chart vocabulary. ─
+export const chart = {
+  no: '001',
+  surveyed: '2026',
+  note: 'SOUNDINGS IN METRES',
+  scale: '1:50 000',
+};
+
 // ── Projects ───────────────────────────────────────────────────────────────
 export type ProjectImage = {
   label: string; // short caption of the one screen this shows

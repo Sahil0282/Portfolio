@@ -84,8 +84,8 @@ const nn = (n: number) => String(n).padStart(2, '0');
        timing); the rest = the hover lift. Declared together so neither
        transition clobbers the other. */
     transition:
-      opacity 500ms ease var(--d, 0ms),
-      transform 500ms ease var(--d, 0ms),
+      opacity 680ms var(--ease-settle) var(--d, 0ms),
+      transform 680ms var(--ease-settle) var(--d, 0ms),
       border-color 160ms ease,
       background 160ms ease;
   }

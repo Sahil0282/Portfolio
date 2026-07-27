@@ -122,15 +122,16 @@ const description =
       }
 
       // ── The chart draws itself: strokes (.draw) and text (.reveal) plot on
-      //    entry, once each. Transformed slides trigger this as they pan in. ──
+      //    entry. It REPLAYS: an element re-arms once it has left downward (is
+      //    back below the fold), so scrolling to the top and back down redraws
+      //    the whole chart again. Elements that leave upward stay drawn, so
+      //    content above the reader never flickers. ──
       const targets = document.querySelectorAll('.draw, .reveal');
       const io = new IntersectionObserver(
-        (entries, obs) => {
+        (entries) => {
           for (const e of entries) {
-            if (e.isIntersecting) {
-              e.target.classList.add('is-on');
-              obs.unobserve(e.target);
-            }
+            if (e.isIntersecting) e.target.classList.add('is-on');
+            else if (e.boundingClientRect.top > 0) e.target.classList.remove('is-on');
           }
         },
         { rootMargin: '0px 0px -12% 0px' }
@@ -164,19 +165,18 @@ const description =
 
         const place = () => {
           cards.forEach((card, i) => {
-            const rel = i - active;
+            // CIRCULAR: 0 = front, 1..n-1 = fanned behind. There is no "viewed"
+            // state — on advance the front card glides to the BACK of the fan
+            // (a hand of cards cycling), so the deck loops endlessly.
+            const rel = (i - active + total) % total;
             let t: string, o: number, z: number;
             if (rel === 0) {
-              t = 'translateX(-50%)'; o = 1; z = 30;
-            } else if (rel > 0) {
-              const r = Math.min(rel, 3); // deeper cards share the back slot
-              // Fan the upcoming cards up-and-right so they peek at the top and
-              // right edges — "there's more in the stack."
-              t = `translateX(calc(-50% + ${26 * r}px)) translateY(${-18 * r}px) scale(${1 - 0.05 * r}) rotate(${2 * r}deg)`;
-              o = rel === 1 ? 0.6 : rel === 2 ? 0.34 : 0;
-              z = 20 - r;
+              t = 'translateX(-50%) translateY(0) scale(1)'; o = 1; z = 30;
             } else {
-              t = 'translateX(-165%) rotate(-5deg) scale(0.9)'; o = 0; z = 0; // viewed → off left
+              const r = Math.min(rel, 3); // deeper cards share the back slot
+              t = `translateX(calc(-50% + ${16 * r}px)) translateY(${-15 * r}px) scale(${1 - 0.05 * r}) rotate(${1.4 * r}deg)`;
+              o = rel === 1 ? 0.55 : rel === 2 ? 0.28 : 0;
+              z = 20 - r;
             }
             card.style.transform = t;
             card.style.opacity = String(o);
@@ -192,17 +192,17 @@ const description =
           cards[active]?.querySelectorAll('.reveal, .draw').forEach((el) => el.classList.add('is-on'));
           dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === active)));
           if (curEl) curEl.textContent = String(active + 1).padStart(2, '0');
-          // Disabling an arrow that holds focus would blur it and drop keyboard
-          // control out of the deck — hand focus to the other arrow first.
-          const nextHadFocus = document.activeElement === nextBtn;
-          const prevHadFocus = document.activeElement === prevBtn;
-          if (prevBtn) prevBtn.disabled = active === 0;
-          if (nextBtn) nextBtn.disabled = active === total - 1;
-          if (nextHadFocus && nextBtn?.disabled && prevBtn && !prevBtn.disabled) prevBtn.focus();
-          else if (prevHadFocus && prevBtn?.disabled && nextBtn && !nextBtn.disabled) nextBtn.focus();
         };
 
-        const go = (i: number) => { active = Math.max(0, Math.min(total - 1, i)); place(); };
+        // Wraps: past the last card loops to the first (and vice versa) — the
+        // deck has no ends, so the arrows never disable. Every flip also stirs
+        // the boat's wake (deck:cycle) — while the wheel is leafing the deck the
+        // page holds still, and a dead-still ship beside it read as broken.
+        const go = (i: number) => {
+          active = ((i % total) + total) % total;
+          place();
+          dispatchEvent(new CustomEvent('deck:cycle'));
+        };
 
         const clearInline = () => {
           cards.forEach((card) => {
@@ -239,6 +239,30 @@ const description =
           const dx = e.clientX - sx;
           if (Math.abs(dx) > 44) go(active + (dx < 0 ? 1 : -1));
         });
+
+        // ── Scroll-to-cycle, cursor-scoped and ENDLESS: while the POINTER is
+        //    over the card, every scroll gesture flips one project — down cycles
+        //    forward, up cycles back, wrapping past either end forever; the
+        //    front card glides to the back of the deck. The cursor position is
+        //    the ONLY mode switch: move it off the card — into the margins —
+        //    and the same wheel drives the page again. One card per gesture,
+        //    paced to the glide. Arrows / dots / keys / swipe still work. ──
+        let wheelLock = false;
+        addEventListener('wheel', (e) => {
+          if (!on || !stage || total < 2) return;
+          if (lb?.open) return;         // lightbox up — never flip the deck under it
+          if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // horizontal — ignore
+          const r = stage.getBoundingClientRect();
+          const overCard =
+            e.clientX >= r.left && e.clientX <= r.right &&
+            e.clientY >= r.top && e.clientY <= r.bottom;
+          if (!overCard) return;        // pointer off the card → page scrolls
+          e.preventDefault();           // over it → the scroll cycles the deck
+          if (wheelLock) return;        // one card per gesture, paced to the anim
+          wheelLock = true;
+          go(active + (e.deltaY > 0 ? 1 : -1));
+          setTimeout(() => { wheelLock = false; }, 950);
+        }, { passive: false });
 
         sync();
         addEventListener('resize', sync);
@@ -403,6 +427,13 @@ const description =
         frame();
         boat.classList.add('boat--sail');
         addEventListener('scroll', onScroll, { passive: true });
+        // Deck flips freeze the page, so the ship gets no scroll motion — churn
+        // its wake instead, so it holds station rather than looking frozen.
+        addEventListener('deck:cycle', () => {
+          boat.classList.add('is-moving');
+          clearTimeout(moveT);
+          moveT = setTimeout(() => boat.classList.remove('is-moving'), 900);
+        });
         addEventListener('resize', () => { measure(); frame(); });
         addEventListener('load', () => { measure(); frame(); });
         // Image + font heights settle document coords — re-measure once ready.

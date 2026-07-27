@@ -1,11 +1,13 @@
 ---
 /**
- * Surveyed Work — a card deck. One project card is centred and fully legible;
- * the next ones peek out behind it, fanned, so it reads as "there's more in the
- * stack." Arrow / dot / keyboard / swipe controls advance exactly ONE card at a
- * time on a fixed, capped animation — never tied to scroll distance, so 3
- * projects and 12 navigate identically. A live index (NN / TOTAL + dots) always
- * says where you are.
+ * Surveyed Work — a circular card deck. One project card is centred and fully
+ * legible; the rest fan out behind it. Advancing sends the front card gliding
+ * to the BACK of the fan — the deck loops endlessly in both directions, like
+ * cycling a hand of cards. Scroll over the card leafs through it (cursor off
+ * the card = the page scrolls); arrows / dots / keyboard / swipe do the same.
+ * One card per gesture on a fixed glide — never tied to scroll distance, so 3
+ * projects and 12 navigate identically. A live index (NN / TOTAL + dots)
+ * always says where you are.
  *
  * Fully driven by the `projects` array. The deck is opt-in (JS adds .deck--on
  * at ≥900px, motion allowed); without it — no JS, reduced motion, phones — the
@@ -76,7 +78,7 @@ const nn = (n: number) => String(n).padStart(2, '0');
 </section>
 
 <style>
-  .deck { --peek: 40px; --card-h: 470px; }
+  .deck { --peek: 42px; --card-h: 516px; }
 
   /* ── Default = the readable fallback: cards stacked in normal flow, controls
        hidden. This IS the no-JS / reduced-motion / phone rendering. ── */
@@ -96,12 +98,14 @@ const nn = (n: number) => String(n).padStart(2, '0');
     position: absolute;
     top: var(--peek);
     left: 50%;
-    width: min(100%, 900px);
+    width: min(100%, 1040px);
     height: var(--card-h);
     transform-origin: top center;
+    /* Page-turn feel: the glide S-curve makes the card VISIBLY travel — soft
+       start, long settle — instead of the settle curve's near-instant snap. */
     transition:
-      transform 460ms cubic-bezier(0.33, 0, 0.2, 1),
-      opacity 460ms ease;
+      transform 850ms var(--ease-glide),
+      opacity 700ms ease;
     will-change: transform, opacity;
   }
   .deck--on .deck__card > :global(.island) { height: 100%; overflow: hidden; }

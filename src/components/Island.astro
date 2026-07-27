@@ -173,15 +173,15 @@ const artifactHtml = project.artifact
   /* ── The card: record (left) + media (right), framed. ── */
   .island {
     display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-    gap: clamp(1.5rem, 3vw, 2.75rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 3.2vw, 3rem);
     align-items: stretch;
     border: var(--hairline);
     border-radius: var(--radius);
     /* Opaque: in the deck, cards overlap — the front one must fully cover the
        cards fanned behind it, which only peek at their top edges. */
     background: #070d11;
-    padding: 26px 28px;
+    padding: 30px 36px;
   }
 
   /* ── The record ── */
@@ -240,11 +240,14 @@ const artifactHtml = project.artifact
     gap: 1.1rem 2rem;
   }
 
-  .island__media { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  /* Media is centred and capped so a bigger card does NOT enlarge the
+     screenshot / terminal — they keep their comfortable, framed size. */
+  .island__media { min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 
   /* ── Terminal ── */
   .terminal {
-    max-width: 100%;
+    max-width: 540px;
+    width: 100%;
     background: var(--panel);
     border: var(--hairline);
     border-radius: var(--radius);
@@ -280,7 +283,7 @@ const artifactHtml = project.artifact
 
   /* ── Gallery: each screenshot sits on a BRIGHT matte card that floats above
        the dark chart — a framed photo, not a dark smudge on dark. ── */
-  .gallery { margin: 0; }
+  .gallery { margin: 0; max-width: 470px; width: 100%; }
   .browser {
     max-width: 100%;
     background: #e9edef;
@@ -419,13 +422,13 @@ const artifactHtml = project.artifact
   @media (min-width: 900px) {
     .island__desc {
       display: -webkit-box;
-      -webkit-line-clamp: 4;
+      -webkit-line-clamp: 5;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
     .island__role {
       display: -webkit-box;
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: 4;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
