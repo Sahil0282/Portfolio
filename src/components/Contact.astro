@@ -5,7 +5,7 @@
  * drawn through them, and the dock the boat parks on. Derived entirely from
  * the `projects` array. Then the real email, links, coordinates. No form.
  */
-import { site, projects, WEB3FORMS_ACCESS_KEY } from '../data';
+import { site, projects } from '../data';
 import { makeIsland } from '../lib/island';
 import ChartLinks from './ChartLinks.astro';
 
@@ -97,11 +97,7 @@ const links = [
           <p class="contact__meta">PUNE, INDIA · {site.coords} · UTC+5:30</p>
         </div>
 
-        <form class="cform" data-contact-form action="https://api.web3forms.com/submit" method="POST">
-          <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
-          <input type="hidden" name="subject" value="Portfolio — new message" />
-          <input type="hidden" name="from_name" value="Sahil Dhawane portfolio" />
-          <input type="checkbox" name="botcheck" class="cform__hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <form class="cform" data-contact-form>
           <div class="cform__grid">
             <label class="cform__field">
               <span class="cform__label">NAME</span>

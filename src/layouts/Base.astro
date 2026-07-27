@@ -71,6 +71,16 @@ const description =
     <meta property="og:description" content={description} />
 
     <slot name="head" />
+
+    <!-- EmailJS SDK — loaded in <head> so it is available when the contact
+         form submit handler fires (which is in the body script below). -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" is:inline></script>
+    <script is:inline>
+      (function(){
+        // Public key from EmailJS dashboard (safe to expose — it is not a secret).
+        emailjs.init({ publicKey: 'bwDAnOMeY4uOGzrgI' });
+      })();
+    </script>
   </head>
   <body>
     <ChartPaper />
@@ -268,16 +278,15 @@ const description =
         addEventListener('resize', sync);
       }
 
-      // ── Contact form: post to Web3Forms, show inline status (no page nav).
-      //    Native action is the belt-and-braces fallback if this handler
-      //    fails; JS-off users get the mailto via @media (scripting: none). ──
-      const cform = document.querySelector<HTMLFormElement>('[data-contact-form]');
-      const cstatus = document.querySelector<HTMLElement>('[data-contact-status]');
+      // ── Contact form: send via EmailJS (client-side, no backend needed).
+      //    JS-off users get the mailto via @media (scripting: none). ──
+      const cform = document.querySelector('[data-contact-form]');
+      const cstatus = document.querySelector('[data-contact-status]');
       if (cform && cstatus) {
-        cform.addEventListener('submit', async (e) => {
+        cform.addEventListener('submit', async function(e) {
           e.preventDefault();
           const btn = cform.querySelector('button');
-          const setStatus = (msg: string, kind?: 'ok' | 'err') => {
+          const setStatus = function(msg, kind) {
             cstatus.textContent = msg;
             cstatus.removeAttribute('data-ok');
             cstatus.removeAttribute('data-err');
@@ -287,20 +296,25 @@ const description =
           setStatus('Sending…');
           if (btn) btn.disabled = true;
           try {
-            const res = await fetch('https://api.web3forms.com/submit', {
-              method: 'POST',
-              headers: { Accept: 'application/json' },
-              body: new FormData(cform),
-            });
-            const json = await res.json();
-            if (json.success) {
-              setStatus('Message sent — thanks. I’ll reply soon.', 'ok');
-              cform.reset();
-            } else {
-              setStatus('Could not send. Please email me directly.', 'err');
-            }
-          } catch {
-            setStatus('Network error. Please email me directly.', 'err');
+            // EmailJS service / template IDs — configured in EmailJS dashboard.
+            // Template variables:
+            //   {{from_name}}  ← name input
+            //   {{from_email}} ← email input
+            //   {{message}}    ← message textarea
+            await emailjs.send(
+              'service_re3j98f',
+              'template_83kyaxz',
+              {
+                from_name:  cform.querySelector('[name="name"]').value,
+                from_email: cform.querySelector('[name="email"]').value,
+                message:    cform.querySelector('[name="message"]').value,
+              }
+            );
+            setStatus("Message sent — thanks. I'll reply soon.", 'ok');
+            cform.reset();
+          } catch(err) {
+            console.error('EmailJS error:', err);
+            setStatus('Could not send. Please email me directly.', 'err');
           }
           if (btn) btn.disabled = false;
         });
