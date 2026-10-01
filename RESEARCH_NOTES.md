@@ -83,3 +83,56 @@ No designs or assets are copied from any source.
 - **Zell Liew, responsive typography** — https://zellwk.com/blog/responsive-typography/
   Let line height and the space scale follow the type size. Rhythm is a
   guide, not pixel law.
+
+## Accessibility craft (round 2)
+
+- **Sara Soueidan, accessible focus indicators** — https://www.sarasoueidan.com/blog/focus-indicators/
+  Indicators need an area of at least a 2 px perimeter and 3:1 against
+  adjacent colours, and 3:1 between focused and unfocused states. A two-tone
+  ring (inner and outer) survives any background. Use an offset for
+  breathing room. Test in forced-colours mode.
+  → *Here:* the 2 px vermilion ring at a 3 px offset clears 3:1 on paper,
+  ink, tints and coloured bands (verified by screenshot in cycle 3).
+  Forced-colours mode is still to check.
+- **WCAG 2.4.11 Focus Not Obscured (Minimum), AA** —
+  https://www.allaccessible.org/blog/wcag-2411-focus-not-obscured-minimum-implementation-guide
+  A sticky header must never fully cover the focused element.
+  `scroll-padding-top` set to the header height is the usual fix.
+  → *Here:* `scroll-padding-top: 5.5rem`, and the nav hides on scroll down.
+  The Tab walk found no obscured stops.
+- **W3C, Understanding 2.4.7 Focus Visible** — https://w3c.github.io/wcag/understanding/focus-visible.html
+  `:focus-visible` gives keyboard users a ring without showing it on mouse
+  clicks.
+
+## Case studies (round 2)
+
+- **How to write developer case studies recruiters understand (DEV)** —
+  https://dev.to/brianyoung/how-to-write-developer-project-case-studies-recruiters-can-actually-understand-4oe4
+  Project → my role → contribution → challenges → architecture →
+  technologies → result, in 300–600 useful words. Use active verbs, state the
+  role explicitly, and never invent metrics.
+  → *Here:* the case studies follow problem → role → approach → result, with
+  role and stack in the header meta. Check the word counts.
+- **UX case-study structure / recruiter logic (uxfol.io and others)** —
+  https://blog.uxfol.io/ux-case-study-structure/
+  Recruiters scan for impact. Put role, goal and key outcome in an overview
+  at the top, so the page can be skimmed in 60–90 s.
+  → *Here:* the summary, role and stack are at the top. The key numbers come
+  after a large cover, below the fold on desktop. Candidate cycle.
+
+## Typography details (round 2)
+
+- **WebKit, "Better typography with text-wrap: pretty"** —
+  https://webkit.org/blog/16547/better-typography-with-text-wrap-pretty/
+  `pretty` reworks only the last lines of a paragraph to avoid orphans and
+  bad rag. `balance` is for headings only.
+  → *Here:* `p, li, dd, figcaption { text-wrap: pretty }` and headings use
+  `balance` already. Headlines that need identical wrapping in two copies
+  force `wrap` (cycle-3 fix in the earlier pass).
+- **A List Apart, "Web typography: numerals"** —
+  https://alistapart.com/article/web-typography-numerals/
+  Tabular lining figures for data that changes or aligns; oldstyle figures
+  sit better in running text.
+  → *Here:* metrics and counters use tabular lining figures (no layout shift
+  while counting). Running text uses the font's default lining figures,
+  which suits Newsreader's display role.

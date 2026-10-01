@@ -227,6 +227,35 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
     gap: var(--s-2) var(--s-6);
     margin-top: var(--s-6);
   }
+  /* Phones: the profiles are primary taps, so they become a 2×2 grid of
+     48px outlined buttons instead of 22px-tall underlined text. */
+  @media (max-width: 47.99em) {
+    .contact__links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+    .contact__links .link {
+      justify-content: space-between;
+      width: 100%;
+      min-height: 3rem;
+      padding: 0 var(--s-4);
+      border: 1px solid var(--line-2);
+      border-radius: var(--r-2);
+      transition:
+        border-color var(--dur-1) ease,
+        background-color var(--dur-1) ease,
+        scale var(--dur-2) var(--ease-spring);
+    }
+    .contact__links .link::before,
+    .contact__links .link::after {
+      display: none;
+    }
+    .contact__links .link:active {
+      background: var(--bg-2);
+      border-color: var(--fg-3);
+    }
+  }
 
   /* ── Form ─────────────────────────────────────────────────────────────── */
   .cform {

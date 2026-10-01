@@ -55,18 +55,15 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 03:06 IST
-- **Finished:** backups, task file, log, research round 1, cycles 1–2.
-- **In progress:** nothing half-done; the working tree is clean after the
-  cycle-2 commit.
-- **Next steps:** research round 2 (typography details, focus/keyboard,
-  touch targets, social cards, 404s, case-study structure), then:
-  1. Review the case-study pages as a recruiter in 20 seconds: is the result
-     visible before the long prose?
-  2. Keyboard-only pass over every page (focus order, visible focus on dark
-     ink chapters, skip link).
-  3. Fresh look at unusual widths (1024, 1366, 2560) and slow-network
-     loading.
+- **Time of last update:** 03:14 IST
+- **Finished:** backups, task file, log, research rounds 1–2, cycles 1–3.
+- **In progress:** nothing half-done (clean tree after the cycle-3 commit).
+- **Next steps:**
+  1. Write MORNING_REPORT.md v1 (it must exist even if the night ends early).
+  2. Cycle 4 candidates: case-study skim test (the result visible before the
+     long prose? research suggests an overview box: role, goal, outcome);
+     unusual widths (1024, 1366, 2560); slow-network first paint;
+     forced-colors / high-contrast mode.
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
   end of the session).
 
@@ -116,3 +113,29 @@ task asks (harmless timestamps).
 - **Checks:** 45/45 tests pass (the PDF is covered by the link test), contrast
   passes. Lighthouse: home desktop 100/100/100/100, mobile 98/100/100/100;
   RepoExplorer desktop 100 ×4, mobile 99/100/100/100; CLS 0.
+
+### Cycle 3 — keyboard audit; profile links become real buttons on phones (03:07–03:14)
+
+- **Audit (no code needed):** I scripted a Tab walk through home, case study
+  and work index in both themes, recording every focus stop.
+  - Focus order is logical everywhere (skip link → nav → hero → content →
+    contact → footer).
+  - Every control has a visible ring, and nothing focused is hidden under the
+    fixed nav (WCAG 2.4.11).
+  - Rings stay visible on the dark sections, tinted rows and coloured
+    next-project bands (checked visually,
+    `screenshots/overnight/03-keyboard-focus-audit-*`).
+  - Text links are 22 px tall. They pass WCAG 2.5.8 through its spacing
+    exception, which is why Lighthouse doesn't flag them.
+- **Change:** on phones, the contact section's GitHub, LinkedIn, LeetCode and
+  Résumé links become a 2×2 grid of 48 px outlined buttons, replacing four
+  22 px underlined links that wrapped as three plus one.
+- **Why:** these are primary taps, and 68% of first views are on mobile
+  (Sites Placed). Comfortable touch targets are ≥ 44–48 px. Focus-indicator
+  guidance came from Sara Soueidan (focus indicators) and WCAG 2.4.11 / 2.4.13
+  write-ups (see RESEARCH_NOTES.md).
+- **Result:** clearly better at 375. Unchanged at 768+, where all four fit on
+  one line. Screenshot: `screenshots/overnight/03-contact-profile-buttons-mobile.webp`.
+- **Checks:** 45/45 tests, contrast passes. Lighthouse: home 99/100/100/100
+  mobile and 100 ×4 desktop; about 99/100/100/100 mobile and 100 ×4 desktop;
+  CLS 0.
