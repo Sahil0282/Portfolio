@@ -36,6 +36,9 @@ const { project, index, total, next } = Astro.props;
 const p = project.data;
 const nn = (n: number) => String(n).padStart(2, '0');
 const nextIndex = (index + 1) % total;
+// The headline number joins the overview at the top (recruiters scan for the
+// outcome first); the numbers band further down carries the rest.
+const [headline, ...moreMetrics] = p.metrics;
 // Full-size cover for the lightbox (the scene shows it framed and smaller).
 const coverFull = p.cover ? await getImage({ src: p.cover.src, width: Math.min(p.cover.src.width, 2400), format: 'webp' }) : null;
 
@@ -93,7 +96,17 @@ const jsonLd = {
       <p class="cs-question" data-enter="rise" style="--d:240ms">{p.question}</p>
 
       <div class="cs-intro">
-        <p class="cs-summary lead" data-enter="rise" style="--d:360ms">{p.summary}</p>
+        <div class="cs-lead">
+          <p class="cs-summary lead" data-enter="rise" style="--d:360ms">{p.summary}</p>
+          {headline && (
+            <div class="cs-outcome" data-enter="rise" style="--d:420ms" data-x="div.outcome">
+              <p class="cs-outcome__k mono">{p.title}, in one number</p>
+              <MetricValue value={headline.value} class="cs-outcome__v" />
+              <p class="cs-outcome__label">{headline.label}</p>
+              {headline.note && <p class="cs-outcome__note mono">{headline.note}</p>}
+            </div>
+          )}
+        </div>
         <dl class="cs-meta" data-enter="rise" style="--d:440ms" data-x="dl.meta">
           <div>
             <dt class="mono subtle">Role</dt>
@@ -146,10 +159,11 @@ const jsonLd = {
       </figcaption>
     </figure>
 
-    <section class="cs-numbers container" aria-label="Key numbers">
+    {moreMetrics.length > 0 && (
+    <section class="cs-numbers container" aria-label="More numbers">
       <ul class="cs-numbers__list" role="list" data-reveal-group>
         <li class="cs-numbers__rule" aria-hidden="true" data-r="rule"></li>
-        {p.metrics.map((m, i) => (
+        {moreMetrics.map((m, i) => (
           <li class="cs-num" data-r="rise" style={`--d:${120 + i * 90}ms`} data-x="li.metric">
             <MetricValue value={m.value} class="cs-num__value" />
             <p class="cs-num__label">{m.label}</p>
@@ -158,6 +172,7 @@ const jsonLd = {
         ))}
       </ul>
     </section>
+    )}
 
     <div class="cs-body container">
       <aside class="cs-toc" aria-label="On this page">
@@ -288,7 +303,7 @@ const jsonLd = {
     .cs-intro {
       grid-template-columns: repeat(12, minmax(0, 1fr));
     }
-    .cs-summary {
+    .cs-lead {
       grid-column: 1 / span 5;
     }
     .cs-meta {
@@ -299,8 +314,47 @@ const jsonLd = {
     color: var(--fg);
     max-width: 38ch;
   }
+  /* The overview's headline number, ruled in the project colour like the
+     metrics on the home page cards. */
+  .cs-outcome {
+    position: relative;
+    margin-top: var(--s-7);
+    padding-top: var(--s-5);
+    max-width: 30rem;
+  }
+  .cs-outcome::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--p-strong), var(--p-line) 70%, transparent);
+  }
+  .cs-outcome__k {
+    color: var(--p-ink);
+    margin-bottom: var(--s-3);
+  }
+  .cs-outcome :global(.cs-outcome__v) {
+    font-family: var(--ff-display);
+    font-size: clamp(3rem, 2rem + 3.4vw, 5.25rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    color: var(--p-ink);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .cs-outcome__label {
+    margin-top: var(--s-3);
+    color: var(--fg-2);
+  }
+  .cs-outcome__note {
+    margin-top: var(--s-2);
+    color: var(--fg-3);
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
   .cs-meta {
     display: grid;
+    align-content: start;
+    align-self: start;
     margin: 0;
     border-top: var(--hair);
   }
@@ -396,9 +450,6 @@ const jsonLd = {
     letter-spacing: -0.03em;
     color: var(--p-ink);
   }
-  .cs-num :global(.mv__arrow) {
-    color: var(--p-bright);
-  }
   .cs-num__label {
     margin-top: var(--s-3);
     color: var(--fg-2);
@@ -430,7 +481,7 @@ const jsonLd = {
     display: none;
   }
   .cs-sections,
-  .cs-summary,
+  .cs-lead,
   .cs-meta,
   .cs-cover {
     min-width: 0;

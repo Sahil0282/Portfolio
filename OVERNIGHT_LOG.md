@@ -55,15 +55,16 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 03:14 IST
-- **Finished:** backups, task file, log, research rounds 1–2, cycles 1–3.
-- **In progress:** nothing half-done (clean tree after the cycle-3 commit).
+- **Time of last update:** 03:21 IST
+- **Finished:** backups, task file, log, research rounds 1–2, cycles 1–4,
+  morning report v1.
+- **In progress:** nothing half-done (clean tree after the cycle-4 commit).
 - **Next steps:**
-  1. Write MORNING_REPORT.md v1 (it must exist even if the night ends early).
-  2. Cycle 4 candidates: case-study skim test (the result visible before the
-     long prose? research suggests an overview box: role, goal, outcome);
-     unusual widths (1024, 1366, 2560); slow-network first paint;
-     forced-colors / high-contrast mode.
+  1. Creative-director review of the whole site (every few cycles).
+  2. Cycle 5 candidates: unusual widths (1024, 1366, 2560); forced-colours
+     (high-contrast) mode; slow-network first paint (fonts swapping, images
+     developing); the about page's skills table vs the stack map (possible
+     redundancy).
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
   end of the session).
 
@@ -139,3 +140,25 @@ task asks (harmless timestamps).
 - **Checks:** 45/45 tests, contrast passes. Lighthouse: home 99/100/100/100
   mobile and 100 ×4 desktop; about 99/100/100/100 mobile and 100 ×4 desktop;
   CLS 0.
+
+### Cycle 4 — case studies lead with their outcome (03:14–03:21)
+
+- **Change:** each case study's overview, beside role/when/stack/links, now
+  carries the project's headline number ("RepoExplorer, in one number:
+  40% → 65% Hit@5"), ruled in the project colour. It fills the empty space
+  under the summary. The numbers band further down now shows only the other
+  figures, so nothing repeats.
+- **Fix found on the way:** metric arrows were always site-vermilion. A
+  specificity tie meant the per-project overrides never won (home cards, work
+  index, case studies). The arrow now uses `--p-strong` in one place, giving
+  the project colour, graphics-safe ≥ 3:1. Three dead overrides were removed.
+- **Why:** recruiters scan for impact and want role, goal and outcome at the
+  top of a case study (uxfol.io; DEV case-study guide). Before, the key
+  number was below a large cover, about 1.5 screens down on desktop.
+- **Result:** clearly better. The outcome is in the first screen at 1920 and
+  at the fold at 1440. On phones it reads in order: what → the number → the
+  details. Screenshots: `screenshots/overnight/04-*`.
+- **Checks:** 45/45 tests, contrast passes. Lighthouse: all three case
+  studies 99/100/100/100 mobile and 100 ×4 desktop; work 99 mobile, 100
+  desktop; home 98 mobile (the cycle-1 simulation artefact), 100 desktop;
+  CLS 0 everywhere.

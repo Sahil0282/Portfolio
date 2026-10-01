@@ -34,11 +34,13 @@ const countable = parts.length === 1 && (value.match(/\d[\d,.]*/g) ?? []).length
     font-variant-numeric: lining-nums tabular-nums;
     white-space: nowrap;
   }
+  /* Drawn in the project colour inside a .p-scope (graphics-safe variant,
+     ≥ 3:1 on paper); the site accent everywhere else. */
   .mv :global(.mv__arrow) {
     width: 0.62em;
     height: 0.62em;
     stroke-width: 1.5;
-    color: var(--accent);
+    color: var(--p-strong);
     margin-inline: 0.06em;
   }
 </style>
