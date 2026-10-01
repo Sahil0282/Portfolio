@@ -156,6 +156,26 @@ import HeroContent from './HeroContent.astro';
     color: var(--fg);
     font-variant-numeric: lining-nums;
   }
+  /* Project names: the work, named in the first screen. Each is underlined
+     in its own project colour: the colour system starts here. */
+  .hero :global(.hero__proj) {
+    color: var(--fg);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in oklab, var(--p) 55%, transparent);
+    text-decoration-thickness: 0.075em;
+    text-underline-offset: 0.2em;
+    text-decoration-skip-ink: auto;
+    transition:
+      text-decoration-color var(--dur-2) ease,
+      text-decoration-thickness var(--dur-2) var(--ease-out),
+      color var(--dur-1) ease;
+  }
+  .hero :global(a.hero__proj:hover),
+  .hero :global(a.hero__proj:focus-visible) {
+    color: var(--p-ink);
+    text-decoration-color: var(--p-strong);
+    text-decoration-thickness: 0.14em;
+  }
   .hero :global(.hero__facts) {
     display: grid;
     gap: var(--s-3);

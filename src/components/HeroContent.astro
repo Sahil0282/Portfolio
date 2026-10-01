@@ -7,6 +7,7 @@
 import LensHeadline from './LensHeadline.astro';
 import Icon from './Icon.astro';
 import { hero, profile } from '../data/profile';
+import { allProjects } from '../lib/projects';
 
 interface Props {
   variant: 'surface' | 'xray';
@@ -14,6 +15,7 @@ interface Props {
 const { variant } = Astro.props;
 const x = variant === 'xray';
 const xl = (label: string) => (x ? label : undefined); // x-ray labels only on the copy
+const projects = new Map((await allProjects()).map((p) => [p.id, p]));
 ---
 <div class:list={['hero__frame', x && 'hero__frame--xray']}>
   <div class="hero__content container">
@@ -45,9 +47,18 @@ const xl = (label: string) => (x ? label : undefined); // x-ray labels only on t
 
     <div class="hero__below">
       <p class="hero__lede hero-anim" style="--a:1" data-xl={xl('p.lede · Newsreader 400 · 22/31')}>
-        A RAG assistant that explains any public GitHub repo. A CLI that shows exactly where a Docker image’s bytes
-        go. An ML engine that scored <span class="hero__num">16,312</span> highway segments. I work end to end, from
-        the retrieval pipeline to the last pixel.
+        {hero.lede.map((part) => {
+          if (typeof part === 'string') return part;
+          if ('strong' in part) return <span class="hero__num">{part.strong}</span>;
+          const p = projects.get(part.project);
+          if (!p) return part.project;
+          // The x-ray copy is inert; it gets the same box without a second link.
+          return x ? (
+            <span class="hero__proj" style={`--p:${p.data.accent}`}>{p.data.title}</span>
+          ) : (
+            <a class="hero__proj p-scope" href={`/work/${p.id}/`} style={`--p:${p.data.accent}`}>{p.data.title}</a>
+          );
+        })}
       </p>
 
       <div class="hero__side hero-anim" style="--a:2">

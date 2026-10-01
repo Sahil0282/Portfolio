@@ -55,15 +55,46 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 02:44 IST
-- **Finished:** backups (folder + branches), task saved, log created. Watcher
-  written but blocked from running (see above).
-- **In progress:** research round 1 → first improvement cycle.
-- **Next steps:** create RESEARCH_NOTES.md and MORNING_REPORT.md; research
-  (typography, motion, portfolio UX, craft); run the improvement loop.
+- **Time of last update:** 02:59 IST
+- **Finished:** backups, task file, log, research round 1, cycle 1 (hero
+  names the projects).
+- **In progress:** nothing half-done; the working tree is clean after the
+  cycle-1 commit.
+- **Next steps:** cycle 2. Candidate list, highest impact first:
+  1. Compress the feature-block reveal choreography (the CTA appears about
+     1.8 s after the block enters; research says ~0.5 s for UI, longer only
+     for one-shot, non-blocking moments).
+  2. Review the case-study pages as a recruiter in 20 seconds: is the result
+     visible before the long prose?
+  3. Fresh research: typography details (optical sizing, hanging
+     punctuation, numerals), focus states, the 404, social cards.
+- Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
+  end of the session).
 
 ---
 
 ## Cycles
 
 *(newest last)*
+
+### Cycle 1 — the hero names the work (02:47–02:59)
+
+- **Change:** the hero lede now names RepoExplorer, LayerForge and RoadRakshak
+  and links each to its case study, underlined in its project colour (the
+  colour system now starts in the first screen). The lede is rendered from
+  `profile.ts` data instead of being hard-coded in two places. The wording
+  keeps every fact as it was.
+- **Why:** recruiters skim for about 8 s, and the top projects should be
+  visible and clickable without scrolling (hakia portfolio guide; DEV "20
+  things hiring managers look for"). Before, the projects were described but
+  never named or linked above the fold.
+- **Result:** clearly better. Same length at 1280 (5 lines), one extra line at
+  375. The x-ray copy uses identical inert spans, so the loupe stays
+  registered. Screenshots: `screenshots/overnight/01-*`.
+- **Checks:** 45/45 tests pass (3 skipped by design), contrast passes,
+  Lighthouse home desktop 100/100/100/100, mobile 98/100/100/100, CLS 0.
+- **Note:** mobile performance went from 99 to 98 (simulated LCP 2.03 →
+  2.19 s), reproduced twice against the previous commit. The real paint is
+  unchanged (observed LCP ≈ FCP ≈ 90 ms). Lighthouse's simulated network
+  charges about 200 extra bytes as one more round trip. Accepted: still
+  above the 95 floor, and the UX gain is real.

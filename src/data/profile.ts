@@ -49,11 +49,19 @@ export const hero = {
   ],
   /** The word the lens parks on after its intro sweep. */
   lensWord: 'opaque',
+  /** Strings, emphasized numbers ({ strong }) and project mentions
+      ({ project: slug }), which render as links to the case study in that
+      project's colour, so the work is named in the first screen. */
   lede: [
-    'A RAG assistant that explains any public GitHub repo. A CLI that shows exactly where a Docker image’s bytes go. An ML engine that scored ',
+    { project: 'repoexplorer' },
+    ', a RAG assistant that explains any public GitHub repo. ',
+    { project: 'layerforge' },
+    ', a CLI that shows exactly where a Docker image’s bytes go. The ML engine behind ',
+    { project: 'roadrakshak' },
+    ' scored ',
     { strong: '16,312' },
     ' highway segments. I work end to end, from the retrieval pipeline to the last pixel.',
-  ],
+  ] as (string | { strong: string } | { project: string })[],
 };
 
 export type ExperienceItem = {
