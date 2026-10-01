@@ -149,6 +149,22 @@ test.describe('interactions', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/Page not found/);
   });
 
+  test('forced colours (Windows High Contrast): selected states stay visible', async ({ browser }) => {
+    const ctx = await browser.newContext({ forcedColors: 'active', colorScheme: 'dark' });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    const bg = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    // The default topic is checked; it must not look like the others.
+    expect(await bg('.cform__chip input:checked + span')).not.toBe(await bg('.cform__chip input:not(:checked) + span'));
+    // A traced project's button must not look like the others.
+    const btn = page.locator('[data-proj="layerforge"]');
+    await btn.scrollIntoViewIfNeeded();
+    await btn.click();
+    await expect(btn).toHaveAttribute('aria-pressed', 'true');
+    expect(await bg('[data-proj="layerforge"]')).not.toBe(await bg('[data-proj="repoexplorer"]'));
+    await ctx.close();
+  });
+
   test('mobile menu opens, traps the page behind it, and closes with Escape', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'mobile only');
     await page.goto('/');

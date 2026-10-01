@@ -55,16 +55,16 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 03:21 IST
-- **Finished:** backups, task file, log, research rounds 1–2, cycles 1–4,
+- **Time of last update:** 03:29 IST
+- **Finished:** backups, task file, log, research rounds 1–3, cycles 1–5,
   morning report v1.
-- **In progress:** nothing half-done (clean tree after the cycle-4 commit).
+- **In progress:** nothing half-done (clean tree after the cycle-5 commit).
 - **Next steps:**
-  1. Creative-director review of the whole site (every few cycles).
-  2. Cycle 5 candidates: unusual widths (1024, 1366, 2560); forced-colours
-     (high-contrast) mode; slow-network first paint (fonts swapping, images
-     developing); the about page's skills table vs the stack map (possible
-     redundancy).
+  1. Creative-director review of the whole site, top to bottom, both themes.
+  2. Cycle 6 candidates: unusual widths (1024, 1366, 2560); slow-network
+     first paint; the about page's skills table vs the stack map (possible
+     redundancy); the 404 on mobile.
+  3. Update MORNING_REPORT.md (v2) after cycle 6.
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
   end of the session).
 
@@ -162,3 +162,32 @@ task asks (harmless timestamps).
   studies 99/100/100/100 mobile and 100 ×4 desktop; work 99 mobile, 100
   desktop; home 98 mobile (the cycle-1 simulation artefact), 100 desktop;
   CLS 0 everywhere.
+
+### Cycle 5 — Windows High Contrast (forced colours) (03:22–03:29)
+
+- **Problem found:** in forced-colours mode the browser drops fills,
+  box-shadows and pseudo-element backgrounds.
+  - The checked contact topic and the pressed stack-map project looked
+    identical to their unselected neighbours.
+  - The focused form field kept only a faint 1 px border.
+  - The nav lost its current-page underline.
+  Captured with Playwright's `forcedColors: 'active'`.
+- **Change:** `@media (forced-colors: active)` rules.
+  - Selected chips and pressed buttons use `Highlight` / `HighlightText`.
+  - Focused fields get a 2 px `Highlight` outline. This block sits last in
+    the component, because an earlier `outline: none` had been winning the
+    cascade.
+  - Traced tools get a real text underline, and so does the nav's current
+    page.
+  - Nothing changes outside forced-colours mode.
+- **Test added:** in forced colours, the checked chip and the pressed project
+  button must not share a background with their unselected neighbours.
+  Verified to fail on the old build and pass on the new one.
+- **Why:** forced-colours guidance (Microsoft Edge blog; Sarah Higley's
+  high-contrast tips; Sara Soueidan on focus indicators): convey state with
+  system colours and shapes, not author colours.
+- **Result:** selected states are unmistakable in both the dark and light
+  high-contrast themes. Screenshot (before above, after below):
+  `screenshots/overnight/05-forced-colors-selected-states.webp`.
+- **Checks:** 46 passed, 3 skipped. Contrast passes. Lighthouse: home 98
+  mobile / 100 desktop, about 99 / 100; a11y, BP, SEO 100; CLS 0.

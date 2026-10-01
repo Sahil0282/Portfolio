@@ -340,6 +340,20 @@ const layers = [
     color: var(--fg-2);
     align-self: center;
   }
+  /* Windows High Contrast / forced colours strips fills and pseudo-element
+     backgrounds, so state must come from system colours and text marks. */
+  @media (forced-colors: active) {
+    .sm__proj[aria-pressed='true'] {
+      forced-color-adjust: none;
+      background: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
+    .sm[data-active] .sm__tool.is-hit {
+      text-decoration: underline 2px;
+      text-underline-offset: 0.2em;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .sm__layer,
     .sm__tool,

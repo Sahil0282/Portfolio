@@ -136,3 +136,37 @@ No designs or assets are copied from any source.
   → *Here:* metrics and counters use tabular lining figures (no layout shift
   while counting). Running text uses the font's default lining figures,
   which suits Newsreader's display role.
+
+## Forced colours / high contrast (round 3)
+
+- **Microsoft Edge blog, styling for forced colours** —
+  https://blogs.windows.com/msedgedev/2020/09/17/styling-for-windows-high-contrast-with-new-standards-for-forced-colors/
+  `@media (forced-colors: active)`. The browser replaces author colours with
+  system colours, and backgrounds, box-shadows and background images are
+  dropped. Use system colour keywords (`Highlight`, `HighlightText`,
+  `CanvasText`) and `forced-color-adjust` sparingly.
+  → *Here:* applied in cycle 5 to selected chips, pressed buttons, focused
+  fields and current-page marks.
+- **Sarah Higley, quick tips for high contrast mode** — https://sarahmhigley.com/writing/whcm-quick-tips/
+  Never rely on a background or box-shadow alone to show state or focus.
+  Use a border, outline or text decoration that survives.
+  → *Here:* the input focus ring was a box-shadow (gone in forced colours),
+  so it now gets a real outline there.
+- **Harvard, "A deep dive into contrast themes"** — https://accessibility.huit.harvard.edu/news/2026/05/deep-dive-contrast-themes
+  Contrast themes are used by low-vision users and people with
+  photosensitivity or migraines. Test with the actual themes, light and
+  dark.
+
+## Craft benchmarks (round 3)
+
+- **Josh W. Comeau, "The quest for the perfect dark mode"** — https://www.joshwcomeau.com/react/dark-mode/
+  Respect the OS preference, persist the user's choice, and never flash the
+  wrong theme on load (decide before first paint).
+  → *Here:* already done with an inline script in `<head>` that also sets
+  `theme-color`. Nothing to change.
+- **Minimal developer portfolios (Really Good Designs, Gallereee and others)** —
+  https://reallygooddesigns.com/developer-portfolio-examples/
+  The best minimal portfolios come down to typography and spacing, not
+  tricks. Interaction stays subtle and precise.
+  → *Here:* confirms the editorial direction. Restraint stays the default
+  for new ideas tonight.

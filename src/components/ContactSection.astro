@@ -417,6 +417,21 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
       transform: translateX(-14px);
     }
   }
+  /* Forced colours (kept last so it wins the cascade): fills and box-shadows are dropped, so the chosen topic
+     and the focused field use system colours instead. */
+  @media (forced-colors: active) {
+    .cform__chip input:checked + span {
+      forced-color-adjust: none;
+      background: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
+    .cform input:focus-visible,
+    .cform textarea:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
 </style>
 
 <script>
