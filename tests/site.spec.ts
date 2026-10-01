@@ -149,6 +149,17 @@ test.describe('interactions', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/Page not found/);
   });
 
+  test('the email address never breaks mid-word', async ({ browser }) => {
+    for (const width of [320, 375, 1024, 1280]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+      const page = await ctx.newPage();
+      await page.goto('/');
+      const lines = await page.locator('.contact__address').evaluate((el) => el.getClientRects().length);
+      expect(lines, `email wraps at ${width}px`).toBe(1);
+      await ctx.close();
+    }
+  });
+
   test('forced colours (Windows High Contrast): selected states stay visible', async ({ browser }) => {
     const ctx = await browser.newContext({ forcedColors: 'active', colorScheme: 'dark' });
     const page = await ctx.newPage();

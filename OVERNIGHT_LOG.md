@@ -55,16 +55,17 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 03:29 IST
-- **Finished:** backups, task file, log, research rounds 1–3, cycles 1–5,
+- **Time of last update:** 03:36 IST
+- **Finished:** backups, task file, log, research rounds 1–3, cycles 1–6,
   morning report v1.
-- **In progress:** nothing half-done (clean tree after the cycle-5 commit).
+- **In progress:** nothing half-done (clean tree after the cycle-6 commit).
 - **Next steps:**
-  1. Creative-director review of the whole site, top to bottom, both themes.
-  2. Cycle 6 candidates: unusual widths (1024, 1366, 2560); slow-network
-     first paint; the about page's skills table vs the stack map (possible
-     redundancy); the 404 on mobile.
-  3. Update MORNING_REPORT.md (v2) after cycle 6.
+  1. MORNING_REPORT.md v2.
+  2. Continue the creative-director review: 1366 width, the about page,
+     the work index on phones, and the 404 on phones.
+  3. Slow-network first paint (throttled filmstrip of the home page).
+- **Note:** Playwright wipes `tests/.artifacts/` on every run, so overnight
+  captures live in the session scratchpad (`ov/`) instead.
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
   end of the session).
 
@@ -191,3 +192,23 @@ task asks (harmless timestamps).
   `screenshots/overnight/05-forced-colors-selected-states.webp`.
 - **Checks:** 46 passed, 3 skipped. Contrast passes. Lighthouse: home 98
   mobile / 100 desktop, about 99 / 100; a11y, BP, SEO 100; CLS 0.
+
+### Cycle 6 — creative-director review at 1024 / 1366 / 2560; email fix (03:29–03:36)
+
+- **Review:** every page at 1024, 1366 and 2560.
+  - At 2560 the content caps at 1600 px, centred, with no stretched lines
+    or broken grids.
+  - 1024 sits on the main 64em breakpoint, and that's where the one real
+    defect showed: the contact email broke mid-word ("…@gmail.c / om").
+    Last session's larger email size didn't fit the 6-column contact
+    intro.
+- **Change:** the address is sized to its own column (`8cqi` on a container,
+  clamped 24–52 px), so it stays on one line at every width. A `<wbr>` after
+  the "@" means any wrap with a longer address would break there, never
+  mid-word.
+- **Test added:** the address renders on exactly one line at 320, 375, 1024
+  and 1280 px.
+- **Verified:** one line at 14 widths from 320 to 2560 px.
+- **Result:** fixed. Screenshot: `screenshots/overnight/06-email-fits-1024.webp`.
+- **Checks:** 49 passed, 3 skipped. Contrast passes. Lighthouse: home 98
+  mobile / 100 desktop, LayerForge 99 / 100; a11y, BP, SEO 100; CLS 0.

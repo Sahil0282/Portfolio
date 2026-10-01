@@ -32,7 +32,7 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
       </p>
 
       <div class="contact__email" data-reveal style="--i:3">
-        <a class="contact__address" href={`mailto:${profile.email}`} data-x="a.email">{profile.email}</a>
+        <a class="contact__address" href={`mailto:${profile.email}`} data-x="a.email">{profile.email.split('@')[0]}@<wbr />{profile.email.split('@')[1]}</a>
         <button class="contact__copy mono" type="button" data-copy={profile.email} aria-label="Copy email address">
           <Icon name="copy" class="copy-icon" /><Icon name="check" class="check-icon" /><span data-copy-label aria-live="polite">Copy</span>
         </button>
@@ -131,6 +131,7 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
   }
   .contact__intro {
     grid-column: 1 / -1;
+    container-type: inline-size;
   }
   .cform {
     grid-column: 1 / -1;
@@ -174,7 +175,9 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
   /* The address is the real call to action, so it's set like a headline. */
   .contact__address {
     font-family: var(--ff-display);
-    font-size: clamp(1.6rem, 0.9rem + 2.6vw, 3.25rem);
+    /* Sized to its column so the address stays on one line at every width
+       (≈ 11.5em long); if it ever must wrap, <wbr> breaks it after the @. */
+    font-size: clamp(1.5rem, 8cqi, 3.25rem);
     line-height: 1.05;
     letter-spacing: -0.02em;
     overflow-wrap: anywhere;
