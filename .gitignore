@@ -28,3 +28,8 @@ tests/.artifacts/
 _archive/
 ENGINEERING_LEARNING_GUIDE.prompt.md
 scratch-*.json
+
+# overnight run: watcher state, heartbeat, locks and session logs
+.overnight/
+logs/
+STOP_OVERNIGHT
