@@ -34,6 +34,11 @@ const items = [
             </a>
           </li>
         ))}
+        <li>
+          <a class="nav__link nav__link--ext mono" href={profile.resume} target="_blank" rel="noopener">
+            Résumé<Icon name="arrow-up-right" /><span class="sr-only"> (PDF, opens in a new tab)</span>
+          </a>
+        </li>
       </ul>
     </nav>
 
@@ -222,6 +227,30 @@ const items = [
   .nav__link[aria-current='page']::after {
     transform: scaleX(1);
     transform-origin: left;
+  }
+  /* The résumé is one click from every page: what a recruiter reaches for
+     first. A hairline divider sets it apart from the site's own pages. */
+  .nav__link--ext {
+    gap: 0.3em;
+  }
+  .nav__link--ext::before {
+    content: '';
+    position: absolute;
+    left: calc(-1 * var(--s-1));
+    top: 50%;
+    width: 1px;
+    height: 0.9rem;
+    margin-top: -0.45rem;
+    background: var(--line-2);
+  }
+  .nav__link--ext :global(.icon) {
+    width: 0.8rem;
+    height: 0.8rem;
+    transition: transform var(--dur-3) var(--ease-spring);
+  }
+  .nav__link--ext:hover :global(.icon),
+  .nav__link--ext:focus-visible :global(.icon) {
+    transform: translate(2px, -2px);
   }
 
   .nav__tools {

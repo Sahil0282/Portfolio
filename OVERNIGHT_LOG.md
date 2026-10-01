@@ -55,19 +55,18 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 02:59 IST
-- **Finished:** backups, task file, log, research round 1, cycle 1 (hero
-  names the projects).
+- **Time of last update:** 03:06 IST
+- **Finished:** backups, task file, log, research round 1, cycles 1–2.
 - **In progress:** nothing half-done; the working tree is clean after the
-  cycle-1 commit.
-- **Next steps:** cycle 2. Candidate list, highest impact first:
-  1. Compress the feature-block reveal choreography (the CTA appears about
-     1.8 s after the block enters; research says ~0.5 s for UI, longer only
-     for one-shot, non-blocking moments).
-  2. Review the case-study pages as a recruiter in 20 seconds: is the result
+  cycle-2 commit.
+- **Next steps:** research round 2 (typography details, focus/keyboard,
+  touch targets, social cards, 404s, case-study structure), then:
+  1. Review the case-study pages as a recruiter in 20 seconds: is the result
      visible before the long prose?
-  3. Fresh research: typography details (optical sizing, hanging
-     punctuation, numerals), focus states, the 404, social cards.
+  2. Keyboard-only pass over every page (focus order, visible focus on dark
+     ink chapters, skip link).
+  3. Fresh look at unusual widths (1024, 1366, 2560) and slow-network
+     loading.
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
   end of the session).
 
@@ -98,3 +97,22 @@ task asks (harmless timestamps).
   unchanged (observed LCP ≈ FCP ≈ 90 ms). Lighthouse's simulated network
   charges about 200 extra bytes as one more round trip. Accepted: still
   above the 95 floor, and the UX gain is real.
+
+### Cycle 2 — the résumé is one click from every page (03:00–03:06)
+
+- **Change:** a "Résumé ↗" link in the desktop nav (PDF, new tab, with
+  screen-reader text saying so), set apart from the site's own pages by a
+  hairline divider. Its arrow nudges on hover like every other external link.
+  Phones already had it in the menu sheet.
+- **Why:** `DESIGN.md`'s own "30-second job" asks for email and résumé within
+  thumb reach, and recruiter guides list a reachable résumé and contact among
+  the essentials (hakia; DEV checklist). Before, the résumé wasn't reachable
+  from the first screen of any page on desktop.
+- **Considered and dropped:** compressing the project-block reveal. The
+  filmstrip showed text readable by about 0.75–0.9 s (expo easing
+  front-loads the motion), so it would have been different, not better.
+- **Result:** fits from 768 to 1920 px in both themes without crowding.
+  Screenshot: `screenshots/overnight/02-nav-resume-link.webp`.
+- **Checks:** 45/45 tests pass (the PDF is covered by the link test), contrast
+  passes. Lighthouse: home desktop 100/100/100/100, mobile 98/100/100/100;
+  RepoExplorer desktop 100 ×4, mobile 99/100/100/100; CLS 0.
