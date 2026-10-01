@@ -1,0 +1,112 @@
+---
+/** Full-size screenshot viewer. Native <dialog>: focus trap, Esc to close and
+    a proper backdrop for free. Opened by any [data-zoom] button. */
+---
+<dialog class="lb" data-lightbox aria-label="Enlarged screenshot">
+  <form method="dialog" class="lb__bar">
+    <p class="lb__cap mono subtle" data-lightbox-cap></p>
+    <button class="lb__close mono" type="submit" aria-label="Close">
+      Close
+      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
+    </button>
+  </form>
+  <img class="lb__img" data-lightbox-img alt="" decoding="async" />
+</dialog>
+
+<style>
+  .lb {
+    margin: auto; /* the global reset zeroes margins; dialogs centre with auto */
+    width: min(96vw, 1800px);
+    max-width: none;
+    max-height: 96svh;
+    padding: 0;
+    border: 1px solid #2b2925;
+    border-radius: var(--r-2);
+    background: #151412;
+    color: #ede9e0;
+    box-shadow: var(--shadow-lift);
+    overflow: hidden;
+  }
+  .lb[open] {
+    display: flex;
+    flex-direction: column;
+    animation: lb-in var(--dur-3) var(--ease-out);
+  }
+  .lb::backdrop {
+    background: rgb(12 11 10 / 0.72);
+    animation: lb-fade var(--dur-3) ease;
+  }
+  @keyframes lb-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97) translateY(8px);
+    }
+  }
+  @keyframes lb-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .lb__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+    border-bottom: 1px solid #2b2925;
+  }
+  .lb__cap {
+    color: #b3ada2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  .lb__close {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 2.5rem;
+    padding: 0 var(--s-3);
+    border-radius: var(--r-1);
+    color: #ede9e0;
+  }
+  .lb__close:hover {
+    background: #24221e;
+  }
+  .lb__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(96svh - 3.5rem);
+    object-fit: contain;
+    background: #151412;
+  }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const img = dlg?.querySelector<HTMLImageElement>('[data-lightbox-img]');
+  const cap = dlg?.querySelector<HTMLElement>('[data-lightbox-cap]');
+  if (dlg && img && cap) {
+    let opener: HTMLElement | null = null;
+    document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        opener = btn;
+        img.src = btn.dataset.zoom ?? '';
+        img.alt = btn.dataset.zoomAlt ?? '';
+        cap.textContent = btn.dataset.zoomAlt ?? '';
+        dlg.showModal();
+      });
+    });
+    // Click on the backdrop closes it.
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    dlg.addEventListener('close', () => {
+      img.removeAttribute('src');
+      opener?.focus();
+    });
+  }
+</script>

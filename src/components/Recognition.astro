@@ -1,84 +1,155 @@
 ---
-/**
- * Recognition — expedition log. A row of log cards, one per award: year +
- * a drawn phosphor ring seal in the head, the award title, and the issuing
- * institution as a mono annotation. Same framed/stamp visual family as the
- * project cards; rings stroke-draw and cards rise on scroll. TODO tokens stay.
- */
-import { recognition } from '../data';
-import Todo from './Todo.astro';
+/** Podium finishes as large numerals that fill with ink as they arrive,
+    certifications as a quiet list — every entry linked to its certificate. */
+import Icon from './Icon.astro';
+import { awards, experience } from '../data/profile';
+
+const podium = awards.filter((a) => a.kind === 'podium');
+const certs = awards.filter((a) => a.kind === 'certificate');
+const np = experience.find((e) => e.org === 'NP IT Solutions');
 ---
-<section class="band band--tight" id="recognition" aria-labelledby="recognition-label">
-  <div class="wrap">
-    <div class="lane lane--pad" data-lane>
-    <span class="harbor" data-harbor aria-hidden="true" style="top: 0.25rem"></span>
-    <h2 class="section-label reveal" id="recognition-label">03 — RECOGNITION</h2>
-    <div class="log draw">
-      <ul class="log__grid">
-        {recognition.map(({ year, title, org, todo }, i) => (
-          <li class="log__card reveal" style={`--d:${i * 120}ms`}>
-            <div class="log__head">
-              <span class="log__year">{year}</span>
-              <svg class="log__mark" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="7" pathLength="1" style={`--d:${300 + i * 120}ms`} />
-                <circle class="log__core fade" cx="12" cy="12" r="1.8" style={`--d:${560 + i * 120}ms`} />
-              </svg>
-            </div>
-            <p class="log__title">{title}</p>
-            <p class="log__org">{org}{todo && <> <Todo value={todo} /></>}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-    </div>
-  </div>
-</section>
+<div class="rc">
+  <ul class="rc__podium" role="list">
+    {podium.map((a, i) => (
+      <li class="rc__p" data-reveal-group style={`--k:${i}`} data-x="li.award">
+        <span class="rc__line" aria-hidden="true" data-r="rule" style={`--d:${i * 120}ms`}></span>
+        <p class="rc__rank" aria-hidden="true" data-r="fade" style={`--d:${80 + i * 120}ms`}>{a.rank}</p>
+        <div class="rc__body" data-r="rise" style={`--d:${260 + i * 120}ms`}>
+          <h3 class="rc__title"><span class="sr-only">{a.rank} place: </span>{a.title}</h3>
+          <p class="rc__detail">{a.detail}</p>
+          <p class="rc__meta mono subtle">
+            {a.org} · {a.year} ·
+            <a class="link" href={a.href} target="_blank" rel="noopener">
+              Certificate <Icon name="arrow-up-right" /><span class="sr-only"> for {a.title} (opens in a new tab)</span>
+            </a>
+          </p>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <ul class="rc__list" role="list" data-reveal-group>
+    {certs.map((a, i) => (
+      <li class="rc__row" data-r="rise" style={`--d:${i * 70}ms`}>
+        <span class="mono subtle rc__year">{a.year}</span>
+        <span class="rc__row-title">{a.title} <span class="subtle">— {a.detail}</span></span>
+        <span class="mono subtle rc__org">{a.org}</span>
+        <a class="link mono rc__proof" href={a.href} target="_blank" rel="noopener">
+          View <Icon name="arrow-up-right" /><span class="sr-only"> {a.title} certificate (opens in a new tab)</span>
+        </a>
+      </li>
+    ))}
+    {np?.proof && (
+      <li class="rc__row" data-r="rise" style={`--d:${certs.length * 70}ms`}>
+        <span class="mono subtle rc__year">2023</span>
+        <span class="rc__row-title">Best Performer Award <span class="subtle">— web development internship cohort</span></span>
+        <span class="mono subtle rc__org">NP IT Solutions</span>
+        <a class="link mono rc__proof" href={np.proof.href} target="_blank" rel="noopener">
+          View <Icon name="arrow-up-right" /><span class="sr-only"> NP IT Solutions certificate (opens in a new tab)</span>
+        </a>
+      </li>
+    )}
+  </ul>
+</div>
 
 <style>
-  .log__grid {
+  .rc__podium {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1.25rem;
+    gap: var(--gutter);
+    margin-bottom: var(--s-8);
   }
-  .log__card {
-    border: var(--hairline);
-    border-radius: var(--radius);
-    background: rgba(8, 16, 20, 0.5);
-    padding: 18px 20px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+  @media (min-width: 48em) {
+    .rc__podium {
+      grid-template-columns: 1fr 1fr;
+    }
   }
-  .log__head {
+  .rc__p {
+    position: relative;
+    display: grid;
+    gap: var(--s-4) var(--s-5);
+    align-items: end;
+    padding-top: var(--s-5);
+  }
+  @media (min-width: 30em) {
+    .rc__p {
+      grid-template-columns: auto 1fr;
+    }
+  }
+  .rc__line {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--fg);
+  }
+  /* The numeral arrives as an outline and fills with ink from the bottom,
+     like a podium being poured. */
+  .rc__rank {
+    font-family: var(--ff-display);
+    font-size: clamp(6.5rem, 3.5rem + 8vw, 12.5rem);
+    line-height: 0.78;
+    letter-spacing: -0.05em;
+    font-style: italic;
+    padding-right: 0.08em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--accent);
+    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  :global(html.js-reveal) .rc__rank {
+    transition:
+      opacity 700ms var(--ease-out) var(--d, 0ms),
+      background-size 1400ms var(--ease-in-out) calc(var(--d, 0ms) + 250ms);
+  }
+  :global(html.js-reveal) .rc__p:not(:global(.is-in)) .rc__rank {
+    background-size: 100% 0%;
+  }
+  .rc__body {
+    padding-bottom: 0.4rem;
+  }
+  .rc__title {
+    font-size: var(--t-h3);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .rc__detail {
+    margin-top: var(--s-2);
+    color: var(--fg-2);
+  }
+  .rc__meta {
+    margin-top: var(--s-4);
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 0.5em;
     align-items: center;
   }
-  .log__year {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    color: var(--dim);
+  .rc__list {
+    border-top: var(--hair);
   }
-  .log__mark { width: 22px; height: 22px; }
-  .log__mark circle {
-    fill: none;
-    stroke: var(--phos);
-    stroke-width: 1.2;
+  .rc__row {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr auto;
+    gap: var(--s-2) var(--gutter);
+    align-items: baseline;
+    padding-block: var(--s-4);
+    border-bottom: var(--hair);
   }
-  .log__core { fill: var(--phos); stroke: none !important; }
-  .log__title {
-    font-size: 1.05rem;
-    line-height: 1.4;
-    font-weight: 560;
-    color: var(--ink);
-    flex: 1;
+  .rc__org {
+    grid-column: 2;
   }
-  .log__org {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--dim);
+  .rc__proof {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  @media (min-width: 56em) {
+    .rc__row {
+      grid-template-columns: 3.5rem 1fr 16rem auto;
+    }
+    .rc__org {
+      grid-column: 3;
+    }
+    .rc__proof {
+      grid-column: 4;
+    }
   }
 </style>

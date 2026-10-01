@@ -1,0 +1,148 @@
+---
+/**
+ * 404: the hero's lens, inverted. The headline is drawn as its own x-ray
+ * (outlines, points, guides); a lens sweeps across it and parks on
+ * "opaque.", where the solid type shows through. On a fine pointer the lens
+ * follows the cursor. Same compositor-only lens as the footer mark.
+ */
+import Base from '../layouts/Base.astro';
+import LensHeadline from '../components/LensHeadline.astro';
+import Icon from '../components/Icon.astro';
+import { profile } from '../data/profile';
+
+const segments = [{ text: 'This page is', break: true }, { text: 'opaque.', italic: true }];
+---
+<Base
+  title={`Page not found — ${profile.name}`}
+  description="This page doesn’t exist. Try the home page, the work index or get in touch."
+  contact={false}
+  noindex
+>
+  <section class="nf container" aria-labelledby="nf-title">
+    <p class="mono nf__code" data-enter="fade">404 · Not found</p>
+    <div class="nf__head" data-ml>
+      <LensHeadline
+        segments={segments}
+        variant="xray"
+        as="h1"
+        withDefs
+        id="nf-title"
+        idPrefix="nf-"
+        mlPark="opaque"
+        label="Page not found: this page is opaque."
+      />
+      <div class="nf__lens" data-ml-lens aria-hidden="true">
+        <div class="nf__lens-content" data-ml-content>
+          <LensHeadline segments={segments} variant="surface" as="div" withDefs={false} idPrefix="nf-" />
+        </div>
+      </div>
+      <div class="nf__ring" data-ml-ring aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <circle cx="50" cy="50" r="49.5" />
+          <path d="M50 0.5v5M50 94.5v5M0.5 50h5M94.5 50h5" />
+        </svg>
+      </div>
+    </div>
+    <p class="lead nf__lede" data-enter="rise" style="--d:200ms">
+      The link may be broken, or the page may have moved. Everything that does exist is one click away.
+    </p>
+    <div class="nf__actions" data-enter="rise" style="--d:320ms">
+      <a class="btn" href="/" data-magnetic>Home <Icon name="arrow-right" /></a>
+      <a class="btn btn--line" href="/work/">All work</a>
+      <a class="link mono" href={`mailto:${profile.email}`}>Tell me what broke <Icon name="arrow-up-right" /></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 100svh;
+    padding-top: calc(4rem + var(--s-8));
+    padding-bottom: var(--s-9);
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--x-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--x-grid) 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: var(--fg);
+    max-width: none;
+    container-type: inline-size;
+  }
+  .nf__code {
+    color: var(--accent-fg);
+    margin-bottom: var(--s-6);
+  }
+  .nf__head {
+    --ml-r: 110px;
+    position: relative;
+    container-type: inline-size;
+    overflow-x: clip;
+  }
+  .nf__lens {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--ml-r) * 2);
+    height: calc(var(--ml-r) * 2);
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-9999px, 0, 0);
+    will-change: transform;
+    contain: layout paint style;
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.35);
+  }
+  .nf__lens-content {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100cqw;
+    transform-origin: 0 0;
+    will-change: transform;
+    background: var(--bg);
+  }
+  .nf__ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--ml-r) * 2);
+    height: calc(var(--ml-r) * 2);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-9999px, 0, 0);
+    will-change: transform;
+  }
+  .nf__ring svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.25px;
+  }
+  .nf__ring svg * {
+    vector-effect: non-scaling-stroke;
+  }
+  .nf__lede {
+    margin-top: var(--s-7);
+    max-width: 40ch;
+    color: var(--fg-2);
+  }
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+    margin-top: var(--s-6);
+  }
+  @media (scripting: none) {
+    .nf__lens,
+    .nf__ring {
+      display: none;
+    }
+  }
+</style>

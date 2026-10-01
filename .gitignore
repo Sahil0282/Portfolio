@@ -5,18 +5,26 @@ dist/
 # deps
 node_modules/
 
-# env / logs
+# env (see .env.example for the variables this site reads)
 .env
 .env.*
+!.env.example
+
+# logs
 npm-debug.log*
 *.log
+
+# test artifacts
+test-results/
+playwright-report/
+tests/.artifacts/
 
 # os / editor
 .DS_Store
 .vscode/
 .idea/
 
-# scratch
+# local-only notes & archives (the previous design's planning docs live here)
+_archive/
+ENGINEERING_LEARNING_GUIDE.prompt.md
 scratch-*.json
-*.md
-!README.md

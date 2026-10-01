@@ -1,0 +1,273 @@
+---
+/**
+ * A project's visual identity: a stage tinted in the project's colour, with an
+ * engineering-paper grid, a giant outline index number and a soft light,
+ * holding the main screen in a window frame and a second, overlapping window
+ * (a crop of another real screen, or real output as code).
+ *
+ *   variant="card"   home page — scroll-revealed ([data-r]) and tiltable
+ *   variant="cover"  case study — entrance on load ([data-enter]), larger
+ *
+ * The windows use real screenshots / real CLI output only.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Window from './Window.astro';
+import Terminal from './Terminal.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+  variant?: 'card' | 'cover';
+  vtName?: string;
+}
+const { project, index, variant = 'card', vtName } = Astro.props;
+const p = project.data;
+const nn = String(index + 1).padStart(2, '0');
+const isCover = variant === 'cover';
+
+/** Reveal attributes: scroll-driven on cards, on-load on covers. */
+const motion = (verb: string, delay: number) =>
+  isCover ? { 'data-enter': verb, style: `--d:${delay}ms` } : { 'data-r': verb, style: `--d:${delay}ms` };
+
+const mainTitle = p.cover ? (p.cover.label ?? p.title) : (p.terminal?.title ?? p.title);
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const json = (src: string) =>
+  esc(src.replace(/\s+$/, ''))
+    .replace(/("[^"]+")(\s*:)/g, '<span class="c-key">$1</span>$2')
+    .replace(/:\s*(-?\d[\d.]*)/g, ': <span class="c-num">$1</span>')
+    .replace(/\b(true|false|null)\b/g, '<span class="c-bool">$1</span>');
+const sizes = isCover ? '(min-width: 64em) 70vw, 92vw' : '(min-width: 64em) 44vw, 90vw';
+---
+<div
+  class:list={['scene', `scene--${variant}`, 'p-scope']}
+  style={`--p:${p.accent}${vtName ? `;view-transition-name:${vtName}` : ''}`}
+  data-tilt="5"
+>
+  <div class="scene__stage" {...motion('wipe', 0)}>
+    <span class="scene__grid" aria-hidden="true"></span>
+    <span class="scene__light" data-tilt-light aria-hidden="true"></span>
+    <span class="scene__num" aria-hidden="true" {...motion('fade', 500)}>{nn}</span>
+    <div class="scene__inner" data-tilt-target>
+      <div class:list={['scene__main', !p.secondary && 'scene__main--solo']} {...motion('tilt', 260)}>
+        <Window title={mainTitle} tone={p.cover?.tone ?? 'dark'} depth={1}>
+          {p.cover ? (
+            <Picture
+              src={p.cover.src}
+              alt={isCover ? p.cover.alt : ''}
+              formats={['avif']}
+              fallbackFormat="webp"
+              widths={[640, 960, 1280, 1600, 2000].filter((w) => w <= p.cover!.src.width)}
+              sizes={sizes}
+              loading={isCover ? 'eager' : 'lazy'}
+              fetchpriority={isCover ? 'high' : 'auto'}
+              decoding="async"
+            />
+          ) : p.terminal ? (
+            <Terminal
+              title={p.terminal.title}
+              lines={p.terminal.lines}
+              maxLines={isCover ? 22 : 14}
+              chrome={false}
+              interactive={false}
+              class="scene__term"
+            />
+          ) : null}
+        </Window>
+      </div>
+      {p.secondary && (
+        <div class="scene__sub" {...motion('tilt', 520)}>
+          <Window title={p.secondary.label} tone={p.secondary.tone} depth={2.4}>
+            {p.secondary.src ? (
+              <Picture
+                src={p.secondary.src}
+                alt={isCover ? (p.secondary.alt ?? '') : ''}
+                formats={['avif']}
+                fallbackFormat="webp"
+                widths={[360, 540, 720].filter((w) => w <= p.secondary!.src!.width)}
+                sizes={isCover ? '(min-width: 64em) 26vw, 40vw' : '(min-width: 64em) 16vw, 38vw'}
+                loading={isCover ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            ) : (
+              <pre class="scene__code" aria-label={isCover ? `JSON output: ${p.secondary.label}` : undefined}><code set:html={json(p.secondary.code ?? '')} /></pre>
+            )}
+          </Window>
+        </div>
+      )}
+    </div>
+  </div>
+</div>
+
+<style>
+  .scene {
+    position: relative;
+  }
+  .scene__stage {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    aspect-ratio: 5 / 4;
+    border-radius: var(--r-2);
+    background:
+      radial-gradient(120% 90% at 18% 8%, color-mix(in oklab, var(--p) 20%, transparent), transparent 62%),
+      var(--p-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--p) 16%, transparent);
+  }
+  .scene--cover .scene__stage {
+    aspect-ratio: 16 / 9.2;
+  }
+  @media (max-width: 47.99em) {
+    .scene__stage,
+    .scene--cover .scene__stage {
+      aspect-ratio: 5 / 4.6;
+    }
+  }
+
+  /* Engineering paper, fading out toward the edges. */
+  .scene__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--p) 22%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--p) 22%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: -1px -1px;
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 45% 40%, #000 20%, transparent 100%);
+    mask-image: radial-gradient(ellipse 75% 70% at 45% 40%, #000 20%, transparent 100%);
+    opacity: 0.8;
+  }
+  /* A soft light that follows the cursor (scripts/interactions.ts). */
+  .scene__light {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 0;
+    height: 0;
+    z-index: 0;
+    pointer-events: none;
+    transition: opacity 600ms ease;
+  }
+  .scene__light::before {
+    content: '';
+    position: absolute;
+    width: 90vmin;
+    height: 90vmin;
+    max-width: 1100px;
+    max-height: 1100px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.07)) 0%, transparent 58%);
+  }
+  .scene__num {
+    position: absolute;
+    left: -0.04em;
+    bottom: -0.2em;
+    z-index: 0;
+    font-family: var(--ff-display);
+    font-style: italic;
+    font-size: clamp(9rem, 20vw, 21rem);
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--p-line);
+    user-select: none;
+  }
+  .scene__inner {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .scene__main {
+    position: absolute;
+    left: 7%;
+    top: 10%;
+    width: 74%;
+  }
+  .scene__main--solo {
+    left: 9%;
+    width: 82%;
+  }
+  .scene__sub {
+    position: absolute;
+    right: 5.5%;
+    bottom: 8%;
+    width: 33%;
+  }
+  .scene--cover .scene__main {
+    left: 6%;
+    top: 9%;
+    width: 70%;
+  }
+  .scene--cover .scene__sub {
+    right: 5%;
+    bottom: 7%;
+    width: 30%;
+  }
+  @media (max-width: 47.99em) {
+    .scene__main,
+    .scene--cover .scene__main {
+      left: 5%;
+      top: 7%;
+      width: 82%;
+    }
+    .scene__sub,
+    .scene--cover .scene__sub {
+      right: 4%;
+      bottom: 5%;
+      width: 42%;
+    }
+  }
+  /* Terminal and code inside windows */
+  .scene :global(.scene__term .term__body) {
+    font-size: clamp(0.5rem, 0.28rem + 0.5vw, 0.78rem);
+    line-height: 1.6;
+    padding: 1.1em 1.3em 1.4em;
+    max-height: none;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 78%, transparent);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+  .scene__code {
+    margin: 0;
+    padding: 1em 1.1em 1.3em;
+    font-family: var(--ff-mono);
+    font-size: clamp(0.42rem, 0.26rem + 0.38vw, 0.66rem);
+    line-height: 1.7;
+    color: #cfc9bd;
+    white-space: pre;
+    overflow: hidden;
+  }
+  .scene__code :global(.c-key) {
+    color: #8fd6c6;
+  }
+  .scene__code :global(.c-num) {
+    color: #f0b86e;
+  }
+  .scene__code :global(.c-bool) {
+    color: #ff8a6e;
+  }
+
+  /* Entrance keyframe for covers (card variants use the shared [data-r] verbs). */
+  .scene :global([data-enter='tilt']) {
+    animation-name: scene-tilt;
+    animation-duration: 1300ms;
+    transform-origin: 50% 100%;
+  }
+  @keyframes scene-tilt {
+    from {
+      opacity: 0.001;
+      translate: 0 12%;
+      rotate: x 22deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene__light {
+      display: none;
+    }
+  }
+</style>

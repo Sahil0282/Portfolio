@@ -1,0 +1,337 @@
+---
+/**
+ * The work index: one row per project, each in its own colour. A small
+ * tinted stage shows the real cover (or real terminal output); hovering a row
+ * wipes its colour in and lifts the stage.
+ */
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import MetricValue from '../../components/MetricValue.astro';
+import { Image } from 'astro:assets';
+import { allProjects } from '../../lib/projects';
+import { profile } from '../../data/profile';
+
+const projects = await allProjects();
+const years = projects.map((p) => Number(p.data.year)).filter(Boolean);
+const span = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '';
+const nn = (n: number) => String(n).padStart(2, '0');
+---
+<Base
+  title={`Work — ${profile.name}`}
+  description={`Case studies by ${profile.name}: ${projects.map((p) => p.data.title).join(', ')}. The question each one answers, what was built, and the numbers behind it.`}
+  image="/og/work.png"
+  current="work"
+>
+  <section class="wi container" aria-labelledby="wi-title">
+    <p class="mono wi__kicker" data-enter="fade">
+      <span class="wi__kicker-n">{nn(projects.length)}</span> projects · {span}
+    </p>
+    <h1 class="wi__title" id="wi-title" data-enter="lines" style="--d:80ms">
+      <span class="mask-line" style="--l:0"><span>Every project answers</span></span>
+      <span class="mask-line" style="--l:1"><span>one <em>good question</em>.</span></span>
+    </h1>
+
+    <ol class="wi__list" role="list">
+      {projects.map((p, i) => (
+        <li class="wi__row p-scope" style={`--p:${p.data.accent}`} data-reveal-group>
+          <a class="wi__link" href={`/work/${p.id}/`} data-cursor="Open">
+            <span class="wi__n mono" data-r="fade">{nn(i + 1)}</span>
+            <span class="wi__thumb" aria-hidden="true" data-r="wipe" style="--d:80ms">
+              <span class="wi__win">
+                <span class="wi__bar"><i></i><i></i><i></i></span>
+                {p.data.cover ? (
+                  <Image src={p.data.cover.src} alt="" width={720} format="webp" loading={i < 2 ? 'eager' : 'lazy'} class="wi__img" />
+                ) : p.data.terminal ? (
+                  <span class="wi__term">{p.data.terminal.lines.split('\n').slice(0, 12).join('\n')}</span>
+                ) : null}
+              </span>
+            </span>
+            <span class="wi__main" data-r="rise" style="--d:140ms">
+              <span class="wi__meta mono">{p.data.year} · {p.data.kind}</span>
+              <span class="wi__name">{p.data.title}</span>
+              <span class="wi__q">{p.data.question}</span>
+            </span>
+            <span class="wi__metric" data-r="rise" style="--d:220ms">
+              <MetricValue value={p.data.metrics[0].value} class="wi__metric-v" />
+              <span class="wi__metric-label">{p.data.metrics[0].label}</span>
+            </span>
+            <span class="wi__arrow" aria-hidden="true" data-r="pop" style="--d:300ms"><Icon name="arrow-right" /></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .wi {
+    padding-top: calc(4rem + var(--s-8));
+    padding-bottom: var(--section);
+  }
+  .wi__kicker {
+    margin-bottom: var(--s-5);
+    color: var(--fg-3);
+  }
+  .wi__kicker-n {
+    color: var(--accent-fg);
+  }
+  .wi__title {
+    font-family: var(--ff-display);
+    font-size: var(--t-mega);
+    line-height: var(--lh-mega);
+    letter-spacing: var(--track-mega);
+    margin-left: -0.05em;
+  }
+  .wi__title em {
+    font-style: italic;
+  }
+  @media (min-width: 48em) {
+    .wi__title .mask-line:last-child {
+      padding-left: 1.35em;
+    }
+  }
+
+  .wi__list {
+    margin-top: clamp(var(--s-8), 8vw, var(--s-10));
+    border-top: 1px solid var(--fg);
+  }
+  .wi__row {
+    border-bottom: var(--hair);
+  }
+  .wi__link {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-4) var(--gutter);
+    align-items: center;
+    padding-block: var(--s-6);
+  }
+  /* The row's colour wipes in from the left on hover. */
+  .wi__link::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--s-4));
+    z-index: -1;
+    border-radius: var(--r-2);
+    background: linear-gradient(90deg, var(--p-soft), color-mix(in oklab, var(--p-soft) 40%, transparent));
+    transform-origin: 0 50%;
+    scale: 0 1;
+    transition: scale var(--dur-3) var(--ease-out);
+  }
+  .wi__link:hover::before,
+  .wi__link:focus-visible::before {
+    scale: 1 1;
+  }
+  .wi__link > * {
+    min-width: 0;
+  }
+  .wi__n {
+    grid-column: 1;
+    grid-row: 1;
+    color: var(--p-ink);
+  }
+  .wi__arrow {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .wi__thumb,
+  .wi__main,
+  .wi__metric {
+    grid-column: 1 / -1;
+  }
+
+  /* ── Thumbnail: a tinted stage with a small app window ─────────────────── */
+  .wi__thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-2);
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 80% 10%, color-mix(in oklab, var(--p) 26%, transparent), transparent 60%),
+      linear-gradient(color-mix(in oklab, var(--p) 18%, transparent) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
+      linear-gradient(90deg, color-mix(in oklab, var(--p) 18%, transparent) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
+      var(--p-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--p) 20%, transparent);
+  }
+  .wi__win {
+    position: absolute;
+    left: 9%;
+    top: 12%;
+    width: 86%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border-radius: 6px 6px 0 0;
+    overflow: hidden;
+    background: #151412;
+    box-shadow: var(--shadow-window);
+    transition:
+      translate var(--dur-4) var(--ease-out),
+      rotate var(--dur-4) var(--ease-out),
+      scale var(--dur-4) var(--ease-out);
+  }
+  .wi__bar {
+    display: flex;
+    gap: 4px;
+    flex: none;
+    padding: 6px 8px;
+    background: #1d1c19;
+    border-bottom: 1px solid #2b2925;
+  }
+  .wi__bar i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #3a3833;
+  }
+  .wi__win :global(.wi__img) {
+    display: block;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    object-fit: cover;
+    object-position: top left;
+  }
+  .wi__term {
+    flex: 1;
+    padding: 0.6rem 0.75rem;
+    font-family: var(--ff-mono);
+    font-size: 0.5rem;
+    line-height: 1.6;
+    color: #d9d4c9;
+    white-space: pre;
+    overflow: hidden;
+  }
+  .wi__link:hover .wi__win {
+    translate: 0 -5%;
+    rotate: -1.5deg;
+    scale: 1.03;
+  }
+
+  /* ── Text ─────────────────────────────────────────────────────────────── */
+  .wi__main {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .wi__meta {
+    color: var(--fg-3);
+    margin-bottom: var(--s-1);
+  }
+  .wi__name {
+    font-family: var(--ff-display);
+    font-size: clamp(2.5rem, 1.5rem + 3.2vw, 4.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    transition:
+      translate var(--dur-3) var(--ease-out),
+      color var(--dur-2) ease;
+  }
+  .wi__q {
+    font-family: var(--ff-display);
+    font-style: italic;
+    color: var(--fg-2);
+    font-size: var(--t-lead);
+    line-height: 1.3;
+  }
+  .wi__metric {
+    display: grid;
+    gap: var(--s-1);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--p-line);
+  }
+  .wi__metric :global(.wi__metric-v) {
+    font-family: var(--ff-display);
+    font-size: clamp(1.75rem, 1.4rem + 1vw, 2.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--p-ink);
+  }
+  .wi__metric :global(.mv__arrow) {
+    color: var(--p-bright);
+  }
+  .wi__metric-label {
+    font-size: var(--t-small);
+    color: var(--fg-2);
+  }
+  .wi__arrow {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    transition:
+      background-color var(--dur-2) ease,
+      border-color var(--dur-2) ease,
+      color var(--dur-2) ease,
+      rotate var(--dur-3) var(--ease-spring);
+  }
+  .wi__arrow :global(.icon) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .wi__link:hover .wi__name {
+    translate: 0.4rem 0;
+  }
+  .wi__link:hover .wi__arrow,
+  .wi__link:focus-visible .wi__arrow {
+    background: var(--p-strong);
+    border-color: var(--p-strong);
+    color: #fff;
+    rotate: -45deg;
+  }
+
+  @media (min-width: 48em) {
+    .wi__link {
+      grid-template-columns: 3rem minmax(12rem, 16rem) minmax(0, 1fr) 3rem;
+      grid-template-areas:
+        'n thumb main arrow'
+        'n thumb metric arrow';
+      gap: var(--s-4) var(--gutter);
+    }
+    .wi__n {
+      grid-area: n;
+      align-self: start;
+      padding-top: var(--s-2);
+    }
+    .wi__thumb {
+      grid-area: thumb;
+    }
+    .wi__main {
+      grid-area: main;
+      align-self: end;
+    }
+    .wi__metric {
+      grid-area: metric;
+      align-self: start;
+      border-top: 0;
+      padding-top: 0;
+    }
+    .wi__arrow {
+      grid-area: arrow;
+    }
+  }
+  @media (min-width: 72em) {
+    .wi__link {
+      grid-template-columns: 3rem minmax(14rem, 18rem) minmax(0, 1fr) minmax(12rem, 16rem) 3rem;
+      grid-template-areas: 'n thumb main metric arrow';
+    }
+    .wi__main,
+    .wi__metric {
+      align-self: center;
+    }
+    .wi__metric {
+      padding-left: var(--s-5);
+      border-left: 1px solid var(--p-line);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wi__link::before,
+    .wi__win,
+    .wi__name {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,216 @@
+---
+/**
+ * Footer, and the page's closing bookend: the name set full-width from real
+ * glyph outlines, with a small x-ray lens (scripts/mark-lens.ts) that sweeps
+ * it once and follows the cursor after — the hero's idea, in miniature.
+ */
+import Icon from './Icon.astro';
+import LensHeadline from './LensHeadline.astro';
+import { profile } from '../data/profile';
+const year = new Date().getFullYear();
+const mark = [{ text: profile.name }];
+---
+<footer class="footer" data-x="footer">
+  <div class="container footer__inner">
+    <p class="footer__copy mono subtle">© {year} {profile.fullName}</p>
+    <p class="footer__time mono subtle">
+      {profile.city}, <span class="nowrap"><time data-clock={profile.timeZone}>—</time> {profile.timeZoneLabel}</span>
+    </p>
+    <a class="footer__top link mono" href="#top">Back to top <Icon name="arrow-up" /></a>
+    <p class="footer__colophon subtle">
+      Set in Newsreader and JetBrains Mono. Built with Astro, with no trackers and no cookies.
+      <span class="footer__hint">Press <kbd class="mono">X</kbd> to see how this page is built.</span>
+    </p>
+  </div>
+
+  <div class="container">
+    <div class="mark" data-ml aria-hidden="true">
+      <div class="mark__pad mark__surface">
+        <LensHeadline segments={mark} variant="surface" as="div" idPrefix="f-" inspectTag="footer" />
+      </div>
+      <div class="mark__lens" data-ml-lens>
+        <div class="mark__content" data-ml-content>
+          <div class="mark__pad">
+            <LensHeadline segments={mark} variant="xray" as="div" idPrefix="f-" />
+          </div>
+        </div>
+      </div>
+      <div class="mark__ring" data-ml-ring>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <circle cx="50" cy="50" r="49.5" />
+          <path d="M50 0.5v5M50 94.5v5M0.5 50h5M94.5 50h5" />
+        </svg>
+        <span class="mark__readout" data-ml-readout></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: var(--hair);
+    padding-top: var(--s-6);
+  }
+  .footer__inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--s-4) var(--s-5);
+    align-items: center;
+  }
+  .footer__time {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .footer__colophon {
+    grid-column: 1 / -1;
+    font-size: var(--t-small);
+    max-width: 60ch;
+  }
+  .footer__hint {
+    display: none;
+  }
+  .footer kbd {
+    padding: 0.05em 0.35em;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-1);
+    font-size: 0.7rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .footer__hint {
+      display: inline;
+    }
+  }
+  @media (min-width: 48em) {
+    .footer__inner {
+      grid-template-columns: 1fr auto auto;
+    }
+    .footer__time {
+      grid-column: auto;
+      order: 0;
+      margin-right: var(--s-6);
+    }
+  }
+
+  /* ── The wordmark ────────────────────────────────────────────────────── */
+  .mark {
+    --ml-r: 90px;
+    position: relative;
+    container-type: inline-size;
+    margin-top: clamp(var(--s-7), 8vw, var(--s-10));
+    overflow: clip;
+    user-select: none;
+  }
+  .mark__pad {
+    padding-block: 0.5rem clamp(0.75rem, 2.2vw, 1.75rem);
+  }
+  /* Fit the name edge to edge: the longest line minus its trailing space. */
+  .mark :global(.hl) {
+    --hl-size: calc(100cqi / (var(--hl-longest) - var(--hl-sp)) - 0.5px);
+  }
+  .mark :global(.hl__w:last-of-type) {
+    margin-right: 0;
+  }
+  .mark__surface {
+    color: color-mix(in oklab, var(--fg) 13%, var(--bg));
+  }
+  .mark__surface :global(.hl) {
+    color: inherit;
+  }
+  .mark__lens {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--ml-r) * 2);
+    height: calc(var(--ml-r) * 2);
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-9999px, 0, 0);
+    will-change: transform;
+    contain: layout paint style;
+  }
+  .mark__content {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100cqw;
+    transform-origin: 0 0;
+    will-change: transform;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--x-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--x-grid) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .mark__ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--ml-r) * 2);
+    height: calc(var(--ml-r) * 2);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-9999px, 0, 0);
+    will-change: transform;
+  }
+  .mark__ring svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.25px;
+  }
+  .mark__ring svg * {
+    vector-effect: non-scaling-stroke;
+  }
+  .mark__readout {
+    position: absolute;
+    left: calc(100% + 0.75rem);
+    top: 50%;
+    translate: 0 -50%;
+    padding: 3px 7px 4px;
+    font-family: var(--ff-mono);
+    font-size: 10.5px;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: var(--on-fg);
+    background: var(--fg);
+    border-radius: var(--r-1);
+  }
+  .mark__readout:empty {
+    display: none;
+  }
+  .mark__ring:global(.is-left) .mark__readout {
+    left: auto;
+    right: calc(100% + 0.75rem);
+  }
+  /* The mark rises out of the page bottom as you arrive. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .mark {
+        animation: mark-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+    }
+  }
+  @keyframes mark-rise {
+    from {
+      translate: 0 35%;
+    }
+  }
+  @media (scripting: none) {
+    .mark__lens,
+    .mark__ring {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { initMarkLens } from '../scripts/mark-lens';
+  document.querySelectorAll<HTMLElement>('[data-ml]').forEach(initMarkLens);
+</script>

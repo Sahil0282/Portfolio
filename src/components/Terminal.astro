@@ -1,0 +1,159 @@
+---
+/**
+ * A terminal transcript, set as real text (selectable, searchable, crisp).
+ * Only ever used for REAL output — `source` says where it came from.
+ * Light syntax: `$ ` prompts, ✖/▲ severities, "save ~N" and "fix:" lines.
+ */
+interface Props {
+  title: string;
+  lines: string;
+  source?: string;
+  /** Clamp to N lines with a fade (cards); omit for the full transcript. */
+  maxLines?: number;
+  /** Keyboard-scrollable. Off for decorative previews inside links. */
+  interactive?: boolean;
+  /** Draw its own window chrome. Off when placed inside a <Window>. */
+  chrome?: boolean;
+  vtName?: string;
+  class?: string;
+}
+const { title, lines, source, maxLines, interactive = true, chrome = true, vtName, class: className } = Astro.props;
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const all = lines.replace(/\s+$/, '').split('\n');
+const shown = maxLines ? all.slice(0, maxLines) : all;
+const html = shown
+  .map((line) => {
+    let h = esc(line);
+    if (/^\$ /.test(line)) return `<span class="t-cmd"><span class="t-prompt">$</span> ${h.slice(2)}</span>`;
+    h = h.replace(/(✖)/, '<span class="t-crit">$1</span>');
+    h = h.replace(/(▲)/, '<span class="t-warn">$1</span>');
+    h = h.replace(/(LF-[A-Z]+-\d+)/, '<span class="t-id">$1</span>');
+    h = h.replace(/(save ~[\d.]+ [KMG]B)/, '<span class="t-save">$1</span>');
+    h = h.replace(/(~\d+ MB \([\d.]+% of the)/, '<span class="t-save">$1</span>');
+    h = h.replace(/^(\s*)(Health [\d/]+ \([A-F]\))/, '$1<span class="t-head">$2</span>');
+    h = h.replace(/^(\s*)(WASTED SPACE)/, '$1<span class="t-head">$2</span>');
+    h = h.replace(/(sk_liv…)/, '<span class="t-redact">$1</span>');
+    return h;
+  })
+  .join('\n');
+---
+<figure
+  class:list={['term', maxLines && 'term--clamp', !chrome && 'term--bare', className]}
+  style={vtName ? `view-transition-name:${vtName}` : undefined}
+  data-x="figure.terminal · real output"
+>
+  <div class="term__window">
+    {chrome && (
+      <div class="term__bar" aria-hidden="true">
+        <span class="term__dots"><i></i><i></i><i></i></span>
+        <span class="term__title">{title}</span>
+      </div>
+    )}
+    <pre
+      class="term__body"
+      tabindex={interactive ? 0 : undefined}
+      role={interactive ? 'region' : undefined}
+      aria-label={interactive ? `Terminal output: ${title}` : undefined}
+    ><code set:html={html} /></pre>
+  </div>
+  {source && <figcaption class="term__src">{source}</figcaption>}
+</figure>
+
+<style>
+  .term {
+    margin: 0;
+  }
+  .term__window {
+    position: relative;
+    border-radius: var(--r-2);
+    background: #151412;
+    color: #d9d4c9;
+    box-shadow: inset 0 0 0 1px #2b2925, 0 30px 60px -40px rgb(0 0 0 / 0.6);
+    overflow: hidden;
+  }
+  .term__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    height: 2.5rem;
+    padding: 0 var(--s-4);
+    border-bottom: 1px solid #2b2925;
+    font-family: var(--ff-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: #908a7f;
+  }
+  .term__dots {
+    display: flex;
+    gap: 6px;
+  }
+  .term__dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3a3833;
+  }
+  .term__body {
+    margin: 0;
+    padding: var(--s-5) var(--s-5) var(--s-6);
+    font-family: var(--ff-mono);
+    font-size: clamp(0.6875rem, 0.62rem + 0.25vw, 0.8125rem);
+    line-height: 1.65;
+    overflow-x: auto;
+    tab-size: 2;
+    scrollbar-width: thin;
+    scrollbar-color: #3a3833 transparent;
+  }
+  .term__body:focus-visible {
+    outline-offset: -3px;
+  }
+  .term--clamp .term__body {
+    max-height: calc(1.65em * 15 + var(--s-5) * 2);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    mask-image: linear-gradient(#000 70%, transparent);
+  }
+  .term--bare .term__window {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .term--bare .term__body {
+    padding: 1.1em 1.2em;
+  }
+  .term__body :global(.t-cmd) {
+    color: #ede9e0;
+  }
+  .term__body :global(.t-prompt) {
+    color: #ff5c3d;
+  }
+  .term__body :global(.t-head) {
+    color: #ede9e0;
+    font-weight: 600;
+  }
+  .term__body :global(.t-crit) {
+    color: #ff5c3d;
+  }
+  .term__body :global(.t-warn) {
+    color: #e8b04c;
+  }
+  .term__body :global(.t-id) {
+    color: #ede9e0;
+  }
+  .term__body :global(.t-save) {
+    color: #8fd6a6;
+  }
+  .term__body :global(.t-redact) {
+    background: #2b2925;
+    padding: 0 0.2em;
+    border-radius: 2px;
+  }
+  .term__src {
+    margin-top: var(--s-3);
+    font-size: var(--t-small);
+    color: var(--fg-2);
+    line-height: 1.45;
+    max-width: 62ch;
+  }
+</style>

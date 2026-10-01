@@ -1,0 +1,127 @@
+---
+/** Section opener: index + label on a hairline, a display title that rises
+    line by line, and an optional aside. Titles use `lines` so we can
+    art-direct breaks; `*word*` in a line renders italic.
+
+    variant="default"  title over 8 columns, aside bottom-right
+    variant="mega"     a full-width statement; the last line steps in, the
+                       aside tucks under it (the work section)
+    variant="stacked"  one narrow column, for sticky side headers */
+interface Props {
+  index: string;
+  label: string;
+  lines: string[];
+  id: string;
+  aside?: string;
+  variant?: 'default' | 'mega' | 'stacked';
+  class?: string;
+}
+const { index, label, lines, id, aside, variant = 'default', class: className } = Astro.props;
+const italic = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*(.+?)\*/g, '<em>$1</em>');
+---
+<header class:list={['sh', `sh--${variant}`, className]} data-reveal-group>
+  <p class="sh__meta mono">
+    <span class="sh__index" data-r="fade">{index}</span>
+    <span class="sh__rule" aria-hidden="true" data-r="rule" style="--d:80ms"></span>
+    <span class="subtle" data-r="fade" style="--d:260ms">{label}</span>
+  </p>
+  <div class="sh__row">
+    <h2 class="display sh__title" id={id} data-r="lines" style="--d:120ms" data-x="h2 · Newsreader Display">
+      {lines.map((l, i) => (
+        <span class="mask-line" style={`--l:${i}`}><span set:html={italic(l)} /></span>
+      ))}
+    </h2>
+    {aside && <p class="sh__aside lead" data-r="rise" style={`--d:${320 + lines.length * 80}ms`}>{aside}</p>}
+  </div>
+  <slot />
+</header>
+
+<style>
+  .sh {
+    margin-bottom: clamp(var(--s-7), 6vw, var(--s-9));
+  }
+  .sh__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+  }
+  .sh__index {
+    color: var(--accent-fg);
+  }
+  .sh__rule {
+    flex: 1;
+    height: 1px;
+    background: var(--line-2);
+    max-width: 6rem;
+  }
+  .sh__row {
+    display: grid;
+    gap: var(--s-5) var(--gutter);
+    align-items: end;
+  }
+  .sh__title :global(em) {
+    font-style: italic;
+  }
+  .sh__aside {
+    max-width: 36ch;
+  }
+  @media (min-width: 64em) {
+    .sh--default .sh__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .sh--default .sh__title {
+      grid-column: 1 / span 8;
+    }
+    .sh--default .sh__aside {
+      grid-column: 9 / -1;
+      padding-bottom: 0.4em;
+    }
+  }
+
+  /* ── Mega: the page's second statement after the hero ─────────────────── */
+  .sh--mega .sh__title {
+    font-size: var(--t-mega);
+    line-height: var(--lh-mega);
+    letter-spacing: var(--track-mega);
+  }
+  .sh--mega .sh__rule {
+    max-width: none;
+  }
+  @media (min-width: 48em) {
+    .sh--mega .sh__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: start;
+    }
+    .sh--mega .sh__title {
+      grid-column: 1 / -1;
+    }
+    /* The last line steps in: a typographic indent, not a new column. */
+    .sh--mega .sh__title .mask-line:last-child {
+      padding-left: 1.35em;
+    }
+    .sh--mega .sh__aside {
+      grid-column: 7 / -1;
+      margin-top: var(--s-4);
+      padding-left: calc(var(--t-mega) * 0.06);
+    }
+  }
+  @media (min-width: 64em) {
+    .sh--mega .sh__aside {
+      grid-column: 8 / span 4;
+    }
+  }
+
+  /* ── Stacked: a narrow sticky column ───────────────────────────────────── */
+  .sh--stacked {
+    margin-bottom: 0;
+  }
+  .sh--stacked .sh__title {
+    font-size: clamp(2.6rem, 1.2rem + 3.6vw, 4.6rem);
+  }
+  .sh--stacked .sh__aside {
+    margin-top: var(--s-5);
+    font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3rem);
+  }
+</style>

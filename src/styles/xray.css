@@ -1,0 +1,184 @@
+/* ==========================================================================
+   X-ray mode (html[data-xray]). The palette inversion itself comes from
+   tokens.css (color-scheme flip). Here: the column grid, the baseline rhythm,
+   the element overlay and the HUD.
+   ========================================================================== */
+
+/* ── 12-column grid overlay (markup in Base.astro, aligned to .container) ── */
+.xray-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-3) ease;
+}
+.xray-grid .grid {
+  height: 100%;
+}
+.xray-grid span {
+  background: color-mix(in srgb, var(--accent) 3.5%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--accent) 11%, transparent);
+}
+html[data-xray] .xray-grid {
+  opacity: 1;
+}
+@media (max-width: 47.99em) {
+  .xray-grid span:nth-child(n + 5) {
+    display: none;
+  }
+  .xray-grid .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 8px baseline rhythm behind everything */
+html[data-xray] body {
+  background-image: linear-gradient(var(--x-grid) 1px, transparent 1px);
+  background-size: 100% 8px;
+}
+
+/* Images read as specimens under x-ray */
+html[data-xray] main img {
+  filter: grayscale(1) contrast(1.05);
+  opacity: 0.85;
+}
+
+/* ── Element overlay (populated by scripts/xray-hud.ts) ─────────────────── */
+.xo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 61;
+  pointer-events: none;
+}
+.xo__box {
+  position: absolute;
+  outline: 1px dashed var(--x-box);
+  outline-offset: -1px;
+}
+.xo__label {
+  position: absolute;
+  left: -1px;
+  bottom: 100%;
+  padding: 1px 5px 2px;
+  font-family: var(--ff-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--bg);
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+}
+
+/* ── HUD ─────────────────────────────────────────────────────────────────── */
+.xh {
+  position: fixed;
+  left: max(env(safe-area-inset-left), var(--s-4));
+  bottom: max(env(safe-area-inset-bottom), var(--s-4));
+  z-index: var(--z-hud);
+  width: 17.5rem;
+  max-width: calc(100vw - 2rem);
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-2);
+  box-shadow: var(--shadow-lift);
+  font-family: var(--ff-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  animation: xh-in var(--dur-3) var(--ease-out) both;
+}
+@keyframes xh-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.xh__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.xh__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.xh__fps {
+  color: var(--fg-3);
+  text-transform: none;
+}
+.xh__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.xh__close {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--fg-2);
+}
+.xh__close:hover {
+  color: var(--fg);
+}
+.xh__close svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+}
+.xh__list {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem;
+  margin: 0;
+}
+.xh__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.xh__row dt {
+  color: var(--fg-3);
+}
+.xh__row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.xh__foot {
+  padding: 0.6rem 0.75rem 0.7rem;
+  border-top: 1px solid var(--line);
+  color: var(--fg-3);
+  line-height: 1.5;
+}
+.xh kbd {
+  font: inherit;
+  padding: 0 0.3em;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-1);
+}
+.xh.is-collapsed {
+  width: auto;
+}
+.xh.is-collapsed .xh__list,
+.xh.is-collapsed .xh__foot {
+  display: none;
+}
+.xh.is-collapsed .xh__head {
+  border-bottom: 0;
+}

@@ -1,0 +1,99 @@
+---
+/**
+ * An app window frame: rounded corners, a title bar, and layered light. Real
+ * screens get real-looking frames; the tone follows the UI inside (dark UIs in
+ * dark chrome, light UIs in light chrome) regardless of the site theme.
+ */
+interface Props {
+  title: string;
+  tone?: 'dark' | 'light';
+  depth?: number;
+  class?: string;
+}
+const { title, tone = 'dark', depth, class: className } = Astro.props;
+---
+<div class:list={['win', `win--${tone}`, className]} data-depth={depth}>
+  <div class="win__bar" aria-hidden="true">
+    <span class="win__dots"><i></i><i></i><i></i></span>
+    <span class="win__title">{title}</span>
+  </div>
+  <div class="win__body"><slot /></div>
+</div>
+
+<style>
+  .win {
+    position: relative;
+    container-type: inline-size;
+    border-radius: clamp(6px, 1.6cqi, var(--r-3));
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow: var(--shadow-window);
+  }
+  /* A faint top highlight, like light catching the edge of glass. */
+  .win::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 1px 0 var(--win-hi), inset 0 0 0 1px var(--win-edge);
+  }
+  .win--dark {
+    background: #121110;
+    --win-bar: #1b1a18;
+    --win-dot: #3a3834;
+    --win-text: #8f897e;
+    --win-hi: rgb(255 255 255 / 0.07);
+    --win-edge: rgb(255 255 255 / 0.05);
+  }
+  .win--light {
+    background: #fbfaf7;
+    --win-bar: #f0ede6;
+    --win-dot: #d3cec3;
+    --win-text: #6f695f;
+    --win-hi: rgb(255 255 255 / 0.9);
+    --win-edge: rgb(22 20 15 / 0.08);
+  }
+  .win__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: clamp(15px, 4.6cqi, 30px);
+    padding: 0 clamp(6px, 2cqi, 12px);
+    background: var(--win-bar);
+  }
+  .win__dots {
+    display: flex;
+    gap: clamp(3px, 1cqi, 6px);
+    flex: none;
+  }
+  .win__dots i {
+    width: clamp(4px, 1.4cqi, 9px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--win-dot);
+  }
+  .win__title {
+    flex: 1;
+    min-width: 0;
+    margin-right: clamp(16px, 6cqi, 38px); /* optically centre against the dots */
+    text-align: center;
+    font-family: var(--ff-mono);
+    font-size: clamp(7.5px, 1.9cqi, 11px);
+    letter-spacing: 0.03em;
+    color: var(--win-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @container (max-width: 200px) {
+    .win__title {
+      visibility: hidden;
+    }
+  }
+  .win__body :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

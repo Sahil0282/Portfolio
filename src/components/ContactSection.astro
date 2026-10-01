@@ -1,0 +1,522 @@
+---
+/**
+ * Contact — ends every page. Email first (with copy), then a form that sends
+ * through EmailJS's REST API when PUBLIC_EMAILJS_* env vars are set, and
+ * otherwise opens the visitor's mail app with the message pre-filled. The
+ * form never dead-ends.
+ */
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+
+const service = import.meta.env.PUBLIC_EMAILJS_SERVICE_ID ?? '';
+const template = import.meta.env.PUBLIC_EMAILJS_TEMPLATE_ID ?? '';
+const key = import.meta.env.PUBLIC_EMAILJS_PUBLIC_KEY ?? '';
+const mode = service && template && key ? 'emailjs' : 'mailto';
+const topics = ['Hiring', 'A project', 'Just saying hello'];
+---
+<section class="contact section" id="contact" aria-labelledby="contact-title" data-x="section#contact">
+  <div class="container grid contact__grid">
+    <div class="contact__intro">
+      <p class="mono contact__kicker" data-reveal>
+        <span class="contact__dot dot" aria-hidden="true"></span>
+        <span class="subtle">Contact</span>
+        <span class="contact__rule" aria-hidden="true"></span>
+        <span class="subtle">{profile.availabilityShort}</span>
+      </p>
+      <h2 class="display contact__title" id="contact-title" data-reveal="lines">
+        <span class="mask-line" style="--l:0"><span>Let’s build something</span></span>
+        <span class="mask-line" style="--l:1"><span><em>legible</em>.</span></span>
+      </h2>
+      <p class="lead contact__lede" data-reveal style="--i:2">
+        I’m open to software engineering internships and entry-level roles. Email is fastest, and the form lands in the same inbox.
+      </p>
+
+      <div class="contact__email" data-reveal style="--i:3">
+        <a class="contact__address" href={`mailto:${profile.email}`} data-x="a.email">{profile.email}</a>
+        <button class="contact__copy mono" type="button" data-copy={profile.email} aria-label="Copy email address">
+          <Icon name="copy" class="copy-icon" /><Icon name="check" class="check-icon" /><span data-copy-label aria-live="polite">Copy</span>
+        </button>
+      </div>
+
+      <ul class="contact__links" role="list" data-reveal style="--i:4">
+        {profile.links.map((l) => (
+          <li>
+            <a class="link mono" href={l.href} target="_blank" rel="noopener">
+              {l.label} <Icon name="arrow-up-right" /><span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a class="link mono" href={profile.resume} target="_blank" rel="noopener">
+            Résumé (PDF) <Icon name="arrow-up-right" /><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <form
+      class="cform"
+      data-contact
+      data-mode={mode}
+      data-service={service}
+      data-template={template}
+      data-key={key}
+      data-email={profile.email}
+      data-reveal
+      style="--i:2"
+      data-x="form"
+      action={`mailto:${profile.email}`}
+      method="post"
+      enctype="text/plain"
+    >
+      <fieldset class="cform__topics">
+        <legend class="mono subtle">What’s this about?</legend>
+        <div class="cform__chips">
+          {topics.map((t, i) => (
+            <label class="cform__chip">
+              <input type="radio" name="topic" value={t} checked={i === 0} />
+              <span>{t}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="cform__row">
+        <div class="cform__field">
+          <label class="mono" for="cf-name">Name</label>
+          <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="cf-name-err" />
+          <p class="cform__err" id="cf-name-err" aria-live="polite"></p>
+        </div>
+        <div class="cform__field">
+          <label class="mono" for="cf-email">Email</label>
+          <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="cf-email-err" />
+          <p class="cform__err" id="cf-email-err" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="cform__field">
+        <label class="mono" for="cf-message">Message</label>
+        <textarea id="cf-message" name="message" rows="5" required minlength="10" maxlength="5000" aria-describedby="cf-message-err"></textarea>
+        <p class="cform__err" id="cf-message-err" aria-live="polite"></p>
+      </div>
+      <div class="cform__hp" aria-hidden="true">
+        <label for="cf-company">Company</label>
+        <input id="cf-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="cform__foot">
+        <button class="btn" type="submit" data-magnetic>
+          <span data-submit-label>Send message</span>
+          <Icon name="arrow-right" />
+        </button>
+        <p class="cform__status mono-lg" role="status" aria-live="polite" data-status></p>
+      </div>
+      <p class="cform__note subtle">
+        {mode === 'emailjs'
+          ? 'Sent securely through EmailJS. If that ever fails, your email app opens with the message ready to go.'
+          : 'This opens your email app with the message ready to go.'}
+      </p>
+    </form>
+  </div>
+</section>
+
+<style>
+  /* Contact and footer share one ink sheet, so the gap between them is a
+     beat, not a full section break. */
+  .contact {
+    padding-bottom: clamp(var(--s-8), 8vw, var(--s-10));
+  }
+  .contact__grid {
+    row-gap: var(--s-8);
+    align-items: start;
+  }
+  .contact__intro {
+    grid-column: 1 / -1;
+  }
+  .cform {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 64em) {
+    .contact__intro {
+      grid-column: 1 / span 6;
+    }
+    .cform {
+      grid-column: 8 / -1;
+      padding-top: calc(var(--t-mono) * 1.45 + var(--s-5));
+    }
+  }
+  .contact__kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    margin-bottom: var(--s-6);
+  }
+  .contact__rule {
+    flex: 0 1 4rem;
+    height: 1px;
+    background: var(--line-2);
+  }
+  .contact__title em {
+    font-style: italic;
+  }
+  .contact__lede {
+    margin-top: var(--s-5);
+    max-width: 34ch;
+  }
+
+  .contact__email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+    margin-top: var(--s-7);
+  }
+  /* The address is the real call to action, so it's set like a headline. */
+  .contact__address {
+    font-family: var(--ff-display);
+    font-size: clamp(1.6rem, 0.9rem + 2.6vw, 3.25rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat;
+    padding-bottom: 0.08em;
+    transition: background-size var(--dur-3) var(--ease-out);
+  }
+  .contact__address:hover,
+  .contact__address:focus-visible {
+    background-size: 100% 2px;
+  }
+  .contact__copy {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 2.25rem;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-pill);
+    color: var(--fg-2);
+    transition: color var(--dur-1) ease, border-color var(--dur-1) ease, background-color var(--dur-1) ease;
+  }
+  .contact__copy:hover {
+    color: var(--fg);
+    border-color: var(--fg);
+  }
+  .contact__copy :global(.check-icon) {
+    display: none;
+  }
+  .contact__copy:global(.is-copied) {
+    color: var(--ok);
+    border-color: var(--ok);
+  }
+  .contact__copy:global(.is-copied) :global(.copy-icon) {
+    display: none;
+  }
+  .contact__copy:global(.is-copied) :global(.check-icon) {
+    display: block;
+    animation: pop var(--dur-3) var(--ease-spring);
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.4);
+    }
+  }
+  .contact__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-6);
+    margin-top: var(--s-6);
+  }
+
+  /* ── Form ─────────────────────────────────────────────────────────────── */
+  .cform {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .cform__topics {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .cform__topics legend {
+    margin-bottom: var(--s-3);
+    padding: 0;
+  }
+  .cform__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .cform__chip {
+    position: relative;
+    cursor: pointer;
+  }
+  .cform__chip input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+  .cform__chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-pill);
+    font-size: var(--t-small);
+    color: var(--fg-2);
+    transition:
+      color var(--dur-1) ease,
+      background-color var(--dur-2) var(--ease-out),
+      border-color var(--dur-1) ease,
+      transform var(--dur-2) var(--ease-spring);
+  }
+  .cform__chip:hover span {
+    border-color: var(--fg);
+    color: var(--fg);
+  }
+  .cform__chip input:checked + span {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--on-fg);
+  }
+  .cform__chip input:active + span {
+    transform: scale(0.96);
+  }
+  .cform__chip input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .cform__row {
+    display: grid;
+    gap: var(--s-5);
+  }
+  @media (min-width: 36em) {
+    .cform__row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .cform__field {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .cform__field label {
+    color: var(--fg-2);
+  }
+  .cform input[type='text'],
+  .cform input[type='email'],
+  .cform textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-1);
+    background: color-mix(in srgb, var(--bg-2) 55%, var(--bg));
+    color: var(--fg);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    transition: border-color var(--dur-1) ease, box-shadow var(--dur-2) var(--ease-out), background-color var(--dur-2) ease;
+  }
+  .cform textarea {
+    resize: vertical;
+    min-height: 9rem;
+  }
+  .cform input:hover,
+  .cform textarea:hover {
+    border-color: var(--fg-3);
+  }
+  .cform input:focus-visible,
+  .cform textarea:focus-visible {
+    outline: none;
+    border-color: var(--fg);
+    background: var(--bg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+  .cform [aria-invalid='true'] {
+    border-color: var(--accent) !important;
+  }
+  .cform__err {
+    min-height: 1.25rem;
+    font-family: var(--ff-mono);
+    font-size: 0.75rem;
+    color: var(--accent-fg);
+  }
+  .cform__err:empty {
+    min-height: 0;
+  }
+  .cform__hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cform__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4) var(--s-5);
+  }
+  .cform__status {
+    color: var(--fg-2);
+  }
+  .cform__status[data-kind='ok'] {
+    color: var(--ok);
+  }
+  .cform__status[data-kind='err'] {
+    color: var(--accent-fg);
+  }
+  .cform__note {
+    font-size: var(--t-small);
+    max-width: 52ch;
+  }
+  .cform.is-sending button[type='submit'] {
+    pointer-events: none;
+    opacity: 0.7;
+  }
+  .cform.is-sent button[type='submit'] .icon {
+    animation: fly 700ms var(--ease-out) both;
+  }
+  @keyframes fly {
+    50% {
+      transform: translateX(14px);
+      opacity: 0;
+    }
+    51% {
+      transform: translateX(-14px);
+    }
+  }
+</style>
+
+<script>
+  type Mode = 'emailjs' | 'mailto';
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  if (form) {
+    // JS takes over validation with friendlier inline messages; without JS the
+    // browser's native validation and the mailto: action still work.
+    form.noValidate = true;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const fields = {
+      name: form.querySelector<HTMLInputElement>('#cf-name')!,
+      email: form.querySelector<HTMLInputElement>('#cf-email')!,
+      message: form.querySelector<HTMLTextAreaElement>('#cf-message')!,
+    };
+    const messages: Record<keyof typeof fields, (el: HTMLInputElement | HTMLTextAreaElement) => string> = {
+      name: (el) => (el.value.trim() ? '' : 'Please add your name.'),
+      email: (el) =>
+        !el.value.trim()
+          ? 'Please add your email so I can reply.'
+          : el.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())
+            ? 'That email doesn’t look quite right.'
+            : '',
+      message: (el) =>
+        el.value.trim().length < 10 ? 'A few more words, please (10 characters minimum).' : '',
+    };
+
+    const setError = (key: keyof typeof fields, msg: string) => {
+      const el = fields[key];
+      const err = form.querySelector<HTMLElement>(`#cf-${key}-err`)!;
+      err.textContent = msg;
+      el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    };
+    const validate = () => {
+      let first: HTMLElement | null = null;
+      (Object.keys(fields) as (keyof typeof fields)[]).forEach((k) => {
+        const msg = messages[k](fields[k]);
+        setError(k, msg);
+        if (msg && !first) first = fields[k];
+      });
+      return first as HTMLElement | null;
+    };
+    // Clear an error as soon as it's fixed; only validate on blur once touched.
+    (Object.keys(fields) as (keyof typeof fields)[]).forEach((k) => {
+      fields[k].addEventListener('blur', () => {
+        if (fields[k].value) setError(k, messages[k](fields[k]));
+      });
+      fields[k].addEventListener('input', () => {
+        if (fields[k].getAttribute('aria-invalid') === 'true') setError(k, messages[k](fields[k]));
+      });
+    });
+
+    const say = (text: string, kind: '' | 'ok' | 'err' = '') => {
+      status.textContent = text;
+      status.dataset.kind = kind;
+    };
+
+    const topic = () => form.querySelector<HTMLInputElement>('input[name="topic"]:checked')?.value ?? 'Hello';
+
+    const openMail = (name: string, email: string, message: string) => {
+      const to = form.dataset.email!;
+      const subject = `${topic()} — from ${name}`;
+      const body = `${message}\n\n— ${name}${email ? ` (${email})` : ''}`;
+      location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+
+    let busy = false;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const invalid = validate();
+      if (invalid) {
+        invalid.focus();
+        say('Please check the highlighted fields.', 'err');
+        return;
+      }
+      // Honeypot: bots fill every field; people never see this one.
+      if ((form.querySelector<HTMLInputElement>('#cf-company')?.value ?? '') !== '') return;
+
+      const name = fields.name.value.trim();
+      const email = fields.email.value.trim();
+      const message = fields.message.value.trim();
+      const mode = form.dataset.mode as Mode;
+
+      if (mode === 'mailto') {
+        say('Opening your email app…');
+        openMail(name, email, message);
+        return;
+      }
+
+      busy = true;
+      form.classList.add('is-sending');
+      submitLabel.textContent = 'Sending…';
+      say('');
+      try {
+        const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            service_id: form.dataset.service,
+            template_id: form.dataset.template,
+            user_id: form.dataset.key,
+            template_params: {
+              from_name: name,
+              from_email: email,
+              reply_to: email,
+              topic: topic(),
+              message: `${message}\n\n— Topic: ${topic()}`,
+            },
+          }),
+        });
+        if (!res.ok) throw new Error(`EmailJS ${res.status}`);
+        form.classList.add('is-sent');
+        say(`Sent. Thanks, ${name.split(' ')[0]}. It’s in my inbox now.`, 'ok');
+        submitLabel.textContent = 'Sent';
+        form.reset();
+        setTimeout(() => {
+          form.classList.remove('is-sent');
+          submitLabel.textContent = 'Send message';
+        }, 6000);
+      } catch {
+        say('The form couldn’t send just now, so I’ve opened your email app with your message instead.', 'err');
+        submitLabel.textContent = 'Send message';
+        openMail(name, email, message);
+      } finally {
+        busy = false;
+        form.classList.remove('is-sending');
+      }
+    });
+  }
+</script>

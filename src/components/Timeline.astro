@@ -1,0 +1,178 @@
+---
+/**
+ * Experience + education as one timeline. The spine draws itself as it
+ * scrolls through the viewport (CSS scroll-driven animation where supported;
+ * a static line everywhere else).
+ */
+import Icon from './Icon.astro';
+import { experience, education } from '../data/profile';
+
+interface Props {
+  /** Show education rows too. */
+  withEducation?: boolean;
+  /** Show long summaries (About) or short ones (home). */
+  detailed?: boolean;
+}
+const { withEducation = true, detailed = true } = Astro.props;
+const range = (a: string, b: string) => {
+  const [am, ay] = a.split(' ');
+  const [bm, by] = b.split(' ');
+  if (b === 'Present') return `${a} — Now`;
+  return ay === by ? `${am} — ${bm} ${by}` : `${a} — ${b}`;
+};
+---
+<div class="tl" data-x="ol.timeline">
+  <span class="tl__spine" aria-hidden="true"></span>
+  <ol class="tl__list" role="list">
+    {experience.map((e) => (
+      <li class="tl__item" data-reveal-group>
+        <span class:list={['tl__node', e.end === 'Present' && 'tl__node--now']} aria-hidden="true" data-r="pop" style="--d:120ms"></span>
+        <p class="tl__when mono" data-r="fade">{range(e.start, e.end)}</p>
+        <div class="tl__what" data-r="rise" style="--d:90ms">
+          <h3 class="tl__role">
+            {e.role} <span class="tl__at">at</span> <span class="tl__org">{e.org}</span>
+          </h3>
+          {detailed && <p class="tl__summary">{e.summary}</p>}
+          <p class="tl__where mono subtle">
+            {e.where}
+            {e.proof && (
+              <>
+                {' · '}
+                <a class="link" href={e.proof.href} target="_blank" rel="noopener">
+                  {e.proof.label} <Icon name="arrow-up-right" /><span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </>
+            )}
+          </p>
+        </div>
+      </li>
+    ))}
+    {withEducation && (
+      <li class="tl__divider mono subtle" aria-hidden="true">Education</li>
+    )}
+    {withEducation &&
+      education.map((ed) => (
+        <li class="tl__item tl__item--edu" data-reveal-group>
+          <span class="tl__node tl__node--edu" aria-hidden="true" data-r="pop" style="--d:120ms"></span>
+          <p class="tl__when mono" data-r="fade">{ed.when}</p>
+          <div class="tl__what" data-r="rise" style="--d:90ms">
+            <h3 class="tl__role">
+              {ed.degree} <span class="tl__at">at</span> <span class="tl__org">{ed.school}</span>
+            </h3>
+            {detailed && ed.detail && <p class="tl__summary">{ed.detail}</p>}
+            <p class="tl__where mono subtle">{ed.where} · {ed.score}</p>
+          </div>
+        </li>
+      ))}
+  </ol>
+</div>
+
+<style>
+  .tl {
+    position: relative;
+    container-type: inline-size;
+    --node: 0.6875rem;
+    --x: calc(var(--node) / 2);
+  }
+  .tl__spine {
+    position: absolute;
+    left: calc(var(--x) - 0.5px);
+    top: 0.6rem;
+    bottom: 0.6rem;
+    width: 1px;
+    background: var(--line-2);
+    transform-origin: top;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tl__spine {
+        animation: spine linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 55%;
+      }
+      @keyframes spine {
+        from {
+          transform: scaleY(0);
+        }
+      }
+    }
+  }
+  .tl__list {
+    display: grid;
+    gap: var(--s-7);
+    margin: 0;
+  }
+  .tl__item {
+    position: relative;
+    display: grid;
+    gap: var(--s-2) var(--gutter);
+    padding-left: calc(var(--node) + var(--s-5));
+  }
+  /* Date beside the role when there's room; above it in a narrow column. */
+  @container (min-width: 46rem) {
+    .tl__item {
+      grid-template-columns: 13rem 1fr;
+    }
+  }
+  .tl__node {
+    position: absolute;
+    left: 0;
+    top: 0.45rem;
+    width: var(--node);
+    height: var(--node);
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--fg-3);
+  }
+  .tl__node--now {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  /* The current role is live: it breathes like the availability dot. */
+  .tl__node--now::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: var(--accent);
+    animation: dot-pulse 2.4s var(--ease-out) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tl__node--now::after {
+      display: none;
+    }
+  }
+  .tl__node--edu {
+    border-radius: 2px;
+  }
+  .tl__when {
+    padding-top: 0.3rem;
+    color: var(--fg-2);
+  }
+  .tl__role {
+    font-size: var(--t-h3);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .tl__at {
+    font-style: italic;
+    color: var(--fg-3);
+  }
+  .tl__summary {
+    margin-top: var(--s-3);
+    color: var(--fg-2);
+    max-width: 62ch;
+  }
+  .tl__where {
+    margin-top: var(--s-3);
+  }
+  .tl__divider {
+    position: relative;
+    padding-left: calc(var(--node) + var(--s-5));
+    padding-top: var(--s-3);
+    border-top: var(--hair);
+    margin-left: calc(var(--node) + var(--s-5));
+    padding-left: 0;
+  }
+</style>

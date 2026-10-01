@@ -1,0 +1,137 @@
+---
+/**
+ * A screenshot presented as a figure: a matte panel (ink for dark UIs, paper
+ * for light ones) with a hairline frame, and a mono caption bar. Optimised
+ * by astro:assets into AVIF/WebP at several widths, with intrinsic size so
+ * nothing shifts. `zoom` makes it open in the lightbox.
+ */
+import type { ImageMetadata } from 'astro';
+import { Picture, getImage } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  label?: string; // e.g. "Fig. 01"
+  tone?: 'dark' | 'light';
+  sizes?: string;
+  eager?: boolean;
+  zoom?: boolean;
+  vtName?: string;
+  class?: string;
+}
+const {
+  src,
+  alt,
+  caption,
+  label,
+  tone = 'light',
+  sizes = '(min-width: 64em) 60vw, 100vw',
+  eager = false,
+  zoom = false,
+  vtName,
+  class: className,
+} = Astro.props;
+
+const full = zoom ? await getImage({ src, width: Math.min(src.width, 2400), format: 'webp' }) : null;
+---
+<figure
+  class:list={['fig', `fig--${tone}`, zoom && 'fig--zoom', className]}
+  style={vtName ? `view-transition-name:${vtName}` : undefined}
+  data-x={`figure · ${tone} mat`}
+>
+  <div class="fig__mat">
+    <Picture
+      src={src}
+      alt={alt}
+      formats={['avif']}
+      fallbackFormat="webp"
+      widths={[480, 800, 1200, 1600, 2000].filter((w) => w <= src.width)}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+      decoding="async"
+      class="fig__img"
+    />
+    {zoom && full && (
+      <button class="fig__zoom mono" type="button" data-zoom={full.src} data-zoom-alt={alt} aria-label={`Enlarge: ${alt}`}>
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" /></svg>
+        <span>Enlarge</span>
+      </button>
+    )}
+  </div>
+  {(caption || label) && (
+    <figcaption class="fig__cap">
+      {label && <span class="mono fig__label">{label}</span>}
+      {caption && <span class="fig__text">{caption}</span>}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .fig {
+    margin: 0;
+  }
+  .fig__mat {
+    position: relative;
+    padding: clamp(0.5rem, 1.6vw, 1.5rem);
+    border-radius: var(--r-2);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .fig--dark .fig__mat {
+    background: #151412;
+    box-shadow: inset 0 0 0 1px #2b2925;
+  }
+  .fig--light .fig__mat {
+    background: var(--bg-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .fig__mat :global(.fig__img) {
+    width: 100%;
+    height: auto;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 18px 40px -24px rgb(0 0 0 / 0.5);
+  }
+  .fig__zoom {
+    position: absolute;
+    right: clamp(0.75rem, 2vw, 1.75rem);
+    bottom: clamp(0.75rem, 2vw, 1.75rem);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 2.25rem;
+    padding: 0 var(--s-3);
+    border-radius: var(--r-pill);
+    background: rgb(17 16 14 / 0.82);
+    color: #ede9e0;
+    font-size: var(--t-mono-sm);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity var(--dur-2) ease, transform var(--dur-2) var(--ease-out);
+  }
+  .fig__mat:hover .fig__zoom,
+  .fig__zoom:focus-visible {
+    opacity: 1;
+    transform: none;
+  }
+  @media (hover: none) {
+    .fig__zoom {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .fig__cap {
+    display: flex;
+    gap: var(--s-4);
+    align-items: baseline;
+    margin-top: var(--s-3);
+    font-size: var(--t-small);
+    color: var(--fg-2);
+    line-height: 1.45;
+  }
+  .fig__label {
+    flex: none;
+    color: var(--fg-3);
+  }
+</style>

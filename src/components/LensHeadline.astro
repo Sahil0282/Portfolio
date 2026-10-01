@@ -1,0 +1,297 @@
+---
+/**
+ * A headline typeset from real glyph outlines (see src/lib/headline.ts).
+ *
+ *   variant="surface"  the filled headline (plus the shared glyph <defs>)
+ *   variant="xray"     the same geometry as outlines, control polygons,
+ *                      on/off-curve points, glyph cells and metric guides
+ *
+ * Both variants produce identical boxes, so an x-ray copy stacked on top of
+ * the surface lines up to the pixel at every viewport width. Words wrap like
+ * text; `break` segments force a line break on wide screens only.
+ */
+import { typeset, wordViewBox, type Segment } from '../lib/headline';
+
+interface Props {
+  segments: Segment[];
+  variant?: 'surface' | 'xray';
+  as?: 'h1' | 'h2' | 'p' | 'div';
+  /** Accessible text. Defaults to the segments joined. */
+  label?: string;
+  /** A word the lens should park on (gets data-lens-park). */
+  lensWord?: string;
+  /** Tag used in the x-ray readout, e.g. "h1". */
+  inspectTag?: string;
+  class?: string;
+  /** Adds the intro word-rise animation hooks. */
+  animate?: boolean;
+  /** Emit the glyph <defs> (the surface variant always does). Set on a
+      standalone x-ray headline that has no surface twin on the page. */
+  withDefs?: boolean;
+  id?: string;
+  /** Namespaces the glyph <defs> ids, so two headlines can share a page. The
+      surface and x-ray copies of one headline must use the same prefix. */
+  idPrefix?: string;
+  /** A word a mark lens (scripts/mark-lens.ts) parks on; any variant. */
+  mlPark?: string;
+}
+
+const {
+  segments,
+  variant = 'surface',
+  as: Tag = 'h1',
+  label,
+  lensWord,
+  inspectTag = 'h1',
+  class: className,
+  animate = false,
+  withDefs,
+  id,
+  idPrefix = '',
+  mlPark,
+} = Astro.props;
+const bare = (t: string) => t.replace(/[^\w]/g, '');
+
+const h = typeset(segments);
+const isX = variant === 'xray';
+const emitDefs = withDefs ?? !isX;
+const vars = [
+  `--hl-longest:${h.longest}`,
+  `--hl-lh:${h.lineHeight}`,
+  `--hl-sp:${h.space}`,
+  `--g-cap:${h.guides.cap}`,
+  `--g-x:${h.guides.x}`,
+  `--g-base:${h.guides.base}`,
+].join(';');
+
+const plural = (n: number, w: string) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
+---
+<Tag class:list={['hl', isX && 'hl--xray', className]} style={vars} data-hl={variant} id={id}>
+  {(!isX || withDefs) && <span class="sr-only">{label ?? h.label}</span>}
+  {emitDefs && (
+    <svg class="hl__defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        {h.defs.map((g) => (
+          <>
+            <path id={`${idPrefix}hg-${g.id}`} d={g.d} vector-effect="non-scaling-stroke" />
+            <path id={`${idPrefix}hp-${g.id}`} d={g.poly} vector-effect="non-scaling-stroke" />
+            <path id={`${idPrefix}hn-${g.id}`} d={g.on} vector-effect="non-scaling-stroke" />
+            <path id={`${idPrefix}hf-${g.id}`} d={g.off} vector-effect="non-scaling-stroke" />
+          </>
+        ))}
+      </defs>
+    </svg>
+  )}
+  <span class="hl__words" aria-hidden="true">
+    {h.words.map((w, i) => {
+      const cells =
+        w.glyphs.map((g) => `M${g.x} -1560V480`).join('') + `M${Math.round(w.units)} -1560V480`;
+      return (
+        <>
+          <span
+            class:list={['hl__w', animate && 'hl__w--rise', w.italic && 'hl__w--it']}
+            style={`--w:${w.em};--i:${i}`}
+            data-inspect={isX ? undefined : `${inspectTag} › “${w.text}” · ${plural(w.glyphs.length, 'glyph')} · ${plural(w.points, 'pt')}`}
+            data-lens-park={!isX && lensWord && bare(w.text) === lensWord ? '' : undefined}
+            data-ml-park={mlPark && bare(w.text) === mlPark ? '' : undefined}
+          >
+            <span class="hl__inner">
+              <svg class="hl__svg" viewBox={wordViewBox(w)} preserveAspectRatio="none" focusable="false">
+                {isX ? (
+                  <>
+                    <path class="hx-cell" d={cells} vector-effect="non-scaling-stroke" />
+                    {w.glyphs.map((g) => (
+                      <use href={`#${idPrefix}hp-${g.id}`} x={g.x} class="hx-poly" />
+                    ))}
+                    {w.glyphs.map((g) => (
+                      <use href={`#${idPrefix}hg-${g.id}`} x={g.x} class="hx-outline" />
+                    ))}
+                    {w.glyphs.map((g) => (
+                      <use href={`#${idPrefix}hf-${g.id}`} x={g.x} class="hx-off" />
+                    ))}
+                    {w.glyphs.map((g) => (
+                      <use href={`#${idPrefix}hn-${g.id}`} x={g.x} class="hx-on" />
+                    ))}
+                  </>
+                ) : (
+                  w.glyphs.map((g) => <use href={`#${idPrefix}hg-${g.id}`} x={g.x} />)
+                )}
+              </svg>
+              {isX && (
+                <span class="hx-tag">
+                  {String(i + 1).padStart(2, '0')} · {w.units.toLocaleString('en-US', { maximumFractionDigits: 0 })}u
+                </span>
+              )}
+            </span>
+          </span>
+          {w.breakAfter && <br class="hl__br" />}
+          {' '}
+        </>
+      );
+    })}
+  </span>
+</Tag>
+
+<style>
+  .hl {
+    /* Narrow screens: a big size and natural wrapping. Wide screens (below):
+       fit the longest art-directed line exactly to the container. */
+    --hl-size: clamp(2.9rem, 12.6vw, 5.25rem);
+    display: block;
+    font-weight: 400;
+    color: var(--fg);
+    /* Greedy wrapping whatever the element: an h1 would inherit
+       text-wrap: balance, and the surface and x-ray copies (often h1 + div)
+       must break at exactly the same words to stay registered. */
+    text-wrap: wrap;
+  }
+  @media (min-width: 45em) {
+    .hl {
+      --hl-size: min(9.5rem, calc(100cqi / var(--hl-longest) - 0.5px));
+    }
+  }
+  .hl__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+  .hl__words {
+    display: block;
+    font-size: 0;
+    line-height: 0;
+  }
+  .hl__br {
+    display: none;
+  }
+  @media (min-width: 45em) {
+    .hl__br {
+      display: inline;
+    }
+  }
+  .hl__w {
+    position: relative;
+    display: inline-block;
+    vertical-align: top;
+    font-size: var(--hl-size);
+    width: calc(var(--w) * 1em);
+    height: calc(var(--hl-lh) * 1em);
+    margin-right: calc(var(--hl-sp) * 1em);
+  }
+  .hl__inner {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .hl__svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: currentColor;
+  }
+
+  /* ── X-ray layer ─────────────────────────────────────────────────────── */
+  .hl--xray .hl__words {
+    /* Metric guides, one tile per line box: cap height and x-height in the
+       guide color, the baseline in accent. */
+    --lb: calc(var(--hl-lh) * var(--hl-size));
+    background:
+      linear-gradient(
+          transparent calc(var(--g-cap) * 100% - 1px),
+          var(--x-guide) 0 calc(var(--g-cap) * 100%),
+          transparent 0
+        )
+        0 0 / 100% var(--lb) repeat-y,
+      linear-gradient(
+          transparent calc(var(--g-x) * 100% - 1px),
+          var(--x-guide) 0 calc(var(--g-x) * 100%),
+          transparent 0
+        )
+        0 0 / 100% var(--lb) repeat-y,
+      linear-gradient(
+          transparent calc(var(--g-base) * 100% - 1px),
+          var(--accent) 0 calc(var(--g-base) * 100%),
+          transparent 0
+        )
+        0 0 / 100% var(--lb) repeat-y;
+  }
+  .hl--xray .hl__svg {
+    fill: none;
+  }
+  .hl--xray :global(.hx-cell) {
+    fill: none;
+    stroke: var(--x-grid);
+    stroke-width: 1px;
+  }
+  .hl--xray :global(.hx-poly) {
+    fill: none;
+    stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+    stroke-width: 0.75px;
+  }
+  .hl--xray :global(.hx-outline) {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1.15px;
+  }
+  .hl--xray :global(.hx-off) {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3.25px;
+    stroke-linecap: round;
+  }
+  .hl--xray :global(.hx-on) {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 3.5px;
+    stroke-linecap: square;
+  }
+  @media (max-width: 44.99em) {
+    .hl--xray :global(.hx-on) {
+      stroke-width: 2.5px;
+    }
+    .hl--xray :global(.hx-off) {
+      stroke-width: 2.25px;
+    }
+    .hl--xray :global(.hx-poly) {
+      stroke-width: 0.5px;
+    }
+    .hl--xray :global(.hx-outline) {
+      stroke-width: 1px;
+    }
+    .hx-tag {
+      display: none;
+    }
+  }
+  .hx-tag {
+    position: absolute;
+    left: 0;
+    top: 0.1em;
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--x-label);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* ── Intro: words rise out of their line box (first visit only) ──────── */
+  :global(html.intro) .hl__w--rise {
+    overflow: clip;
+    overflow-clip-margin: 0.2em;
+  }
+  :global(html.intro) .hl__w--rise .hl__inner {
+    animation: hl-rise 1s var(--ease-out) both;
+    animation-delay: calc(120ms + var(--i) * 60ms);
+  }
+  @keyframes hl-rise {
+    from {
+      transform: translate3d(0, 105%, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.intro) .hl__w--rise .hl__inner {
+      animation: none;
+    }
+  }
+</style>

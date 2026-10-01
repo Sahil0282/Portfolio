@@ -1,0 +1,483 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+
+interface Props {
+  current?: 'home' | 'work' | 'about' | 'none';
+}
+const { current = 'none' } = Astro.props;
+
+const items = [
+  { href: '/work/', label: 'Work', key: 'work' },
+  { href: '/about/', label: 'About', key: 'about' },
+  { href: '#contact', label: 'Contact', key: 'contact' },
+];
+---
+<header class="nav" data-nav>
+  <span class="nav__progress" aria-hidden="true"></span>
+  <div class="nav__bar container">
+    <a class="nav__name" href="/">
+      <span class="nav__name-text">{profile.name}</span>
+      <span class="nav__name-role mono subtle">{profile.role}</span>
+    </a>
+
+    <nav class="nav__links" aria-label="Primary">
+      <ul role="list">
+        {items.map((it) => (
+          <li>
+            <a
+              class="nav__link mono"
+              href={it.href}
+              aria-current={current === it.key ? 'page' : undefined}
+            >
+              {it.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="nav__tools">
+      <button class="nav__tool nav__tool--xray" type="button" data-xray-toggle aria-pressed="false" title="X-ray mode (X)">
+        <Icon name="lens" />
+        <span class="nav__tool-label mono">X-ray</span>
+        <kbd class="nav__kbd mono" aria-hidden="true">X</kbd>
+        <span class="sr-only">mode — shows how this page is built</span>
+      </button>
+      <button class="nav__tool nav__tool--theme" type="button" data-theme-toggle aria-pressed="false" aria-label="Dark theme">
+        <Icon name="sun" class="theme-icon theme-icon--sun" />
+        <Icon name="moon" class="theme-icon theme-icon--moon" />
+      </button>
+      <button
+        class="nav__tool nav__menu-btn"
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="nav-sheet"
+      >
+        <span class="nav__menu-label mono">Menu</span>
+        <span class="nav__burger" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav__sheet" id="nav-sheet" data-menu hidden>
+    <div class="container nav__sheet-inner">
+      <nav aria-label="Mobile">
+        <ol class="nav__sheet-list" role="list">
+          <li style="--i:0"><a href="/" aria-current={current === 'home' ? 'page' : undefined}><span class="mono subtle">00</span>Home</a></li>
+          {items.map((it, i) => (
+            <li style={`--i:${i + 1}`}>
+              <a href={it.href} aria-current={current === it.key ? 'page' : undefined}>
+                <span class="mono subtle">{String(i + 1).padStart(2, '0')}</span>{it.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div class="nav__sheet-foot" style="--i:4">
+        <p class="mono subtle"><span class="dot" aria-hidden="true"></span> {profile.availabilityShort}</p>
+        <a class="link mono-lg" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <ul class="nav__sheet-social" role="list">
+          {profile.links.map((l) => (
+            <li><a class="link mono" href={l.href} target="_blank" rel="noopener">{l.label} <Icon name="arrow-up-right" /></a></li>
+          ))}
+          <li><a class="link mono" href={profile.resume} target="_blank" rel="noopener">Résumé <Icon name="arrow-up-right" /></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-nav);
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+  .nav.is-hidden:not(.is-open) {
+    transform: translateY(-100%);
+  }
+  .nav__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--s-5);
+    height: 4rem;
+  }
+  /* Solid bar (full bleed) once the page has scrolled. No blur, no glass. */
+  .nav::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4rem;
+    z-index: -1;
+    background: var(--bg);
+    border-bottom: var(--hair);
+    opacity: 0;
+    transition: opacity var(--dur-2) ease;
+  }
+  .nav.is-scrolled::before,
+  .nav.is-open::before {
+    opacity: 1;
+  }
+  /* Reading progress: a hairline along the bar's bottom edge, driven by the
+     page's scroll position on the compositor (no script). */
+  .nav__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(4rem - 1px);
+    height: 1px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    scale: 0 1;
+    opacity: 0;
+    transition: opacity var(--dur-2) ease;
+    pointer-events: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .nav.is-scrolled:not(.is-open) .nav__progress {
+      opacity: 1;
+    }
+    .nav__progress {
+      animation: nav-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+  @keyframes nav-progress {
+    to {
+      scale: 1 1;
+    }
+  }
+  @media (max-width: 47.99em) {
+    .nav__progress {
+      top: calc(3.5rem - 1px);
+    }
+  }
+
+  .nav__name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin-right: auto;
+    min-height: 44px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .nav__name-text {
+    font-family: var(--ff-display);
+    font-size: 1.3125rem;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    padding-bottom: 2px;
+    transition: background-size var(--dur-3) var(--ease-out);
+  }
+  .nav__name:hover .nav__name-text {
+    background-size: 100% 1px;
+  }
+  .nav__name-role {
+    display: none;
+  }
+  @media (min-width: 64em) {
+    .nav__name-role {
+      display: inline;
+    }
+  }
+
+  .nav__links ul {
+    display: flex;
+    gap: var(--s-2);
+    list-style: none;
+    padding: 0;
+  }
+  .nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--s-3);
+    color: var(--fg-2);
+    transition: color var(--dur-1) ease;
+  }
+  .nav__link::after {
+    content: '';
+    position: absolute;
+    left: var(--s-3);
+    right: var(--s-3);
+    bottom: 10px;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+  .nav__link:hover,
+  .nav__link[aria-current='page'] {
+    color: var(--fg);
+  }
+  .nav__link:hover::after,
+  .nav__link[aria-current='page']::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .nav__tools {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+  }
+  .nav__tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: var(--s-2);
+    border-radius: var(--r-1);
+    color: var(--fg-2);
+    transition: color var(--dur-1) ease, background-color var(--dur-1) ease;
+  }
+  .nav__tool:hover {
+    color: var(--fg);
+    background: var(--bg-2);
+  }
+  .nav__tool :global(.icon) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .nav__tool--xray[aria-pressed='true'] {
+    color: var(--accent-fg);
+  }
+  .nav__kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 0.25rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-1);
+    font-size: 0.625rem;
+    color: var(--fg-3);
+  }
+  .nav__tool-label,
+  .nav__kbd {
+    display: none;
+  }
+  @media (min-width: 64em) and (hover: hover) {
+    .nav__tool-label,
+    .nav__kbd {
+      display: inline-grid;
+    }
+    .nav__tool--xray {
+      padding-inline: var(--s-3) var(--s-2);
+    }
+  }
+
+  /* Theme icon: sun in light, moon in dark, with a spring turn on change. */
+  .nav__tool--theme :global(.theme-icon) {
+    position: absolute;
+    transition:
+      transform var(--dur-3) var(--ease-spring),
+      opacity var(--dur-2) ease;
+  }
+  .nav__tool--theme {
+    position: relative;
+  }
+  .nav__tool--theme :global(.theme-icon--moon) {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+  }
+  :global(html[data-theme='dark']) .nav__tool--theme :global(.theme-icon--sun) {
+    opacity: 0;
+    transform: rotate(60deg) scale(0.6);
+  }
+  :global(html[data-theme='dark']) .nav__tool--theme :global(.theme-icon--moon) {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── Mobile ─────────────────────────────────────────────────────────── */
+  .nav__menu-btn {
+    display: none;
+    gap: var(--s-3);
+    padding-inline: var(--s-3);
+  }
+  .nav__burger {
+    position: relative;
+    width: 18px;
+    height: 10px;
+  }
+  .nav__burger i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform var(--dur-3) var(--ease-out), top var(--dur-3) var(--ease-out);
+  }
+  .nav__burger i:first-child {
+    top: 0;
+  }
+  .nav__burger i:last-child {
+    top: 8.5px;
+  }
+  .nav.is-open .nav__burger i:first-child {
+    top: 4.25px;
+    transform: rotate(45deg);
+  }
+  .nav.is-open .nav__burger i:last-child {
+    top: 4.25px;
+    transform: rotate(-45deg);
+  }
+
+  @media (max-width: 26em) {
+    .nav__menu-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 47.99em) {
+    .nav__links {
+      display: none;
+    }
+    .nav__menu-btn {
+      display: inline-flex;
+    }
+    .nav__bar {
+      height: 3.5rem;
+    }
+    .nav::before {
+      height: 3.5rem;
+    }
+  }
+
+  .nav__sheet {
+    position: fixed;
+    inset: 3.5rem 0 0;
+    background: var(--bg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .nav__sheet-inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100%;
+    padding-block: var(--s-6) var(--s-7);
+    gap: var(--s-7);
+  }
+  .nav__sheet-list {
+    list-style: none;
+    padding: 0;
+  }
+  .nav__sheet-list li {
+    border-bottom: var(--hair);
+  }
+  .nav__sheet-list a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding-block: var(--s-4);
+    font-family: var(--ff-display);
+    font-size: clamp(2.5rem, 11vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .nav__sheet-list a[aria-current='page'] {
+    font-style: italic;
+  }
+  .nav__sheet-foot {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .nav__sheet-foot p {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .nav__sheet-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    list-style: none;
+    padding: 0;
+  }
+  .nav.is-open .nav__sheet-list li,
+  .nav.is-open .nav__sheet-foot {
+    animation: sheet-in var(--dur-3) var(--ease-out) both;
+    animation-delay: calc(var(--i) * 45ms + 60ms);
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  if (nav) {
+    // ── Hide on scroll down, reveal on scroll up; solid bar once scrolled. ──
+    let lastY = scrollY;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = scrollY;
+      nav.classList.toggle('is-scrolled', y > 8);
+      const goingDown = y > lastY + 4;
+      const goingUp = y < lastY - 4;
+      if (goingDown && y > 160) nav.classList.add('is-hidden');
+      else if (goingUp || y < 160) nav.classList.remove('is-hidden');
+      if (Math.abs(y - lastY) > 4) lastY = y;
+    };
+    addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }, { passive: true });
+    update();
+    // Keyboard users tabbing into the bar should always see it.
+    nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
+
+    // ── Mobile sheet ──
+    const btn = nav.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const sheet = nav.querySelector<HTMLElement>('[data-menu]');
+    const label = btn?.querySelector('.nav__menu-label');
+    const setOpen = (open: boolean) => {
+      if (!btn || !sheet) return;
+      btn.setAttribute('aria-expanded', String(open));
+      if (label) label.textContent = open ? 'Close' : 'Menu';
+      nav.classList.toggle('is-open', open);
+      sheet.hidden = !open;
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      // Everything behind the sheet leaves the tab order while it's open.
+      document.querySelectorAll<HTMLElement>('body > :not([data-nav]):not(script)').forEach((el) => {
+        el.inert = open;
+      });
+      if (open) sheet.querySelector<HTMLElement>('a')?.focus();
+    };
+    btn?.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+    sheet?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        setOpen(false);
+        btn?.focus();
+      }
+    });
+    matchMedia('(min-width: 48em)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+</script>

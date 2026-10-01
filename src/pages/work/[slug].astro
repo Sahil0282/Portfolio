@@ -1,0 +1,666 @@
+---
+/**
+ * Case study template. Every project in src/content/projects renders here:
+ * header → cover scene → key numbers → the Markdown body (split at each "##"
+ * so the pipeline diagram can sit inside "Approach") → figures → a band in
+ * the next project's colour. The whole article wears its project's colour
+ * (`accent` in front matter → --p on .p-scope).
+ */
+import type { GetStaticPaths } from 'astro';
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Figure from '../../components/Figure.astro';
+import ProjectScene from '../../components/ProjectScene.astro';
+import Pipeline from '../../components/Pipeline.astro';
+import MetricValue from '../../components/MetricValue.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import Icon from '../../components/Icon.astro';
+import { allProjects, type Project } from '../../lib/projects';
+import { profile } from '../../data/profile';
+
+export const getStaticPaths = (async () => {
+  const projects = await allProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, index: i, total: projects.length, next: projects[(i + 1) % projects.length] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+  index: number;
+  total: number;
+  next: Project;
+}
+const { project, index, total, next } = Astro.props;
+const p = project.data;
+const nn = (n: number) => String(n).padStart(2, '0');
+const nextIndex = (index + 1) % total;
+// Full-size cover for the lightbox (the scene shows it framed and smaller).
+const coverFull = p.cover ? await getImage({ src: p.cover.src, width: Math.min(p.cover.src.width, 2400), format: 'webp' }) : null;
+
+// Split the rendered Markdown at each <h2> into numbered sections.
+const html = project.rendered?.html ?? '';
+const sections = html
+  .split(/(?=<h2[\s>])/)
+  .map((chunk) => {
+    const m = chunk.match(/^<h2(?:\s+id="([^"]*)")?[^>]*>([\s\S]*?)<\/h2>([\s\S]*)$/);
+    if (!m) return chunk.trim() ? { id: 'intro', title: '', body: chunk } : null;
+    const title = m[2].replace(/<[^>]+>/g, '').trim();
+    return { id: m[1] || title.toLowerCase().replace(/[^a-z0-9]+/g, '-'), title, body: m[3] };
+  })
+  .filter((s): s is { id: string; title: string; body: string } => !!s && (!!s.title || !!s.body.trim()));
+const approachIdx = sections.findIndex((s) => /approach|how/i.test(s.title));
+const pipelineAt = approachIdx >= 0 ? approachIdx : sections.length - 1;
+const toc = [
+  ...sections.filter((s) => s.title).map((s) => ({ id: s.id, title: s.title })),
+  ...(p.gallery.length ? [{ id: 'figures', title: 'Figures' }] : []),
+];
+
+const title = `${p.title} — ${p.question} · Case study by ${profile.name}`;
+const description = p.description ?? `${p.summary} ${p.role}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: p.title,
+  headline: `${p.title}: ${p.question}`,
+  description: p.summary,
+  dateCreated: p.year,
+  author: { '@type': 'Person', name: profile.fullName, url: Astro.site?.href },
+  keywords: p.stack.join(', '),
+};
+---
+<Base
+  title={title}
+  description={description}
+  image={`/og/${project.id}.png`}
+  imageAlt={`${p.title}: ${p.question}`}
+  type="article"
+  current="work"
+  jsonLd={jsonLd}
+>
+  <article class="cs p-scope" style={`--p:${p.accent}`} aria-labelledby="cs-title">
+    <header class="cs-head container">
+      <span class="cs-head__num" aria-hidden="true" data-enter="fade" style="--d:300ms">{nn(index + 1)}</span>
+      <nav class="cs-crumbs mono" aria-label="Breadcrumb" data-enter="fade">
+        <a class="link" href="/work/"><Icon name="arrow-left" /> All work</a>
+        <span class="cs-crumbs__n"><span class="cs-swatch" aria-hidden="true"></span>Case study {nn(index + 1)} / {nn(total)}</span>
+      </nav>
+
+      <h1 class="cs-title" id="cs-title" data-enter="lines" style="--d:60ms">
+        <span class="mask-line"><span>{p.title}</span></span>
+      </h1>
+      <p class="cs-question" data-enter="rise" style="--d:240ms">{p.question}</p>
+
+      <div class="cs-intro">
+        <p class="cs-summary lead" data-enter="rise" style="--d:360ms">{p.summary}</p>
+        <dl class="cs-meta" data-enter="rise" style="--d:440ms" data-x="dl.meta">
+          <div>
+            <dt class="mono subtle">Role</dt>
+            <dd>{p.role}</dd>
+          </div>
+          <div>
+            <dt class="mono subtle">When</dt>
+            <dd>{p.year} · {p.kind}</dd>
+          </div>
+          <div>
+            <dt class="mono subtle">Stack</dt>
+            <dd>
+              <ul class="tag-list" role="list">
+                {p.stack.map((t) => <li class="tag">{t}</li>)}
+              </ul>
+            </dd>
+          </div>
+          {p.links.length > 0 && (
+            <div>
+              <dt class="mono subtle">Links</dt>
+              <dd class="cs-links">
+                {p.links.map((l) => (
+                  <span class="cs-link">
+                    <a class="link mono" href={l.href} target="_blank" rel="noopener">
+                      {l.label} <Icon name="arrow-up-right" /><span class="sr-only"> (opens in a new tab)</span>
+                    </a>
+                    {l.note && <small class="subtle">{l.note}</small>}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </header>
+
+    <figure class="cs-cover container">
+      <ProjectScene project={project} index={index} variant="cover" />
+      <figcaption class="cs-cover__cap" data-enter="fade" style="--d:700ms">
+        <span class="mono cs-cover__label">Fig. 01</span>
+        <span class="cs-cover__text">
+          {p.cover ? p.cover.caption : (p.terminal?.source ?? p.title)}
+        </span>
+        {coverFull && p.cover && (
+          <button class="cs-zoom mono" type="button" data-zoom={coverFull.src} data-zoom-alt={p.cover.alt} aria-label={`Enlarge: ${p.cover.alt}`}>
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" /></svg>
+            Enlarge
+          </button>
+        )}
+      </figcaption>
+    </figure>
+
+    <section class="cs-numbers container" aria-label="Key numbers">
+      <ul class="cs-numbers__list" role="list" data-reveal-group>
+        <li class="cs-numbers__rule" aria-hidden="true" data-r="rule"></li>
+        {p.metrics.map((m, i) => (
+          <li class="cs-num" data-r="rise" style={`--d:${120 + i * 90}ms`} data-x="li.metric">
+            <MetricValue value={m.value} class="cs-num__value" />
+            <p class="cs-num__label">{m.label}</p>
+            {m.note && <p class="cs-num__note mono subtle">{m.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="cs-body container">
+      <aside class="cs-toc" aria-label="On this page">
+        <p class="mono subtle">On this page</p>
+        <ol role="list">
+          {toc.map((t, i) => (
+            <li><a href={`#${t.id}`} data-toc={t.id}><span class="mono">{nn(i + 1)}</span>{t.title}</a></li>
+          ))}
+        </ol>
+      </aside>
+
+      <div class="cs-sections">
+        {sections.map((s, i) => (
+          <section class="cs-section" id={s.id} aria-labelledby={s.title ? `${s.id}-h` : undefined} data-x={`section · ${s.title || 'intro'}`}>
+            {s.title && (
+              <h2 class="cs-h2" id={`${s.id}-h`} data-reveal>
+                <span class="cs-h2__n mono">{nn(i + 1)}</span>
+                <span>{s.title}</span>
+              </h2>
+            )}
+            <div class="prose cs-prose" data-reveal style="--i:1" set:html={s.body} />
+            {i === pipelineAt && p.pipeline && <Pipeline steps={p.pipeline} />}
+          </section>
+        ))}
+
+        {p.gallery.length > 0 && (
+          <section class="cs-section cs-figures" id="figures" aria-labelledby="figures-h">
+            <h2 class="cs-h2" id="figures-h" data-reveal>
+              <span class="cs-h2__n mono">{nn(sections.filter((s) => s.title).length + 1)}</span>
+              Figures
+            </h2>
+            <div class="cs-figures__list">
+              {p.gallery.map((g, i) => (
+                <div data-reveal>
+                  <Figure src={g.src} alt={g.alt} caption={g.caption} label={`Fig. ${nn(i + 2)}`} tone={g.tone} sizes="(min-width: 64em) 70vw, 100vw" zoom />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+
+    <nav class="cs-next p-scope" style={`--p:${next.data.accent}`} aria-label="Next case study">
+      <a class="cs-next__link" href={`/work/${next.id}/`} data-cursor="Next">
+        <span class="cs-next__num" aria-hidden="true">{nn(nextIndex + 1)}</span>
+        <span class="container cs-next__inner">
+          <span class="mono cs-next__kicker"><span class="cs-swatch" aria-hidden="true"></span>Next case study · {nn(nextIndex + 1)} / {nn(total)}</span>
+          <span class="cs-next__title">{next.data.title}</span>
+          <span class="cs-next__q">{next.data.question}</span>
+          <span class="cs-next__arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
+        </span>
+      </a>
+    </nav>
+  </article>
+  <Lightbox />
+</Base>
+
+<style>
+  .cs-head {
+    position: relative;
+    isolation: isolate;
+    padding-top: calc(4rem + var(--s-8));
+  }
+  /* The project's number, outlined and huge, as on its card. */
+  .cs-head__num {
+    position: absolute;
+    z-index: -1;
+    right: calc(var(--margin) - 0.06em);
+    top: calc(4rem + var(--s-6));
+    font-family: var(--ff-display);
+    font-style: italic;
+    font-size: clamp(9rem, 26vw, 25rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--p-line);
+    pointer-events: none;
+  }
+  @media (max-width: 47.99em) {
+    .cs-head__num {
+      display: none;
+    }
+  }
+  .cs-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-6);
+    margin-bottom: var(--s-7);
+  }
+  .cs-crumbs__n {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--fg-3);
+  }
+  .cs-swatch {
+    width: 0.5625rem;
+    height: 0.5625rem;
+    border-radius: 50%;
+    background: var(--p);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--p) 25%, transparent);
+  }
+  .cs-title {
+    font-family: var(--ff-display);
+    font-size: clamp(3.25rem, 1.4rem + 8vw, 10rem);
+    line-height: var(--lh-mega);
+    letter-spacing: var(--track-mega);
+    margin-left: -0.05em;
+  }
+  .cs-question {
+    margin-top: var(--s-4);
+    font-family: var(--ff-display);
+    font-style: italic;
+    font-size: var(--t-h2);
+    line-height: 1.1;
+    color: var(--fg-2);
+    max-width: 22ch;
+  }
+  .cs-intro {
+    display: grid;
+    gap: var(--s-7) var(--gutter);
+    margin-top: var(--s-8);
+    padding-bottom: var(--s-8);
+  }
+  @media (min-width: 64em) {
+    .cs-intro {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .cs-summary {
+      grid-column: 1 / span 5;
+    }
+    .cs-meta {
+      grid-column: 7 / -1;
+    }
+  }
+  .cs-summary {
+    color: var(--fg);
+    max-width: 38ch;
+  }
+  .cs-meta {
+    display: grid;
+    margin: 0;
+    border-top: var(--hair);
+  }
+  .cs-meta > div {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: var(--s-4);
+    padding-block: var(--s-4);
+    border-bottom: var(--hair);
+    align-items: baseline;
+  }
+  .cs-meta dd {
+    margin: 0;
+    font-size: var(--t-small);
+  }
+  .cs-links {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .cs-link {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .cs-link small {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .cs-cover {
+    margin-block: 0 var(--s-9);
+  }
+  .cs-cover__cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-4);
+    margin-top: var(--s-4);
+    font-size: var(--t-small);
+    line-height: 1.45;
+    color: var(--fg-2);
+  }
+  .cs-cover__label {
+    color: var(--p-ink);
+  }
+  .cs-cover__text {
+    flex: 1 1 24rem;
+  }
+  .cs-zoom {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 2.25rem;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-pill);
+    color: var(--fg-2);
+    transition:
+      color var(--dur-1) ease,
+      border-color var(--dur-1) ease,
+      scale var(--dur-2) var(--ease-spring);
+  }
+  .cs-zoom:hover {
+    color: var(--fg);
+    border-color: var(--p-strong);
+  }
+  .cs-zoom:active {
+    scale: 0.96;
+  }
+
+  .cs-numbers__list {
+    position: relative;
+    display: grid;
+    gap: var(--s-6) var(--gutter);
+    padding-block: var(--s-7);
+    border-bottom: var(--hair);
+  }
+  /* The top rule draws in, in the project's colour. */
+  .cs-numbers__rule {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--p-strong), var(--p-line));
+  }
+  @media (min-width: 48em) {
+    .cs-numbers__list {
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    }
+  }
+  .cs-num :global(.cs-num__value) {
+    font-family: var(--ff-display);
+    font-size: clamp(2.75rem, 1.8rem + 3vw, 4.75rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--p-ink);
+  }
+  .cs-num :global(.mv__arrow) {
+    color: var(--p-bright);
+  }
+  .cs-num__label {
+    margin-top: var(--s-3);
+    color: var(--fg-2);
+    font-size: var(--t-small);
+  }
+  .cs-num__note {
+    margin-top: var(--s-2);
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  .cs-body {
+    display: grid;
+    gap: var(--s-7) var(--gutter);
+    padding-block: var(--s-9) var(--section);
+  }
+  @media (min-width: 64em) {
+    .cs-body {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .cs-toc {
+      grid-column: 1 / span 3;
+    }
+    .cs-sections {
+      grid-column: 4 / span 8;
+    }
+  }
+  .cs-toc {
+    display: none;
+  }
+  .cs-sections,
+  .cs-summary,
+  .cs-meta,
+  .cs-cover {
+    min-width: 0;
+  }
+  @media (min-width: 64em) {
+    .cs-toc {
+      display: block;
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+  }
+  .cs-toc ol {
+    margin-top: var(--s-4);
+    display: grid;
+    gap: var(--s-1);
+  }
+  .cs-toc a {
+    display: flex;
+    gap: var(--s-3);
+    align-items: baseline;
+    padding-block: var(--s-1);
+    color: var(--fg-3);
+    transition: color var(--dur-1) ease;
+  }
+  .cs-toc a .mono {
+    font-size: var(--t-mono-sm);
+  }
+  .cs-toc a {
+    position: relative;
+  }
+  .cs-toc a::before {
+    /* the current-section marker slides in from the left */
+    content: '';
+    position: absolute;
+    left: calc(-1 * var(--s-4));
+    top: 50%;
+    width: 0.375rem;
+    height: 0.375rem;
+    margin-top: -0.1875rem;
+    border-radius: 50%;
+    background: var(--p-strong);
+    scale: 0;
+    transition: scale var(--dur-3) var(--ease-pop);
+  }
+  .cs-toc a:hover,
+  .cs-toc a[aria-current='true'] {
+    color: var(--fg);
+  }
+  .cs-toc a[aria-current='true'] .mono {
+    color: var(--p-ink);
+  }
+  .cs-toc a[aria-current='true']::before {
+    scale: 1;
+  }
+
+  .cs-section + .cs-section {
+    margin-top: var(--s-9);
+  }
+  .cs-h2 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+    font-family: var(--ff-display);
+    font-size: var(--t-h2);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    margin-bottom: var(--s-5);
+  }
+  .cs-h2__n {
+    font-size: var(--t-mono);
+    color: var(--p-ink);
+    transform: translateY(-0.6em);
+  }
+  .cs-prose :global(a) {
+    text-decoration-color: color-mix(in oklab, var(--p) 55%, transparent);
+  }
+  .cs-prose :global(a:hover) {
+    text-decoration-color: var(--p-strong);
+  }
+  .cs-prose {
+    font-size: 1.1875rem;
+    line-height: 1.65;
+  }
+  .cs-prose :global(p) {
+    color: var(--fg);
+  }
+  .cs-prose :global(em) {
+    font-style: italic;
+  }
+  .cs-figures__list {
+    display: grid;
+    gap: var(--s-8);
+    margin-top: var(--s-6);
+  }
+
+  /* ── Next: a full-bleed band in the next project's colour ─────────────── */
+  .cs-next {
+    margin-bottom: var(--s-4);
+  }
+  .cs-next__link {
+    position: relative;
+    display: block;
+    overflow: clip;
+    isolation: isolate;
+    background:
+      radial-gradient(ellipse 60% 90% at 85% 50%, color-mix(in oklab, var(--p) 22%, transparent), transparent 70%),
+      var(--p-soft);
+    transition: background-color var(--dur-3) var(--ease-out);
+  }
+  .cs-next__link::before {
+    /* the stage grid from the project cards */
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(color-mix(in oklab, var(--p) 16%, transparent) 1px, transparent 1px) 0 0 / 2rem 2rem,
+      linear-gradient(90deg, color-mix(in oklab, var(--p) 16%, transparent) 1px, transparent 1px) 0 0 / 2rem 2rem;
+    mask-image: radial-gradient(ellipse 55% 80% at 80% 50%, #000, transparent 75%);
+    opacity: 0.8;
+  }
+  .cs-next__inner {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    padding-block: clamp(var(--s-8), 9vw, var(--s-10));
+  }
+  .cs-next__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--p-ink);
+  }
+  .cs-next__title {
+    font-family: var(--ff-display);
+    font-size: var(--t-mega);
+    line-height: var(--lh-mega);
+    letter-spacing: var(--track-mega);
+    margin-left: -0.05em;
+    padding-right: clamp(4rem, 9vw, 7rem);
+    transition: translate var(--dur-4) var(--ease-out);
+  }
+  .cs-next__q {
+    font-family: var(--ff-display);
+    font-style: italic;
+    color: var(--fg-2);
+    font-size: var(--t-lead);
+    max-width: 36ch;
+  }
+  /* A giant outlined numeral, like the project cards'. */
+  .cs-next__num {
+    position: absolute;
+    right: -0.04em;
+    bottom: -0.22em;
+    z-index: -1;
+    font-family: var(--ff-display);
+    font-style: italic;
+    font-size: clamp(10rem, 26vw, 26rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--p-line);
+    transition: translate var(--dur-5) var(--ease-out);
+  }
+  .cs-next__arrow {
+    position: absolute;
+    right: var(--margin);
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: clamp(3.5rem, 7vw, 6rem);
+    height: clamp(3.5rem, 7vw, 6rem);
+    border-radius: 50%;
+    background: var(--p-strong);
+    color: #fff;
+    translate: 0 -50%;
+    box-shadow: 0 16px 40px -16px color-mix(in oklab, var(--p) 70%, transparent);
+    transition:
+      rotate var(--dur-3) var(--ease-spring),
+      scale var(--dur-3) var(--ease-spring);
+  }
+  .cs-next__arrow :global(.icon) {
+    width: 38%;
+    height: 38%;
+    stroke-width: 1.75;
+  }
+  .cs-next__link:hover {
+    background-color: var(--p-mid);
+  }
+  .cs-next__link:hover .cs-next__title {
+    translate: 0.6rem 0;
+  }
+  .cs-next__link:hover .cs-next__num {
+    translate: -2% -3%;
+  }
+  .cs-next__link:hover .cs-next__arrow,
+  .cs-next__link:focus-visible .cs-next__arrow {
+    rotate: -45deg;
+    scale: 1.06;
+  }
+  .cs-next__link:focus-visible {
+    outline-offset: -4px;
+  }
+  @media (max-width: 40em) {
+    .cs-next__arrow {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Highlight the current section in the sticky table of contents.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  if (links.length && 'IntersectionObserver' in window) {
+    const byId = new Map(links.map((a) => [a.dataset.toc!, a]));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          byId.get(e.target.id)?.setAttribute('aria-current', 'true');
+        }
+      },
+      { rootMargin: '-35% 0px -60% 0px' },
+    );
+    byId.forEach((_a, id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    links[0].setAttribute('aria-current', 'true');
+  }
+</script>

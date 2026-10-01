@@ -1,19 +1,163 @@
 ---
-/** The one page. Landmark order: header (hero), main (projects, skills,
-    recognition), footer (contact). One <h1> — the name. */
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import Projects from '../components/Projects.astro';
-import Skills from '../components/Skills.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import ProjectFeature from '../components/ProjectFeature.astro';
+import Timeline from '../components/Timeline.astro';
+import StackMap from '../components/StackMap.astro';
 import Recognition from '../components/Recognition.astro';
-import Contact from '../components/Contact.astro';
+import Icon from '../components/Icon.astro';
+import { allProjects, featuredProjects } from '../lib/projects';
+import { profile } from '../data/profile';
+
+const projects = await featuredProjects();
+const everything = await allProjects();
+const site = Astro.site?.href ?? 'http://localhost:4321/';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.fullName,
+  alternateName: profile.name,
+  jobTitle: 'Full-stack developer',
+  url: site,
+  email: `mailto:${profile.email}`,
+  image: new URL('/og/home.png', site).href,
+  address: { '@type': 'PostalAddress', addressLocality: profile.city, addressCountry: 'IN' },
+  worksFor: { '@type': 'Organization', name: profile.now.org },
+  alumniOf: { '@type': 'EducationalOrganization', name: 'Amrutvahini Polytechnic' },
+  knowsAbout: ['React', 'Node.js', 'Express', 'FastAPI', 'Python', 'Retrieval-augmented generation', 'Docker'],
+  sameAs: profile.links.map((l) => l.href),
+};
 ---
-<Base>
+<Base
+  title={`${profile.name} — Full-stack developer who makes opaque systems legible`}
+  description={profile.description}
+  image="/og/home.png"
+  current="home"
+  type="profile"
+  intro
+  jsonLd={jsonLd}
+>
   <Hero />
-  <main>
-    <Projects />
-    <Skills />
-    <Recognition />
-  </main>
-  <Contact />
+
+  <section class="section work" id="work" aria-labelledby="work-title" data-x="section#work">
+    <div class="container">
+      <SectionHeader
+        index="01"
+        label="Selected work"
+        id="work-title"
+        variant="mega"
+        lines={['Three opaque systems,', 'made *readable*.']}
+        aside="Each one answers a question that’s slow to answer by hand. Here’s the question, what I built, and the number that shows it works."
+      />
+      {projects.map((project, i) => (
+        <ProjectFeature project={project} index={i} total={projects.length} />
+      ))}
+      {everything.length > projects.length && (
+        <p class="work__more">
+          <a class="link mono" href="/work/">All {everything.length} projects <Icon name="arrow-right" /></a>
+        </p>
+      )}
+    </div>
+  </section>
+
+  <section class="section experience" id="experience" aria-labelledby="experience-title" data-x="section#experience">
+    <div class="container experience__layout">
+      <div class="experience__head">
+        <SectionHeader
+          index="02"
+          label="Experience"
+          id="experience-title"
+          variant="stacked"
+          lines={['Shipping in', 'production,', 'studying', '*in parallel*.']}
+          aside={`Right now I’m a ${profile.now.role.toLowerCase()} at ${profile.now.org}, while I finish my B.Tech at VIT Pune.`}
+        />
+        <p class="experience__more" data-r="rise" style="--d:200ms">
+          <a class="link mono" href="/about/">More about me <Icon name="arrow-right" /></a>
+          <a class="link mono" href={profile.resume} target="_blank" rel="noopener">
+            Résumé (PDF) <Icon name="arrow-up-right" /><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+      </div>
+      <div class="experience__grid">
+        <Timeline detailed withEducation />
+      </div>
+    </div>
+  </section>
+
+  <section class="section stack ink" id="stack" aria-labelledby="stack-title" data-x="section#stack">
+    <div class="container">
+      <SectionHeader
+        index="03"
+        label="How I build"
+        id="stack-title"
+        lines={['End to end means', 'owning *every layer*.']}
+        aside="The tools I reach for, organised the way a request travels. Trace a project to see which layers it touched."
+      />
+      <StackMap projects={everything} />
+    </div>
+  </section>
+
+  <section class="section recognition" id="recognition" aria-labelledby="recognition-title" data-x="section#recognition">
+    <div class="container">
+      <SectionHeader
+        index="04"
+        label="Recognition"
+        id="recognition-title"
+        lines={['Podiums, certificates,', 'and the *receipts*.']}
+        aside="Every line links to the certificate."
+      />
+      <Recognition />
+    </div>
+  </section>
 </Base>
+
+<style>
+  .work {
+    padding-top: var(--s-9);
+  }
+  .work__more {
+    margin-top: var(--s-7);
+  }
+  .experience {
+    border-top: var(--hair);
+  }
+
+  /* Experience: the header holds still in its own column while the timeline
+     scrolls past it (tall enough screens only). */
+  .experience__layout {
+    display: grid;
+    gap: var(--s-8) var(--gutter);
+  }
+  .experience__more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+    margin-top: var(--s-6);
+  }
+  @media (min-width: 64em) {
+    .experience__layout {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: start;
+    }
+    .experience__head {
+      grid-column: 1 / span 5;
+    }
+    .experience__grid {
+      grid-column: 7 / -1;
+      padding-top: var(--s-9);
+    }
+  }
+  @media (min-width: 64em) and (min-height: 44em) {
+    .experience__head {
+      position: sticky;
+      top: calc(4.5rem + var(--s-6));
+    }
+  }
+
+  /* An ink chapter sits flush against its neighbours: no hairlines. */
+  .stack {
+    margin-block: var(--s-4);
+  }
+</style>

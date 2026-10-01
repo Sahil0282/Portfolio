@@ -1,0 +1,197 @@
+/* ==========================================================================
+   Design tokens — see DESIGN.md §4. Every color is defined ONCE with
+   light-dark(); the active scheme comes from `color-scheme`, which the theme
+   script sets on <html>. X-ray surfaces and ink chapters simply flip their
+   color-scheme, so the whole palette inverts for free.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* ── Color ─────────────────────────────────────────────────────────────── */
+  --bg: light-dark(#f2efe8, #100f0d);
+  --bg-2: light-dark(#e9e5db, #191815);
+  --bg-3: light-dark(#dfdacd, #24221e);
+  --fg: light-dark(#16140f, #ede9e0);
+  --fg-2: light-dark(#4a463e, #bdb8ac);
+  --fg-3: light-dark(#6b665c, #928c81);
+  --line: light-dark(#d6d1c5, #2a2824);
+  --line-2: light-dark(#bdb6a7, #3d3a34);
+  --accent: light-dark(#e0421f, #ff5c3d);
+  --accent-fg: light-dark(#b5331a, #ff6e52);
+  --ok: light-dark(#2d6e45, #6fcf97);
+  --on-fg: light-dark(#f2efe8, #100f0d); /* text on an --fg fill */
+  --glow: light-dark(rgb(224 66 31 / 0.16), rgb(255 92 61 / 0.14));
+
+  /* X-ray furniture (drawn on an inverted surface) */
+  --x-grid: color-mix(in srgb, var(--fg) 7%, transparent);
+  --x-guide: color-mix(in srgb, var(--fg) 22%, transparent);
+  --x-label: color-mix(in srgb, var(--fg) 62%, transparent);
+  --x-box: color-mix(in srgb, var(--fg) 30%, transparent);
+
+  --selection: color-mix(in srgb, var(--accent) 30%, transparent);
+
+  /* Per-project identity: see .p-scope below. */
+  --p: var(--accent);
+
+  /* ── Type ──────────────────────────────────────────────────────────────── */
+  /* --font-text / --font-display / --font-mono are defined by Astro's <Font>
+     component (with metric-matched fallbacks). These are safety nets. */
+  --ff-text: var(--font-text, Georgia, serif);
+  --ff-display: var(--font-display, Georgia, serif);
+  --ff-mono: var(--font-mono, ui-monospace, 'SFMono-Regular', Menlo, monospace);
+
+  --t-mega: clamp(3.1rem, 0.6rem + 8.4vw, 9.5rem);
+  --t-display: clamp(2.75rem, 1.05rem + 5vw, 6.5rem);
+  --t-h2: clamp(2.25rem, 1.4rem + 3vw, 4.25rem);
+  --t-h3: clamp(1.5rem, 1.3rem + 0.7vw, 2rem);
+  --t-lead: clamp(1.25rem, 1.12rem + 0.5vw, 1.625rem);
+  --t-body: clamp(1.0625rem, 1.03rem + 0.12vw, 1.125rem);
+  --t-small: 0.9375rem;
+  --t-mono: 0.75rem;
+  --t-mono-lg: 0.875rem;
+  --t-mono-sm: 0.6875rem;
+
+  --lh-mega: 0.9;
+  --lh-tight: 0.96;
+  --lh-heading: 1.04;
+  --lh-lead: 1.4;
+  --lh-body: 1.6;
+  --track-mono: 0.06em;
+  --track-mega: -0.042em;
+  --track-display: -0.032em;
+  --track-h2: -0.022em;
+
+  /* ── Space ─────────────────────────────────────────────────────────────── */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+  --s-11: 11rem;
+  --section: clamp(6rem, 12vw, 11rem);
+
+  /* ── Grid ──────────────────────────────────────────────────────────────── */
+  --margin: clamp(1.25rem, 5vw, 5rem);
+  --gutter: clamp(1rem, 1.6vw, 1.75rem);
+  --maxw: 100rem; /* 1600px */
+  --measure: 68ch;
+
+  /* ── Shape ─────────────────────────────────────────────────────────────── */
+  --r-1: 2px;
+  --r-2: 4px;
+  --r-3: 10px; /* app windows: real screens have rounded corners */
+  --r-pill: 999px;
+  --hair: 1px solid var(--line);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.06), 0 24px 48px -24px rgb(0 0 0 / 0.35);
+  /* Layered like real light: contact, near, far. */
+  --shadow-window:
+    0 0 0 1px light-dark(rgb(22 20 15 / 0.06), rgb(0 0 0 / 0.5)),
+    0 1px 2px light-dark(rgb(22 20 15 / 0.08), rgb(0 0 0 / 0.4)),
+    0 10px 24px -8px light-dark(rgb(22 20 15 / 0.16), rgb(0 0 0 / 0.5)),
+    0 40px 80px -30px light-dark(rgb(22 20 15 / 0.32), rgb(0 0 0 / 0.7));
+
+  /* ── Motion ────────────────────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo: arrivals */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1); /* UI settles */
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1); /* wipes, page turns */
+  --ease-emph: cubic-bezier(0.2, 0, 0, 1); /* decisive, no float */
+  --ease-spring: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%,
+    1.061 22.4%, 1.075 25.5%, 1.064 29.3%, 1.017 38.2%, 0.997 42.9%, 0.989 48.6%,
+    1.001 69.4%, 1
+  );
+  --ease-pop: linear(
+    0, 0.013 0.6%, 0.05 1.2%, 0.2 2.5%, 0.747 7.3%, 0.931 9.7%, 1.064 12.6%,
+    1.132 15.8%, 1.144 17.6%, 1.133 19.8%, 1.058 25.4%, 1.008 30.9%, 0.984 36.8%,
+    0.983 42.9%, 1.001 60.4%, 1
+  );
+  --dur-1: 150ms;
+  --dur-2: 280ms;
+  --dur-3: 560ms;
+  --dur-4: 1000ms;
+  --dur-5: 1400ms;
+  --stagger: 70ms;
+
+  --z-nav: 50;
+  --z-cursor: 70;
+  --z-overlay: 80;
+  --z-hud: 90;
+  --z-grain: 95;
+}
+
+/* Per-project identity. An element sets --p (one hex from the project's front
+   matter) and carries .p-scope, which re-derives the palette *on that element*
+   (custom properties resolve where they're declared, so this can't live on
+   :root). */
+:root,
+.p-scope {
+  --p-soft: color-mix(in oklab, var(--p) 12%, var(--bg));
+  --p-mid: color-mix(in oklab, var(--p) 32%, var(--bg));
+  --p-line: color-mix(in oklab, var(--p) 45%, var(--bg));
+  --p-ink: var(--accent-fg);
+  --p-bright: var(--p);
+  --p-strong: var(--p);
+}
+@supports (color: oklch(from red l c h)) {
+  :root,
+  .p-scope {
+    /* Text-safe project colour: darker on paper, lighter on ink. */
+    --p-ink: light-dark(
+      oklch(from var(--p) calc(min(l, 0.62) - 0.2) c h),
+      oklch(from var(--p) calc(min(max(l, 0.55) + 0.18, 0.84)) calc(c * 0.85) h)
+    );
+    --p-bright: light-dark(var(--p), oklch(from var(--p) calc(l + 0.12) c h));
+    /* Graphics that carry meaning (lines, markers, filled controls): never
+       lighter than L 0.6 on paper, so even saffron clears 3:1. */
+    --p-strong: light-dark(oklch(from var(--p) min(l, 0.6) c h), var(--p-bright));
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Whole-page X-ray mode inverts the page. */
+:root[data-theme='light'][data-xray] {
+  color-scheme: dark;
+}
+:root[data-theme='dark'][data-xray] {
+  color-scheme: light;
+}
+
+/* Surfaces that are "x-ray" by nature (the hero lens) invert relative to the
+   page. In whole-page X-ray mode the page is already inverted, so they match. */
+.invert {
+  color-scheme: dark;
+}
+:root[data-theme='dark'] .invert {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .invert {
+    color-scheme: light;
+  }
+}
+:root[data-xray] .invert {
+  color-scheme: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+    --dur-4: 0ms;
+    --dur-5: 0ms;
+    --stagger: 0ms;
+  }
+}
