@@ -4,7 +4,7 @@
 `overnight-improvements`. Detailed per-cycle notes are in `OVERNIGHT_LOG.md`;
 sources are in `RESEARCH_NOTES.md`.*
 
-**Last updated:** 03:16 IST, after cycle 3.
+**Last updated:** 07:18 IST, after cycle 7.
 
 ## 1. Backups, and how to restore
 
@@ -44,7 +44,16 @@ sources are in `RESEARCH_NOTES.md`.*
   [WCAG 2.4.11](https://www.allaccessible.org/blog/wcag-2411-focus-not-obscured-minimum-implementation-guide))
 - **Case studies:** recruiters scan for impact, so lead with role, goal and
   outcome, and keep 300–600 useful words.
-  ([DEV](https://dev.to/brianyoung/how-to-write-developer-project-case-studies-recruiters-can-actually-understand-4oe4))
+  ([DEV](https://dev.to/brianyoung/how-to-write-developer-project-case-studies-recruiters-can-actually-understand-4oe4),
+  [uxfol.io](https://blog.uxfol.io/ux-case-study-structure/))
+- **Forced colours / Windows High Contrast:** fills, box-shadows and
+  background images disappear, so state has to come from system colours,
+  borders and outlines.
+  ([Microsoft Edge](https://blogs.windows.com/msedgedev/2020/09/17/styling-for-windows-high-contrast-with-new-standards-for-forced-colors/),
+  [Sarah Higley](https://sarahmhigley.com/writing/whcm-quick-tips/))
+- **Mobile is where most first views happen (≈ 68%).** Tap targets of 44–48 px
+  for primary actions, and check broken layouts at real phone widths.
+  ([Sites Placed](https://sitesplaced.com/blog/best-portfolio-website-for-software-engineers))
 
 ## 3. Changes, by area
 
@@ -55,55 +64,90 @@ sources are in `RESEARCH_NOTES.md`.*
 - A résumé link in the desktop nav, so it's one click from every page
   (cycle 2).
 
-**Mobile**
-- The contact section's profile links (GitHub, LinkedIn, LeetCode, Résumé)
-  are a 2×2 grid of 48 px buttons on phones instead of 22 px text links
-  (cycle 3).
+**Case studies**
+- Each overview now carries the project's headline number ("RepoExplorer, in
+  one number: 40% → 65%") beside role, year, stack and links, so the outcome
+  is visible without scrolling. The numbers band lower down carries the rest
+  (cycle 4).
+- Fix: metric arrows were always the site vermilion (a CSS specificity tie).
+  They now take each project's colour everywhere (cycle 4).
 
-**Accessibility (verified, no change needed)**
-- Keyboard-only audit of home, case study and work index in both themes: a
-  logical focus order, visible rings on every surface, nothing hidden under
-  the fixed nav (cycle 3).
+**Mobile**
+- The contact section's profile links are a 2×2 grid of 48 px buttons on
+  phones instead of 22 px text links (cycle 3).
+- Fix: the contact email broke mid-word ("…@gmail.c / om") at 1024 px. It is
+  now sized to its column and stays on one line from 320 to 2560 px (cycle 6).
+
+**Accessibility**
+- Keyboard audit of every page type in both themes: logical order, visible
+  rings on every surface, nothing hidden under the fixed nav. No change
+  needed (cycle 3).
+- Windows High Contrast (forced colours): selected topic chips, pressed
+  stack-map projects, focused fields and the nav's current page now stay
+  visible. They used to vanish (cycle 5).
+
+**Performance**
+- The display-italic font is preloaded only on pages whose first screen uses
+  it. Home's first paint on slow 3G went from 3.7 s to 2.8 s (cycle 7).
+
+**Tests added** (49 now pass, up from 45): stack-map trace, decorative lenses
+out of the accessibility tree, forced-colours selected states, and the email
+staying on one line.
 
 ## 4. Tried and reverted (or rejected)
 
-- **Compressing the project-block reveal (cycle 2 candidate).** A filmstrip
-  showed the text readable by about 0.75–0.9 s because expo easing
-  front-loads the motion. Shortening it would have been different, not
-  better.
+- **Compressing the project-block reveal (cycle 2).** A filmstrip showed the
+  text readable by about 0.75–0.9 s, because expo easing front-loads the
+  motion. Shortening it would have been different, not better.
+- **Smaller glyph path data (cycle 7).** Rewriting the hero's SVG glyph paths
+  as relative integers would save only 1.3 KB gzipped (about 3.5%). Not
+  worth touching the pipeline that keeps the loupe aligned.
+- **Inlining all CSS (cycle 7).** It would remove 4 requests but add about
+  17 KB to every page's HTML, roughly a wash. Kept the cacheable stylesheets.
 
 ## 5. Before/after screenshots
 
-In `screenshots/overnight/`:
+In `screenshots/overnight/` (before on the left or top, after on the right or bottom):
 - `01-hero-projects-named-1280.webp`, `01-hero-projects-named-375.webp`
 - `02-nav-resume-link.webp`
-- `03-contact-profile-buttons-mobile.webp`
-- `03-keyboard-focus-audit-light.webp`, `03-keyboard-focus-audit-dark.webp`
+- `03-contact-profile-buttons-mobile.webp`, `03-keyboard-focus-audit-light.webp`,
+  `03-keyboard-focus-audit-dark.webp`
+- `04-case-study-outcome-first-1440.webp`, `04-case-study-outcome-first-375-dark.webp`
+- `05-forced-colors-selected-states.webp`
+- `06-email-fits-1024.webp`
+- `07-slow-3g-first-paint-before-after.webp` (frames every 400 ms)
 
 ## 6. Results (latest)
 
-- Tests: 45 passed, 3 skipped by design (Playwright + axe, desktop and mobile).
-- `npm run contrast`: all pairs pass.
-- Lighthouse (production build, as of cycle 3):
+- Tests: **49 passed**, 3 skipped by design (Playwright + axe, desktop and mobile).
+- `npm run contrast`: all pairs pass (text ≥ 4.5:1, meaningful graphics ≥ 3:1,
+  both themes, all three project colours).
+- Lighthouse (production build, after cycle 7):
 
 | Page | Mobile | Desktop |
 | --- | --- | --- |
 | `/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
-| `/about/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/work/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/work/repoexplorer/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/about/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 
-CLS 0 everywhere.
+CLS 0 everywhere. (The 404 page can't be scored by Lighthouse because it
+correctly returns HTTP 404.)
 
 ## 7. Watcher
 
-**It never ran.** `scripts/overnight-watcher.sh` was written to your spec, but
-Claude Code's safety classifier blocked running or testing it and said that
-decision belongs to you (it starts unattended headless agents with broad
-permissions). I didn't work around it. The script is in the repo, marked as
-untested and not executable. The night therefore lasted only as long as this
-one interactive session, with no restarts and no usage-limit pauses. If you
-want to use the watcher another night, review it first, especially the
-permissions it grants.
+**It never ran, and that cost most of the night.**
+`scripts/overnight-watcher.sh` was written to your spec, but Claude Code's
+safety classifier blocked running or testing it and said that decision is
+yours (it starts unattended headless agents with broad permissions). I
+didn't work around it; the script is in the repo, marked untested and not
+executable.
+
+What happened: this session worked from 02:37 to about 03:37 (cycles 1–6),
+then stopped. With no watcher, nothing restarted it until you resumed it at
+07:07, so roughly 3.5 hours were lost. No usage-limit pauses or restarts are
+recorded, because the watcher never ran. No watcher process exists, so
+there's nothing to stop.
 
 ## 8. What needs your input
 
