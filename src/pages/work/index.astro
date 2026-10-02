@@ -21,6 +21,7 @@ const nn = (n: number) => String(n).padStart(2, '0');
   description={`Case studies by ${profile.name}: ${projects.map((p) => p.data.title).join(', ')}. The question each one answers, what was built, and the numbers behind it.`}
   image="/og/work.png"
   current="work"
+  italicDisplay
 >
   <section class="wi container" aria-labelledby="wi-title">
     <p class="mono wi__kicker" data-enter="fade">

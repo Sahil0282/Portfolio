@@ -55,17 +55,17 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 03:36 IST
-- **Finished:** backups, task file, log, research rounds 1–3, cycles 1–6,
-  morning report v1.
-- **In progress:** nothing half-done (clean tree after the cycle-6 commit).
-- **Next steps:**
-  1. MORNING_REPORT.md v2.
-  2. Continue the creative-director review: 1366 width, the about page,
-     the work index on phones, and the 404 on phones.
-  3. Slow-network first paint (throttled filmstrip of the home page).
-- **Note:** Playwright wipes `tests/.artifacts/` on every run, so overnight
-  captures live in the session scratchpad (`ov/`) instead.
+- **Time of last update:** 07:16 IST
+- **Session gap:** the session stopped after cycle 6 (last heartbeat 03:35).
+  The watcher was never allowed to run, so nothing restarted it. The user
+  resumed the work at 07:07. Nothing was half-done.
+- **Finished:** cycles 1–7, research rounds 1–3, morning report v1.
+- **In progress:** nothing half-done (clean tree after the cycle-7 commit).
+- **Next steps (stop at 09:00; wrap up from 08:45):**
+  1. MORNING_REPORT.md v2 now.
+  2. 404 headline larger on phones (it's ~47 px with room to spare).
+  3. Final pass from 08:30: full Lighthouse, tests, contrast, report, stop
+     servers.
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
   end of the session).
 
@@ -212,3 +212,33 @@ task asks (harmless timestamps).
 - **Result:** fixed. Screenshot: `screenshots/overnight/06-email-fits-1024.webp`.
 - **Checks:** 49 passed, 3 skipped. Contrast passes. Lighthouse: home 98
   mobile / 100 desktop, LayerForge 99 / 100; a11y, BP, SEO 100; CLS 0.
+
+### Cycle 7 — slow networks: preload italic display only where it's used (07:07–07:16)
+
+- **Review first:** finished the paused phone review. The work index at
+  375 px is fine. The 404 headline is smaller than it needs to be (queued).
+- **Measurement:** throttled the home page to slow 3G (400 kbps, 400 ms RTT)
+  with a 4× slower CPU and filmed it.
+  - The page stays blank until first paint at 3.7 s, then appears complete:
+    no FOUT, no shift.
+  - Before first paint the browser fetches about 37 KB of HTML and 17.5 KB
+    of CSS while four preloaded fonts (about 90 KB) compete for the same
+    bandwidth.
+  - One preload is wasted on home: Newsreader Display Italic (added last
+    session to fix a case-study CLS) isn't used above the fold, because the
+    hero is SVG.
+- **Change:** `Base` takes an `italicDisplay` prop. Work, the case studies
+  and About set it, since their first screens use italic display (titles and
+  questions). Home and 404 no longer preload it.
+- **Result:** home first paint on slow 3G went from **3.7 s to 2.8 s**
+  (−24%, two consistent runs). Lighthouse mobile home is back to 99. Pages
+  that need the italic keep it preloaded, so their CLS stays 0.
+  Filmstrips: `screenshots/overnight/07-slow-3g-first-paint-before-after.webp`.
+- **Considered and rejected:** relative integer SVG path data for the glyph
+  defs (measured saving 1.3 KB gzipped, about 3.5% of the page). Not worth
+  touching the pipeline that keeps the loupe registered. Inlining all CSS:
+  it would remove 4 requests but add about 17 KB to the HTML, roughly a wash
+  in Lighthouse's model.
+- **Checks:** 49 passed, 3 skipped. Contrast passes. Lighthouse: home,
+  work, about and RepoExplorer 99/100/100/100 mobile and 100 ×4 desktop;
+  CLS 0. (The 404 can't be scored: it correctly returns HTTP 404.)

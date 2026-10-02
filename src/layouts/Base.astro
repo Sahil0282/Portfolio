@@ -24,6 +24,10 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** Plays the first-visit intro choreography (home only). */
   intro?: boolean;
+  /** Preload Newsreader Display Italic: set on pages whose first screen sets
+      italic display type (page titles, case-study questions). Elsewhere it
+      would only compete with the CSS for bandwidth on slow connections. */
+  italicDisplay?: boolean;
 }
 
 const {
@@ -37,7 +41,9 @@ const {
   noindex,
   jsonLd,
   intro = false,
+  italicDisplay = false,
 } = Astro.props;
+const displayPreload = italicDisplay ? [{ style: 'normal' as const }, { style: 'italic' as const }] : [{ style: 'normal' as const }];
 ---
 <!doctype html>
 <html lang="en" id="top">
@@ -72,9 +78,9 @@ const {
       })();
     </script>
     <Font cssVariable="--font-text" preload={[{ style: 'normal' }]} />
-    <!-- Display italic is above the fold on most pages (case-study questions,
-         page titles); preloading its 20 KB stops a late re-wrap (CLS). -->
-    <Font cssVariable="--font-display" preload={[{ style: 'normal' }, { style: 'italic' }]} />
+    <!-- Display italic is preloaded only where the first screen uses it
+         (see italicDisplay): there it prevents a late re-wrap (CLS). -->
+    <Font cssVariable="--font-display" preload={displayPreload} />
     <Font cssVariable="--font-mono" preload />
     <Seo
       title={title}
