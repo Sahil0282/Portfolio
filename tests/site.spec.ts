@@ -149,6 +149,27 @@ test.describe('interactions', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/Page not found/);
   });
 
+  test('printing shows every heading and drops the chrome, whatever the theme', async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: 'dark' });
+    const page = await ctx.newPage();
+    for (const path of ['/', '/work/layerforge/', '/about/']) {
+      await page.goto(path);
+      await page.emulateMedia({ media: 'print' });
+      // No reveal offset survives into print (guards against the minifier
+      // folding the reset into a transform shorthand, as it once did).
+      const offsets = await page.$$eval('.mask-line > span', (spans) =>
+        spans.map((s) => getComputedStyle(s).translate).filter((t) => t !== 'none' && t !== '0px'),
+      );
+      expect(offsets, `${path}: headings still offset in print`).toEqual([]);
+      // Dark-theme visitors still print dark text on paper.
+      const body = await page.locator('body').evaluate((b) => getComputedStyle(b).color);
+      expect(body, `${path}: body text colour in print`).toBe('rgb(22, 20, 15)');
+      await expect(page.locator('.nav')).toBeHidden();
+      await page.emulateMedia({ media: 'screen' });
+    }
+    await ctx.close();
+  });
+
   test('the email address never breaks mid-word', async ({ browser }) => {
     for (const width of [320, 375, 1024, 1280]) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 } });

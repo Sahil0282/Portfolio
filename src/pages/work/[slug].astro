@@ -315,6 +315,15 @@ const jsonLd = {
     color: var(--fg);
     max-width: 38ch;
   }
+  /* Grid rows can't split across printed pages; flow the overview instead. */
+  @media print {
+    .cs-intro {
+      display: block;
+    }
+    .cs-meta {
+      margin-top: var(--s-6);
+    }
+  }
   /* The overview's headline number, ruled in the project colour like the
      metrics on the home page cards. */
   .cs-outcome {

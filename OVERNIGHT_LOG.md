@@ -55,15 +55,15 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 07:22 IST
+- **Time of last update:** 07:31 IST
 - **Session gap:** the session stopped after cycle 6 (last heartbeat 03:35).
   The watcher was never allowed to run, so nothing restarted it. The user
   resumed the work at 07:07. Nothing was half-done.
-- **Finished:** cycles 1–8, research rounds 1–3, morning report v2.
+- **Finished:** cycles 1–9, research rounds 1–3, morning report v2.
 - **In progress:** nothing half-done (clean tree after the cycle-7 commit).
 - **Next steps (stop at 09:00; wrap up from 08:45):**
-  1. Cycle 9: print stylesheet check (a recruiter printing a case study or
-     the about page), or another first-time-visitor pass.
+  1. Cycle 10: research round 4 (micro-interactions, scroll-driven
+     animation craft) and a first-time-visitor pass of the home page.
   2. Final pass from 08:30: full Lighthouse, tests, contrast, report, stop
      servers.
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
@@ -257,3 +257,37 @@ task asks (harmless timestamps).
   `screenshots/overnight/08-404-headline-phones.webp`.
 - **Checks:** 49 passed, 3 skipped. Contrast passes. (Lighthouse can't score
   the 404, which correctly returns HTTP 404; nothing else changed.)
+
+### Cycle 9 — printing works in every theme (07:23–07:31)
+
+- **Problem found** (printing to PDF, as a recruiter might do with a case
+  study):
+  1. A dark-theme visitor's printout had near-invisible pale text: the
+     dark-theme colours printed on white paper with the backgrounds dropped.
+  2. The contact heading printed as clipped slivers. Its reveal offset
+     survived into print because the minifier had folded the print reset's
+     `translate/rotate/scale: none` into a `transform` shorthand, which
+     doesn't reset the individual properties.
+  3. A stray "Skip to content", the nav, the lens, the route, the outline
+     numerals and the "next" band all printed. The filled button printed as
+     dead grey.
+- **Change:** a proper print stylesheet.
+  - Every surface prints in the light scheme on white. The lifted
+    dark-section colours are now screen-only.
+  - The reveal reset is anchored on `#top`, so it outranks the
+    `:not(.is-in)` states. It uses individual properties only, which
+    survives minification, and turns transitions off so nothing is caught
+    mid-slide.
+  - Chrome and decoration are hidden, and buttons print as outlines.
+  - Headings are never split across pages, and figures, metrics and rows
+    stay whole. The case-study overview flows as a block.
+- **Test added:** in print, with a dark OS theme, on home, a case study and
+  about, no heading line keeps a reveal offset, body text prints dark, and
+  the nav is hidden. Verified to fail on the old build and pass on the new
+  one.
+- **Result:** clean, legible PDFs (home, LayerForge, about) from any theme.
+  Screen rendering and reduced motion are unchanged (verified).
+  Screenshot (real PDF page 1, before → after):
+  `screenshots/overnight/09-print-dark-theme-before-after.webp`.
+- **Checks:** 51 passed, 3 skipped. Contrast passes. Lighthouse: home,
+  LayerForge and about 99/100/100/100 mobile and 100 ×4 desktop; CLS 0.

@@ -164,15 +164,17 @@ h4 {
   isolation: isolate;
   color: var(--fg);
 }
-:root[data-theme='dark']:not([data-xray]) .ink,
-:root[data-theme='light'][data-xray] .ink {
-  --bg: #1b1916;
-  --bg-2: #24221e;
-  --bg-3: #2e2b26;
-  --line: #36332d;
-  --line-2: #4a463e;
-  --fg-3: #9d978b;
-  --on-fg: #1b1916;
+@media screen {
+  :root[data-theme='dark']:not([data-xray]) .ink,
+  :root[data-theme='light'][data-xray] .ink {
+    --bg: #1b1916;
+    --bg-2: #24221e;
+    --bg-3: #2e2b26;
+    --line: #36332d;
+    --line-2: #4a463e;
+    --fg-3: #9d978b;
+    --on-fg: #1b1916;
+  }
 }
 .ink::before,
 .ink::after {
@@ -843,24 +845,109 @@ html.js-img img {
   }
 }
 
-/* Print: everything visible, no chrome. */
+/* ── Print ─────────────────────────────────────────────────────────────────
+   A recruiter printing a case study or the about page should get a clean,
+   legible document whatever theme they browse in. Browsers drop background
+   colours when printing, so every surface prints as light paper: the theme,
+   ink chapters and x-ray surfaces all flip to the light scheme, and
+   decorative or interactive layers are left out. */
 @media print {
-  [data-reveal],
-  [data-reveal] .mask-line > span,
-  [data-r],
-  [data-r] * {
-    opacity: 1 !important;
-    transform: none !important;
-    translate: none !important;
-    clip-path: none !important;
+  *,
+  *::before,
+  *::after {
+    color-scheme: light !important;
   }
+  html,
+  body {
+    background: #fff !important;
+  }
+  /* Everything that reveals on scroll is simply shown. The reveal states
+     are qualified with html.js-reveal and :not(.is-in), so these rules are
+     anchored on the root id (<html id="top">) to outrank them. */
+  #top [data-reveal],
+  #top [data-reveal] .mask-line > span,
+  #top [data-r],
+  #top [data-r] *,
+  #top [data-enter],
+  #top [data-enter] .mask-line > span {
+    opacity: 1 !important;
+    /* Individual properties only: adding a transform declaration here makes
+       the minifier merge these into it, which leaves the reveal offsets
+       (set with translate/rotate) in place. */
+    translate: none !important;
+    rotate: none !important;
+    scale: none !important;
+    clip-path: none !important;
+    animation: none !important;
+    /* switching to print would otherwise start the reveal transitions, and
+       the page would be captured mid-slide */
+    transition: none !important;
+  }
+  /* Chrome and decoration: navigation, skip link, lenses, the form, the
+     route and packet, outline numerals and ink-sheet textures. */
+  .skip-link,
   .nav,
   .lens,
   .lens-ring,
   .lens-hint,
+  .lens-handle,
   .xray-grid,
-  .cform {
+  .cform,
+  .cursor-badge,
+  .mark__lens,
+  .mark__ring,
+  .nf__lens,
+  .nf__ring,
+  .sm__route,
+  .sm__filters,
+  .cs-head__num,
+  .cs-next__num,
+  .cs-next__arrow,
+  .scene__num,
+  .scene__light,
+  .contact__copy,
+  .hero__local,
+  .footer__hint,
+  .fig__zoom,
+  .cs-zoom,
+  .cs-next,
+  .footer__top {
     display: none !important;
+  }
+  .ink::before,
+  .ink::after {
+    display: none !important;
+  }
+  /* Filled buttons lose their fill on paper; print them as outlines. */
+  .btn {
+    --btn-bg: transparent !important;
+    --btn-fg: var(--fg) !important;
+    --btn-bd: var(--fg) !important;
+  }
+  .btn::before {
+    display: none !important;
+  }
+  /* Keep related things together on a page; never split a heading (its
+     masked lines would be clipped at the page edge). */
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+  .mask-line {
+    overflow: visible;
+  }
+  figure,
+  .pf,
+  .scene,
+  .cs-outcome,
+  .cs-num,
+  .tl__item,
+  .rc__p,
+  .pr__item,
+  .sm__layer {
+    break-inside: avoid;
   }
 }
 
