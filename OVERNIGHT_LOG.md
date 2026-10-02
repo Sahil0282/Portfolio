@@ -55,16 +55,16 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 07:16 IST
+- **Time of last update:** 07:22 IST
 - **Session gap:** the session stopped after cycle 6 (last heartbeat 03:35).
   The watcher was never allowed to run, so nothing restarted it. The user
   resumed the work at 07:07. Nothing was half-done.
-- **Finished:** cycles 1–7, research rounds 1–3, morning report v1.
+- **Finished:** cycles 1–8, research rounds 1–3, morning report v2.
 - **In progress:** nothing half-done (clean tree after the cycle-7 commit).
 - **Next steps (stop at 09:00; wrap up from 08:45):**
-  1. MORNING_REPORT.md v2 now.
-  2. 404 headline larger on phones (it's ~47 px with room to spare).
-  3. Final pass from 08:30: full Lighthouse, tests, contrast, report, stop
+  1. Cycle 9: print stylesheet check (a recruiter printing a case study or
+     the about page), or another first-time-visitor pass.
+  2. Final pass from 08:30: full Lighthouse, tests, contrast, report, stop
      servers.
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
   end of the session).
@@ -242,3 +242,18 @@ task asks (harmless timestamps).
 - **Checks:** 49 passed, 3 skipped. Contrast passes. Lighthouse: home,
   work, about and RepoExplorer 99/100/100/100 mobile and 100 ×4 desktop;
   CLS 0. (The 404 can't be scored: it correctly returns HTTP 404.)
+
+### Cycle 8 — the 404 lands at full scale on phones (07:18–07:22)
+
+- **Change:** below 45em, the 404 headline uses the same fit-to-width sizing
+  the hero uses on wide screens (`100cqi / --hl-longest`) and keeps its
+  art-directed break. "This page is / opaque." now fills the phone width
+  (about 47 px → 60 px at 375). The lens still parks on "opaque."
+- **Why:** the 404 is the site's joke, and its signature should read at full
+  strength on the device most visitors use (68% mobile; first-impression
+  research).
+- **Result:** clearly better at 320, 375 and 414 in both themes. Keyboard
+  order on the 404 is unchanged and logical. Screenshot:
+  `screenshots/overnight/08-404-headline-phones.webp`.
+- **Checks:** 49 passed, 3 skipped. Contrast passes. (Lighthouse can't score
+  the 404, which correctly returns HTTP 404; nothing else changed.)

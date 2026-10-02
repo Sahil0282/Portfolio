@@ -127,6 +127,17 @@ const segments = [{ text: 'This page is', break: true }, { text: 'opaque.', ital
   .nf__ring svg * {
     vector-effect: non-scaling-stroke;
   }
+  /* Phones: like the hero on wide screens, fit the art-directed lines
+     ("This page is" / "opaque.") to the width instead of the generic narrow
+     size, so the joke lands at full scale. */
+  @media (max-width: 44.99em) {
+    .nf__head :global(.hl) {
+      --hl-size: calc(100cqi / var(--hl-longest) - 0.5px);
+    }
+    .nf__head :global(.hl__br) {
+      display: inline;
+    }
+  }
   .nf__lede {
     margin-top: var(--s-7);
     max-width: 40ch;
