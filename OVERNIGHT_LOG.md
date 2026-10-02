@@ -383,3 +383,17 @@ task asks (harmless timestamps).
   after): `screenshots/overnight/13-podiums-on-tablets.webp`.
 - **Checks:** 55 passed, 3 skipped. Contrast passes. Lighthouse: home and
   about 99/100/100/100 mobile and 100 ×4 desktop; CLS 0.
+
+### Verification — external links (07:51–07:54, no code change)
+
+- All 12 external links on the built site were requested with a browser
+  user agent. 10 return 200: GitHub profile and repos, the RepoExplorer demo,
+  and five Google Drive certificates.
+- The Drive files are **public**: their page titles are the PDF names
+  (Certificate_I2I, _Impetus, _IBM, _100XDev, _NPIT), and each matches the
+  award it is linked from.
+- LeetCode answers 403 to scripts, but its public GraphQL API confirms the
+  profile `SahilD28` exists.
+- LinkedIn answers 999 to every automated request and can't be verified
+  without logging in. Flagged in the morning report for a manual click.
+- README "Quality checks" updated to list the new reading-mode tests.

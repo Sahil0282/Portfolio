@@ -203,7 +203,11 @@ scripts/                   tooling: contrast.mjs (WCAG report), screenshots.mjs
 mobile: HTTP 200, one `<h1>`, meta description and canonical, **axe WCAG 2.1 AA
 with zero violations**, no console errors, no horizontal overflow, all internal
 links resolve, the 404 page, theme persistence, X-ray mode and HUD, the lens,
-the mobile menu, and the contact form (EmailJS request mocked, so no email is sent).
+the mobile menu, the stack-map trace, and the contact form (EmailJS request
+mocked, so no email is sent). It also checks the reading modes in DESIGN.md §5:
+printing (headings visible, dark text from a dark theme, no chrome), no
+JavaScript (no dead controls, phone navigation, no placeholder clocks),
+Windows High Contrast (selected states visible), and Increase contrast.
 
 `npm run contrast` measures every text and graphics colour pair, including
 each project's derived colours, and fails if anything drops below WCAG AA.
