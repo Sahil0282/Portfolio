@@ -71,6 +71,10 @@ RoadRakshak was a team build, and this case study covers my part. I owned three 
 
 Like a credit score, the Road-CIBIL score collapses many attributes into one number you can compare across the whole network, and its bands make the worst segments obvious at a glance.
 
+The engine starts from engineering, not from labels. A Pavement Distress Index weighs ten measured distresses: roughness (IRI) counts most, at 22%, then alligator cracking, potholes per kilometre and rutting. Each is normalised against a fixed engineering ceiling, so the formula gives the same answer however the data is sampled. Inverting it gives a first, rule-based score.
+
+A RandomForest regressor (200 trees) then learns that score from each segment’s wider record, including road age, years since its last rehabilitation and a traffic-stress proxy built from daily traffic and the share of trucks, with SHAP showing which attributes drive it. The published score blends the two, 70% formula and 30% model, which keeps it anchored to the engineering definition. Every phase is a pure function that can be tested on its own.
+
 ## Result
 
 All 16,312 segments across 110+ national highways carry a comparable health score that feeds the road registry and inspection scheduling. Citizen photos arrive with the damage boxed, and governance reports come out of the pipeline as PDFs with the charts already embedded.

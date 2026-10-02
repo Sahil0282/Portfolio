@@ -218,6 +218,9 @@ test.describe('interactions', () => {
       const ctx = await browser.newContext({ viewport: { width, height: 900 } });
       const page = await ctx.newPage();
       await page.goto('/');
+      // Measure with the real font: the fallback's metrics differ slightly,
+      // and a measurement taken mid-swap made this check flaky once.
+      await page.evaluate(() => document.fonts.ready);
       const lines = await page.locator('.contact__address').evaluate((el) => el.getClientRects().length);
       expect(lines, `email wraps at ${width}px`).toBe(1);
       await ctx.close();

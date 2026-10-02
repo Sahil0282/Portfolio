@@ -1,11 +1,11 @@
 # Morning report — overnight run, 2 October 2026
 
-**Last updated:** 08:09 IST (final pass). Detailed per-cycle notes, with
+**Last updated:** 08:16 IST (final pass). Detailed per-cycle notes, with
 before/after evidence and scores, are in `OVERNIGHT_LOG.md`. Sources are in
 `RESEARCH_NOTES.md`.
 
-**In one paragraph:** 13 improvement cycles, all committed on
-`overnight-improvements` (20 commits including docs). The biggest wins were
+**In one paragraph:** 14 improvement cycles, all committed on
+`overnight-improvements` (24 commits including docs). The biggest wins were
 for recruiters:
 - the projects are named and linked in the first screen
 - each case study shows its key number at the top
@@ -27,7 +27,7 @@ grew from 45 to 55 checks. The auto-restart watcher was blocked from running
 | --- | --- |
 | Folder backup (before any overnight change) | `~/Desktop/portfolio-backup-20261002-0238/`: a full copy including `.git`, excluding `node_modules/`, `dist/`, `.astro/`; 248/248 files verified |
 | The redesign + visual refinement pass | branch **`visual-refinement`**, commit `d500267` |
-| Tonight's work | branch **`overnight-improvements`**, 20 commits on top of `d500267` |
+| Tonight's work | branch **`overnight-improvements`**, 24 commits on top of `d500267` |
 
 Nothing was pushed or deployed. `main` and the backups are untouched.
 
@@ -122,6 +122,11 @@ Nothing was pushed or deployed. `main` and the backups are untouched.
 - The display-italic font is preloaded only where the first screen uses it.
   **Home's first paint on slow 3G went from 3.7 s to 2.8 s** (cycle 7).
 
+**Content**
+- The RoadRakshak case study's Approach grew from one sentence to three
+  paragraphs, using facts from the project's own scoring code (cycle 14;
+  please review, section 8).
+
 **Verification (no change needed)**
 - All 12 external links work. The five certificate PDFs on Google Drive are
   public and each matches its award. The LeetCode profile exists. LinkedIn
@@ -212,7 +217,7 @@ untested and not executable.
 
 - This session worked from 02:37 to about 03:37 (cycles 1–6), then stopped.
   With no watcher, nothing restarted it until you resumed it at 07:07
-  (cycles 7–13). Roughly 3.5 hours were lost.
+  (cycles 7–14). Roughly 3.5 hours were lost.
 - Restarts: 0. Usage-limit pauses: none recorded. No watcher process exists,
   so there's nothing to stop.
 - If you want to use the watcher another night, review the script first,
@@ -233,11 +238,17 @@ untested and not executable.
   - photos or scans of the award certificates for the recognition section
   - as your experience grows, more timeline entries (the pinned experience
     column is strongest with more to scroll past)
-- **RoadRakshak case study is thin:** 170 words of prose, against 320–340 for
-  the other two and the 300–600 that recruiter guides recommend. A few
-  sentences each on your part of the approach and on the results (what the
-  scores showed, who used it) would bring it level. I didn't add any; it has
-  to come from you.
+- **RoadRakshak case study: please review my addition.** It was thin (170
+  words), so I added two Approach paragraphs. Every fact is taken from your
+  scoring engine's code (`road_cibil_scoring.py`): the ten-measure distress
+  index and its weights, the 200-tree random forest, SHAP, and the 70/30
+  hybrid score. I added no metrics. It's now 301 words. A sentence on results
+  (what the scores showed, who used it) would still help, and only you can
+  write it.
+- **RoadRakshak scope:** the scoring code calls the system "Maharashtra
+  Central Road Condition Monitoring", and the registry screenshot shows
+  Maharashtra districts. The site says "India's national highways". Please
+  confirm, or change it to e.g. "national highways in Maharashtra".
 - **Voice lines:** the first-person lines listed in `README.md` → "Voice lines
   to review" are still waiting for your approval.
 - **Contact form:** it sends through EmailJS if the `PUBLIC_EMAILJS_*`

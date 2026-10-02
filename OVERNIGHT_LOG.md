@@ -55,11 +55,11 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 08:09 IST (final pass)
+- **Time of last update:** 08:16 IST (final pass)
 - **Session gap:** the session stopped after cycle 6 (last heartbeat 03:35).
   The watcher was never allowed to run, so nothing restarted it until the
   user resumed the work at 07:07.
-- **Finished:** cycles 1–13, research rounds 1–4, the external-link
+- **Finished:** cycles 1–14, research rounds 1–4, the external-link
   verification, DESIGN.md and README updates, and the final MORNING_REPORT.md.
 - **In progress:** nothing. The tree is clean, and every commit passed the
   quality floors.
@@ -413,3 +413,39 @@ task asks (harmless timestamps).
 - Case-study prose: LayerForge 337 words, RepoExplorer 322, RoadRakshak 170
   (below the 300–600 recruiter guides suggest). It's flagged for the owner,
   because new content can't be invented.
+
+### Cycle 14 — the RoadRakshak case study gets its approach, from source (08:04–08:16)
+
+- **Problem:** the RoadRakshak case study had 170 words of prose, against
+  320–340 for the others and the 300–600 recruiter guides recommend. Its
+  Approach section was one sentence.
+- **Source:** the project's own public code, which the original brief allows
+  ("Sahil's public GitHub repos"). The repo READMEs are boilerplate, so the
+  facts come from `road-health-system/Cibil_Score_Model/road_cibil_scoring.py`,
+  part of the scoring engine Sahil owned. Every claim was checked against the
+  code:
+  - a ten-measure Pavement Distress Index, with IRI weighted 0.22, alligator
+    cracking 0.18, potholes/km 0.14 and rutting 0.12, each normalised against
+    fixed ceilings (`DISTRESS_MAX`)
+  - Pseudo-CIBIL = 100 − PDI
+  - `RandomForestRegressor(n_estimators=200, max_depth=15)`
+  - derived `road_age`, `years_since_rehab` and `traffic_stress`
+    (ADT × truck%)
+  - `shap.TreeExplainer`
+  - `compute_hybrid_cibil(pseudo_weight=0.7, ml_weight=0.3)`
+  - "Every phase is a pure, independently-testable function"
+- **Change:** two paragraphs added to Approach, stating only those facts. No
+  metrics were added: the script computes MAE/RMSE/R² at run time, but no
+  verified values exist to quote. The page now has 301 words.
+- **Flagged for the owner (not changed):** the scoring module's header calls
+  it a "Maharashtra Central Road Condition Monitoring System", and the road
+  registry screenshot lists Maharashtra districts. The site's summary says "a
+  road-condition platform for India's national highways". Those are national
+  highways, but the scope may be one state. The owner should confirm the
+  wording.
+- **Test reliability:** one full run of six reported 54/55. It didn't
+  reproduce in five more runs (330 executions). The likely cause is the new
+  email-wrap test measuring before the web font swaps in, so it now waits for
+  `document.fonts.ready`. 10/10 repeats pass.
+- **Checks:** 55 passed, 3 skipped. Contrast passes. Lighthouse RoadRakshak
+  99/100/100/100 mobile and 100 ×4 desktop; CLS 0.
