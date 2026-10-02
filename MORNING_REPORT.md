@@ -5,7 +5,8 @@ before/after evidence and scores, are in `OVERNIGHT_LOG.md`. Sources are in
 `RESEARCH_NOTES.md`.
 
 **In one paragraph:** 14 improvement cycles, all committed on
-`overnight-improvements` (24 commits including docs). The biggest wins were
+`overnight-improvements` (about two dozen commits including docs; list
+them with `git log --oneline visual-refinement..overnight-improvements`). The biggest wins were
 for recruiters:
 - the projects are named and linked in the first screen
 - each case study shows its key number at the top
@@ -27,7 +28,7 @@ grew from 45 to 55 checks. The auto-restart watcher was blocked from running
 | --- | --- |
 | Folder backup (before any overnight change) | `~/Desktop/portfolio-backup-20261002-0238/`: a full copy including `.git`, excluding `node_modules/`, `dist/`, `.astro/`; 248/248 files verified |
 | The redesign + visual refinement pass | branch **`visual-refinement`**, commit `d500267` |
-| Tonight's work | branch **`overnight-improvements`**, 24 commits on top of `d500267` |
+| Tonight's work | branch **`overnight-improvements`**, one commit per change on top of `d500267` |
 
 Nothing was pushed or deployed. `main` and the backups are untouched.
 
