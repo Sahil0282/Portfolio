@@ -170,3 +170,41 @@ No designs or assets are copied from any source.
   tricks. Interaction stays subtle and precise.
   → *Here:* confirms the editorial direction. Restraint stays the default
   for new ideas tonight.
+
+## Resilience: slow networks, no JavaScript, print (round 4)
+
+- **web.dev, "Preload critical assets"** — https://web.dev/articles/preload-critical-assets
+  If too many resources are prioritised, effectively none are. Excess
+  preloads hurt most on slow networks, where bandwidth contention is
+  worst. Preload only a few high-value resources.
+  → *Here:* cycle 7 removed the display-italic preload from pages that
+  don't use it above the fold. Home's first paint on slow 3G dropped from
+  3.7 s to 2.8 s.
+- **DebugBear, "Common problems with rel=preload"** — https://www.debugbear.com/blog/rel-preload-problems
+  Preloads compete with render-blocking CSS and LCP resources. Measure,
+  don't assume.
+  → *Here:* measured with a throttled filmstrip (slow 3G, 4× CPU) before
+  and after.
+- **Stuart Langridge, "Everyone has JavaScript, right?"** — https://www.kryogenix.org/code/browser/everyonehasjs.html
+  JavaScript fails for many reasons other than being turned off: flaky
+  mobile connections, CDNs and firewalls, ad blockers, extensions,
+  unsupported syntax. The UK GDS found JS *failing* in about 1.1% of visits
+  against 0.2% with it disabled (as summarised by the write-ups below).
+  → *Here:* cycle 10. Phones had no navigation without JS, and six controls
+  were dead. Now: real links, `(scripting: none)` fallbacks.
+- **"When JavaScript fails" (Jason Godesky) / molily, "Progressive enhancement and JavaScript failure"** —
+  https://medium.com/@jason.godesky/when-javascript-fails-52eef47e90db ,
+  https://molily.de/javascript-failure/
+  Build the baseline in HTML (links, forms), then enhance. A control that
+  needs JS shouldn't render until JS can run it.
+  → *Here:* Enlarge is now a link to the full image, enhanced into a
+  lightbox. JS-only toggles hide under `@media (scripting: none)`.
+- **Flavio Copes, "The complete guide to print CSS"** — https://flaviocopes.com/css-printing/ ,
+  plus PDF-generation guides such as https://pdf4.dev/blog/css-print-styles-pdf-guide
+  Print drops backgrounds, so text colour must work on white. Avoid breaks
+  after or inside headings, and keep figures and cards whole. Test with
+  three or more pages.
+  → *Here:* cycle 9. Dark-theme printouts were near-invisible and the
+  contact heading printed as slivers. Print now forces the light scheme,
+  resets reveal offsets and keeps headings whole. Verified on 5–6 page
+  PDFs.
