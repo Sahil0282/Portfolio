@@ -55,17 +55,20 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 07:52 IST
+- **Time of last update:** 07:59 IST (final pass)
 - **Session gap:** the session stopped after cycle 6 (last heartbeat 03:35).
-  The watcher was never allowed to run, so nothing restarted it. The user
-  resumed the work at 07:07. Nothing was half-done.
-- **Finished:** cycles 1–13, research rounds 1–4, morning report v3.
-- **In progress:** nothing half-done (clean tree after the cycle-7 commit).
-- **Next steps (stop at 09:00; wrap up from 08:45):**
-  1. Final pass now: DESIGN.md (resilience section), full Lighthouse on
-     every page, full tests, contrast, final morning report, stop servers.
-  2. Final pass from 08:30: full Lighthouse, tests, contrast, report, stop
-     servers.
+  The watcher was never allowed to run, so nothing restarted it until the
+  user resumed the work at 07:07.
+- **Finished:** cycles 1–13, research rounds 1–4, the external-link
+  verification, DESIGN.md and README updates, and the final MORNING_REPORT.md.
+- **In progress:** nothing. The tree is clean, and every commit passed the
+  quality floors.
+- **Final scores:** Lighthouse 99/100/100/100 mobile and 100 ×4 desktop on
+  all six pages; CLS 0; 55 tests passed (3 skipped by design); contrast
+  passes; astro check 0 errors.
+- **If another session starts before 09:00:** don't begin a large change.
+  Small, verified polish only, then refresh MORNING_REPORT.md sections 3, 5
+  and 6 and commit. From 08:45 there are no new changes.
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
   end of the session).
 
