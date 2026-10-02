@@ -1,6 +1,6 @@
 # Morning report — overnight run, 2 October 2026
 
-**Last updated:** 08:16 IST (final pass). Detailed per-cycle notes, with
+**Last updated:** 08:18 IST (final pass). Detailed per-cycle notes, with
 before/after evidence and scores, are in `OVERNIGHT_LOG.md`. Sources are in
 `RESEARCH_NOTES.md`.
 
@@ -246,10 +246,18 @@ untested and not executable.
   hybrid score. I added no metrics. It's now 301 words. A sentence on results
   (what the scores showed, who used it) would still help, and only you can
   write it.
-- **RoadRakshak scope:** the scoring code calls the system "Maharashtra
-  Central Road Condition Monitoring", and the registry screenshot shows
-  Maharashtra districts. The site says "India's national highways". Please
-  confirm, or change it to e.g. "national highways in Maharashtra".
+- **RoadRakshak scope, fact-checked:** the project's own output
+  (`final_road_cibil_scores.csv`) confirms the site's numbers exactly: 16,312
+  segments and 114 highway refs (111 "NH…"), which supports "110+".
+  - All of those segments are in nine Maharashtra districts (Pune, Dhule,
+    Nashik, Nagpur, Solapur, Kolhapur, Raigad, Satara, Sindhudurg).
+  - The site's summary says "a road-condition platform for **India's**
+    national highways", which reads as nationwide. Suggested wording:
+    "…for national highways across nine districts of Maharashtra…". I left
+    it for you to decide.
+  - If you want a results line, the same file has real outcomes: 221
+    segments scored Critical, 4,937 Poor, 7,390 Fair and 3,764 Good (final
+    scores 17.5–94.9).
 - **Voice lines:** the first-person lines listed in `README.md` → "Voice lines
   to review" are still waiting for your approval.
 - **Contact form:** it sends through EmailJS if the `PUBLIC_EMAILJS_*`

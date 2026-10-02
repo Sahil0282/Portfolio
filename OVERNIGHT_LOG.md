@@ -55,7 +55,7 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 08:16 IST (final pass)
+- **Time of last update:** 08:18 IST (final pass)
 - **Session gap:** the session stopped after cycle 6 (last heartbeat 03:35).
   The watcher was never allowed to run, so nothing restarted it until the
   user resumed the work at 07:07.
@@ -449,3 +449,17 @@ task asks (harmless timestamps).
   `document.fonts.ready`. 10/10 repeats pass.
 - **Checks:** 55 passed, 3 skipped. Contrast passes. Lighthouse RoadRakshak
   99/100/100/100 mobile and 100 ×4 desktop; CLS 0.
+
+### Verification — RoadRakshak numbers against the project's data (08:13–08:18, no site change)
+
+- `final_road_cibil_scores.csv` from the project repo has 16,312 rows (the
+  site says 16,312 ✓) and 114 unique `highway_ref` values, 111 of them "NH…"
+  (the site says "110+" ✓).
+- Every row's district is one of nine in Maharashtra, so the summary's "India's
+  national highways" overstates the geography. That's flagged with suggested
+  wording in the morning report. The owner's framing wasn't changed
+  overnight.
+- Real outcome counts for an optional results line: Critical 221, Poor
+  4,937, Fair 7,390, Good 3,764; final scores 17.53–94.86. Offered to the
+  owner and not added: the app's A+–E bands differ from these categories, and
+  a new metric deserves the owner's eye.
