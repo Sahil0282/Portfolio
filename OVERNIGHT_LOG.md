@@ -69,8 +69,10 @@ task asks (harmless timestamps).
 - **If another session starts before 09:00:** don't begin a large change.
   Small, verified polish only, then refresh MORNING_REPORT.md sections 3, 5
   and 6 and commit. From 08:45 there are no new changes.
-- Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
-  end of the session).
+- **Servers:** the preview (4331) and headless Chrome (9344) I started were
+  stopped at 08:15. The other project's 4321 and 9333 were never touched.
+- **Session ended 08:15:** clean tree; every quality floor met at the last
+  commit.
 
 ---
 
