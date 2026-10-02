@@ -4,7 +4,7 @@
 `overnight-improvements`. Detailed per-cycle notes are in `OVERNIGHT_LOG.md`;
 sources are in `RESEARCH_NOTES.md`.*
 
-**Last updated:** 07:18 IST, after cycle 7.
+**Last updated:** 07:46 IST, after cycle 11.
 
 ## 1. Backups, and how to restore
 
@@ -54,6 +54,15 @@ sources are in `RESEARCH_NOTES.md`.*
 - **Mobile is where most first views happen (≈ 68%).** Tap targets of 44–48 px
   for primary actions, and check broken layouts at real phone widths.
   ([Sites Placed](https://sitesplaced.com/blog/best-portfolio-website-for-software-engineers))
+- **Resilience is part of craft.** JavaScript *fails* (flaky networks,
+  blockers, CDNs) far more often than it's turned off. The GDS figures
+  quoted in these write-ups are about 1.1% failing against 0.2% disabled.
+  So the baseline must be real links and forms.
+  ([Everyone has JavaScript, right?](https://www.kryogenix.org/code/browser/everyonehasjs.html))
+  Excess preloads hurt most on slow networks
+  ([web.dev](https://web.dev/articles/preload-critical-assets)). Print drops
+  backgrounds, so text must work on white
+  ([print CSS guide](https://flaviocopes.com/css-printing/)).
 
 ## 3. Changes, by area
 
@@ -90,9 +99,29 @@ sources are in `RESEARCH_NOTES.md`.*
 - The display-italic font is preloaded only on pages whose first screen uses
   it. Home's first paint on slow 3G went from 3.7 s to 2.8 s (cycle 7).
 
-**Tests added** (49 now pass, up from 45): stack-map trace, decorative lenses
-out of the accessibility tree, forced-colours selected states, and the email
-staying on one line.
+**First screen, refined**
+- The hero masthead no longer repeats the nav's name and role. On desktop it
+  is a dateline, "Pune, India" against the live local time (cycle 11).
+- The 404 headline fills the phone width (≈ 47 → 60 px), so the joke lands at
+  full scale (cycle 8).
+
+**Resilience**
+- **Printing works from any theme.** Before, a dark-theme visitor's printout
+  had near-invisible text and a heading printed as clipped slivers (a
+  minifier quirk). Print now uses paper colours, resets all reveal offsets,
+  hides navigation and decoration, and keeps headings and figures whole
+  (cycle 9).
+- **Without JavaScript:** phones keep their navigation (it used to vanish
+  behind a menu button that needs JS). Enlarge is a real link to the
+  full-size image. Controls that can't work without JS (X-ray, theme, trace,
+  Copy) and the live clocks are hidden instead of showing dead or placeholder
+  states (cycles 10–11).
+
+**Tests added** (53 now pass, up from 45): stack-map trace, decorative lenses
+out of the accessibility tree, forced-colours selected states, the email
+staying on one line, printing (headings visible, dark text, no chrome), and
+no-JS (no dead controls, phone navigation, no placeholder clocks). Each new
+regression test was verified to fail on the old build.
 
 ## 4. Tried and reverted (or rejected)
 
@@ -116,13 +145,18 @@ In `screenshots/overnight/` (before on the left or top, after on the right or bo
 - `05-forced-colors-selected-states.webp`
 - `06-email-fits-1024.webp`
 - `07-slow-3g-first-paint-before-after.webp` (frames every 400 ms)
+- `08-404-headline-phones.webp`
+- `09-print-dark-theme-before-after.webp` (real PDF page 1)
+- `10-no-javascript-phone-nav.webp`
+- `11-hero-dateline-masthead.webp` (4 widths × 2 themes)
 
 ## 6. Results (latest)
 
-- Tests: **49 passed**, 3 skipped by design (Playwright + axe, desktop and mobile).
+- Tests: **53 passed**, 3 skipped by design (Playwright + axe, desktop and mobile).
 - `npm run contrast`: all pairs pass (text ≥ 4.5:1, meaningful graphics ≥ 3:1,
   both themes, all three project colours).
-- Lighthouse (production build, after cycle 7):
+- Lighthouse (production build, after cycle 11; final numbers in the last
+  update below):
 
 | Page | Mobile | Desktop |
 | --- | --- | --- |
