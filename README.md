@@ -214,7 +214,7 @@ each project's derived colours, and fails if anything drops below WCAG AA.
 
 `node scripts/screenshots.mjs --base http://127.0.0.1:4331 --out screenshots/after`
 captures every page at 375 / 768 / 1280 / 1920 in light and dark (needs a
-running preview).
+running preview). `screenshots/` is git-ignored, so captures stay local.
 
 Lighthouse (from a local production build). If something else is already on
 4321, Astro silently picks another port, so pass one explicitly:

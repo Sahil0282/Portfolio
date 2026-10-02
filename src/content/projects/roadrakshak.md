@@ -3,7 +3,7 @@ title: RoadRakshak
 order: 2
 accent: '#c98a12'
 question: Which roads need fixing first?
-summary: A road-condition platform for India’s national highways that maps every segment, scores its health from 0 to 100 and tracks it through inspection and repair, with AI-verified citizen complaints.
+summary: A road-condition platform for the national highways in nine districts of Maharashtra. It maps every segment, scores its health from 0 to 100 and tracks it through inspection and repair, with AI-verified citizen complaints.
 year: '2026'
 kind: Team project
 role: I built the ML road-health scoring engine, the Gemini photo-verification overlay and the automated PDF report pipeline.
@@ -56,7 +56,7 @@ gallery:
     alt: AI-generated network overview report with summary statistics, an executive summary and a condition analysis table.
     caption: A generated network overview report, ready to export as PDF.
     tone: light
-description: RoadRakshak, a road-condition platform for India’s national highways. Sahil Dhawane built its RandomForest health-scoring engine (16,312 segments, 0–100), Gemini photo verification and PDF reporting.
+description: RoadRakshak, a road-condition platform for the national highways in nine districts of Maharashtra. Sahil Dhawane built its RandomForest health-scoring engine (16,312 segments, 0–100), Gemini photo verification and PDF reporting.
 ---
 
 ## The problem

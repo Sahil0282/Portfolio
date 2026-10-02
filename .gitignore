@@ -29,7 +29,9 @@ _archive/
 ENGINEERING_LEARNING_GUIDE.prompt.md
 scratch-*.json
 
-# overnight run: watcher state, heartbeat, locks and session logs
-.overnight/
-logs/
-STOP_OVERNIGHT
+# working notes and screenshots, kept outside the repo in ~/Desktop/portfolio-notes/
+/MORNING_REPORT.md
+/OVERNIGHT_LOG.md
+/RESEARCH_NOTES.md
+/VISUAL_AUDIT.md
+/screenshots/

@@ -40,7 +40,7 @@ make opaque systems legible.”** It's true of every project:
 | --- | --- | --- |
 | RepoExplorer | an unfamiliar codebase | cited answers + an execution-flow map |
 | LayerForge | a Docker image's bytes | per-layer attribution, measured fixes |
-| RoadRakshak | a national highway network | a 0–100 health score per segment |
+| RoadRakshak | the national highways in nine districts of Maharashtra | a 0–100 health score per segment |
 
 A thesis that's *true of the work* is worth more than any visual trick, so the
 whole design enacts it.

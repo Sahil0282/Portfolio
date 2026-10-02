@@ -1,5 +1,5 @@
-// Full-page screenshots of every page at several widths, in light and dark.
-// Used for the visual audit (screenshots/before, screenshots/after).
+// Full-page screenshots of every page at several widths, in light and dark,
+// for before/after design reviews. screenshots/ is git-ignored.
 //
 //   node scripts/screenshots.mjs --base http://127.0.0.1:4331 --out screenshots/after
 //   options: --pages /,/about/  --widths 375,1280  --themes light,dark
