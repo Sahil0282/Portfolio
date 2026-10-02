@@ -170,6 +170,28 @@ test.describe('interactions', () => {
     await ctx.close();
   });
 
+  test('without JavaScript: no dead controls, and phones can still navigate', async ({ browser }) => {
+    for (const viewport of [{ width: 375, height: 812 }, { width: 1280, height: 900 }]) {
+      const ctx = await browser.newContext({ javaScriptEnabled: false, viewport });
+      const page = await ctx.newPage();
+      for (const path of ['/', '/work/roadrakshak/']) {
+        await page.goto(path);
+        // Every visible button outside a form would need JS to do anything.
+        const dead = await page.$$eval('button', (bs) =>
+          bs.filter((b) => b.offsetParent !== null && !b.closest('form')).map((b) => b.getAttribute('aria-label') || b.textContent?.trim()),
+        );
+        expect(dead, `${path} @${viewport.width}px: buttons that need JS`).toEqual([]);
+        // The page links are reachable directly.
+        await expect(page.locator('.nav__links a[href="/work/"]')).toBeVisible();
+        await expect(page.locator('.nav__links a[href="/about/"]')).toBeVisible();
+      }
+      // Enlarge is a real link to the full-size image.
+      await page.goto('/work/roadrakshak/');
+      expect(await page.locator('.cs-zoom').getAttribute('href')).toMatch(/\.(webp|png|avif)$/);
+      await ctx.close();
+    }
+  });
+
   test('the email address never breaks mid-word', async ({ browser }) => {
     for (const width of [320, 375, 1024, 1280]) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 } });

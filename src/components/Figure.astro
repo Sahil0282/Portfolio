@@ -54,10 +54,10 @@ const full = zoom ? await getImage({ src, width: Math.min(src.width, 2400), form
       class="fig__img"
     />
     {zoom && full && (
-      <button class="fig__zoom mono" type="button" data-zoom={full.src} data-zoom-alt={alt} aria-label={`Enlarge: ${alt}`}>
+      <a class="fig__zoom mono" href={full.src} data-zoom={full.src} data-zoom-alt={alt} aria-label={`Enlarge: ${alt}`}>
         <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" /></svg>
         <span>Enlarge</span>
-      </button>
+      </a>
     )}
   </div>
   {(caption || label) && (

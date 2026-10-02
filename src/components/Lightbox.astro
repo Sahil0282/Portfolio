@@ -91,8 +91,12 @@
   const cap = dlg?.querySelector<HTMLElement>('[data-lightbox-cap]');
   if (dlg && img && cap) {
     let opener: HTMLElement | null = null;
-    document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    // [data-zoom] controls are links to the full-size image, so they work
+    // without JS; with JS they open here instead.
+    document.querySelectorAll<HTMLElement>('[data-zoom]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        if ((e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey || (e as MouseEvent).shiftKey) return; // new tab/window: let the browser do it
+        e.preventDefault();
         opener = btn;
         img.src = btn.dataset.zoom ?? '';
         img.alt = btn.dataset.zoomAlt ?? '';

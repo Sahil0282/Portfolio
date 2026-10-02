@@ -208,6 +208,11 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
   .contact__copy :global(.check-icon) {
     display: none;
   }
+  @media (scripting: none) {
+    .contact__copy {
+      display: none;
+    }
+  }
   .contact__copy:global(.is-copied) {
     color: var(--ok);
     border-color: var(--ok);

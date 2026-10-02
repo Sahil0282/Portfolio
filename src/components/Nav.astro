@@ -459,6 +459,53 @@ const items = [
       transform: translateY(14px);
     }
   }
+
+  /* Without JavaScript (blocked, or the bundle failed on a bad connection)
+     the menu sheet can't open and the theme / x-ray toggles can't act, so:
+     hide the controls that would do nothing, and on phones show the page
+     links directly, wrapped under the name. */
+  @media (scripting: none) {
+    .nav__tool--xray,
+    .nav__tool--theme,
+    .nav__menu-btn {
+      display: none !important;
+    }
+  }
+  @media (scripting: none) and (max-width: 47.99em) {
+    .nav {
+      position: absolute;
+    }
+    .nav__bar {
+      flex-wrap: wrap;
+      height: auto;
+      padding-block: var(--s-2);
+      row-gap: 0;
+    }
+    .nav__links {
+      display: block;
+      flex-basis: 100%;
+    }
+    .nav__links ul {
+      flex-wrap: wrap;
+      gap: 0 var(--s-1);
+    }
+    .nav__link {
+      padding-inline: 0 var(--s-4);
+    }
+    .nav__link::after {
+      left: 0;
+      right: var(--s-4);
+    }
+    .nav__link--ext {
+      padding-left: var(--s-3);
+    }
+    .nav__link--ext::before {
+      left: 0;
+    }
+    .nav__link--ext::after {
+      left: var(--s-3);
+    }
+  }
 </style>
 
 <script>

@@ -55,15 +55,15 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 07:31 IST
+- **Time of last update:** 07:38 IST
 - **Session gap:** the session stopped after cycle 6 (last heartbeat 03:35).
   The watcher was never allowed to run, so nothing restarted it. The user
   resumed the work at 07:07. Nothing was half-done.
-- **Finished:** cycles 1–9, research rounds 1–3, morning report v2.
+- **Finished:** cycles 1–10, research rounds 1–3, morning report v2.
 - **In progress:** nothing half-done (clean tree after the cycle-7 commit).
 - **Next steps (stop at 09:00; wrap up from 08:45):**
-  1. Cycle 10: research round 4 (micro-interactions, scroll-driven
-     animation craft) and a first-time-visitor pass of the home page.
+  1. Research round 4 notes (progressive enhancement / resilience), morning
+     report v3, then one more first-time-visitor pass if time allows.
   2. Final pass from 08:30: full Lighthouse, tests, contrast, report, stop
      servers.
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
@@ -291,3 +291,30 @@ task asks (harmless timestamps).
   `screenshots/overnight/09-print-dark-theme-before-after.webp`.
 - **Checks:** 51 passed, 3 skipped. Contrast passes. Lighthouse: home,
   LayerForge and about 99/100/100/100 mobile and 100 ×4 desktop; CLS 0.
+
+### Cycle 10 — without JavaScript: no dead controls, phones can navigate (07:31–07:38)
+
+- **Problem found** (JS disabled, standing in for a script blocker or a
+  bundle that failed on a bad connection):
+  - All content showed (the reveals are progressive). But on phones the
+    primary navigation was unreachable: the links sit behind a menu button
+    that needs JS.
+  - Six visible controls did nothing: X-ray, the theme toggle, the three
+    trace buttons, Copy, and Enlarge. The original brief rules out fake
+    buttons.
+- **Change** (progressive enhancement):
+  - Enlarge is now a real link to the full-size image; with JS it opens the
+    lightbox. Cmd/Ctrl/Shift-click opens a new tab.
+  - Under `@media (scripting: none)`, controls that can't act are hidden.
+    The theme follows the OS via `light-dark()`, the full stack shows
+    untraced, and the address is a `mailto:` link.
+  - Phones show the page links directly, wrapped under the name.
+  - The footer's "Press X" hint shows only when scripting is enabled.
+- **Test added:** without JS at 375 and 1280 px, no visible button outside
+  the form, the Work and About links are visible, and Enlarge has an image
+  href. Verified to fail on the old build and pass on the new one. The
+  existing lightbox test still passes with JS.
+- **Result:** the site degrades gracefully. Screenshot (phone, no JS, before
+  → after): `screenshots/overnight/10-no-javascript-phone-nav.webp`.
+- **Checks:** 53 passed, 3 skipped. Contrast passes. Lighthouse: home, work
+  and RoadRakshak 99/100/100/100 mobile and 100 ×4 desktop; CLS 0.

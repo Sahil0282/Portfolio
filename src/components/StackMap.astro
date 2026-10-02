@@ -354,6 +354,12 @@ const layers = [
       text-underline-offset: 0.2em;
     }
   }
+  /* Tracing needs JavaScript; without it the full stack simply shows. */
+  @media (scripting: none) {
+    .sm__filters {
+      display: none;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .sm__layer,
     .sm__tool,

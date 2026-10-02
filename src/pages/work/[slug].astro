@@ -152,10 +152,10 @@ const jsonLd = {
           {p.cover ? p.cover.caption : (p.terminal?.source ?? p.title)}
         </span>
         {coverFull && p.cover && (
-          <button class="cs-zoom mono" type="button" data-zoom={coverFull.src} data-zoom-alt={p.cover.alt} aria-label={`Enlarge: ${p.cover.alt}`}>
+          <a class="cs-zoom mono" href={coverFull.src} data-zoom={coverFull.src} data-zoom-alt={p.cover.alt} aria-label={`Enlarge: ${p.cover.alt}`}>
             <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" /></svg>
             Enlarge
-          </button>
+          </a>
         )}
       </figcaption>
     </figure>
