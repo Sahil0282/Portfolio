@@ -55,15 +55,14 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 07:38 IST
+- **Time of last update:** 07:43 IST
 - **Session gap:** the session stopped after cycle 6 (last heartbeat 03:35).
   The watcher was never allowed to run, so nothing restarted it. The user
   resumed the work at 07:07. Nothing was half-done.
-- **Finished:** cycles 1–10, research rounds 1–3, morning report v2.
+- **Finished:** cycles 1–11, research rounds 1–4, morning report v2.
 - **In progress:** nothing half-done (clean tree after the cycle-7 commit).
 - **Next steps (stop at 09:00; wrap up from 08:45):**
-  1. Research round 4 notes (progressive enhancement / resilience), morning
-     report v3, then one more first-time-visitor pass if time allows.
+  1. Morning report v3 (now), then one more small cycle if time allows.
   2. Final pass from 08:30: full Lighthouse, tests, contrast, report, stop
      servers.
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
@@ -318,3 +317,27 @@ task asks (harmless timestamps).
   → after): `screenshots/overnight/10-no-javascript-phone-nav.webp`.
 - **Checks:** 53 passed, 3 skipped. Contrast passes. Lighthouse: home, work
   and RoadRakshak 99/100/100/100 mobile and 100 ×4 desktop; CLS 0.
+
+### Cycle 11 — the masthead complements the nav; no placeholder clocks (07:36–07:43)
+
+- **Problems found** (first-time-visitor pass of the first screen):
+  - On desktop, the nav's "Sahil Dhawane · Full-stack developer" was
+    repeated about 80 px below in the hero eyebrow ("Sahil Dhawane /
+    Full-stack developer / Pune, India").
+  - Without JavaScript, the masthead, footer and About card showed
+    "— IST" placeholders, because the clocks are filled in by script.
+- **Change:**
+  - The eyebrow never repeats what the nav shows: no name at any width, and
+    from 64em no role. On desktop the masthead becomes a dateline, "Pune,
+    India" against "Local time 07:37 IST". Phones are unchanged.
+  - The clocks hide under `(scripting: none)`. The footer's comma moved
+    inside the clock span, so "Pune" stands alone.
+- **Verified:** the loupe's x-ray copy stays aligned: identical boxes before
+  and after (≤ 1 px rounding, pre-existing) at 375, 768, 1280 and 1920. The
+  no-JS test now also checks that no clock is visible.
+- **Why:** restraint and removing redundancy (the overnight guardrails), and
+  progressive enhancement (cycle 10 research).
+- **Result:** cleaner first screen. Screenshot (left before, right after, 4
+  widths × 2 themes): `screenshots/overnight/11-hero-dateline-masthead.webp`.
+- **Checks:** 53 passed, 3 skipped. Contrast passes. Lighthouse: home and
+  about 99/100/100/100 mobile and 100 ×4 desktop; CLS 0.

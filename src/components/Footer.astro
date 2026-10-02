@@ -14,7 +14,7 @@ const mark = [{ text: profile.name }];
   <div class="container footer__inner">
     <p class="footer__copy mono subtle">© {year} {profile.fullName}</p>
     <p class="footer__time mono subtle">
-      {profile.city}, <span class="nowrap"><time data-clock={profile.timeZone}>—</time> {profile.timeZoneLabel}</span>
+      {profile.city}<span class="footer__clock">, <span class="nowrap"><time data-clock={profile.timeZone}>—</time> {profile.timeZoneLabel}</span></span>
     </p>
     <a class="footer__top link mono" href="#top">Back to top <Icon name="arrow-up" /></a>
     <p class="footer__colophon subtle">
@@ -68,6 +68,11 @@ const mark = [{ text: profile.name }];
   }
   .footer__hint {
     display: none;
+  }
+  @media (scripting: none) {
+    .footer__clock {
+      display: none;
+    }
   }
   .footer kbd {
     padding: 0.05em 0.35em;

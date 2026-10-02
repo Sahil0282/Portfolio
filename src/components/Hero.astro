@@ -112,7 +112,8 @@ import HeroContent from './HeroContent.astro';
     color: var(--fg-3);
     margin-right: 0.5em;
   }
-  @media (min-width: 48em) {
+  /* The clock is filled in by script; without it there is no time to show. */
+  @media (min-width: 48em) and (scripting: enabled) {
     .hero :global(.hero__local) {
       display: block;
     }
@@ -120,9 +121,15 @@ import HeroContent from './HeroContent.astro';
   .hero :global(.hero__sep) {
     color: var(--line-2);
   }
-  /* Phones: the nav already shows the name. */
-  @media (max-width: 40em) {
-    .hero :global(.hero__eyebrow > span:nth-child(-n + 2)) {
+  /* The masthead complements the nav rather than repeating it: the nav
+     always shows the name, so the eyebrow never does; from 64em the nav also
+     shows the role, so the eyebrow becomes a dateline ("Pune, India" beside
+     the local time). */
+  .hero :global(.hero__eyebrow > span:nth-child(-n + 2)) {
+    display: none;
+  }
+  @media (min-width: 64em) {
+    .hero :global(.hero__eyebrow > span:nth-child(-n + 4)) {
       display: none;
     }
   }

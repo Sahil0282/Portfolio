@@ -184,6 +184,8 @@ test.describe('interactions', () => {
         // The page links are reachable directly.
         await expect(page.locator('.nav__links a[href="/work/"]')).toBeVisible();
         await expect(page.locator('.nav__links a[href="/about/"]')).toBeVisible();
+        // Live clocks need script; without it they'd show a "—" placeholder.
+        await expect(page.locator('time[data-clock]:visible')).toHaveCount(0);
       }
       // Enlarge is a real link to the full-size image.
       await page.goto('/work/roadrakshak/');

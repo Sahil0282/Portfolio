@@ -43,7 +43,7 @@ const skills = [
       <dl>
         <div><dt class="mono subtle">Role</dt><dd>{profile.now.role}, {profile.now.org}</dd></div>
         <div><dt class="mono subtle">Study</dt><dd>B.Tech E&TC, VIT Pune — May 2027</dd></div>
-        <div><dt class="mono subtle">Based</dt><dd>{profile.city}, {profile.country} · <time data-clock={profile.timeZone}>—</time> {profile.timeZoneLabel}</dd></div>
+        <div><dt class="mono subtle">Based</dt><dd>{profile.city}, {profile.country}<span class="ab-clock"> · <time data-clock={profile.timeZone}>—</time> {profile.timeZoneLabel}</span></dd></div>
         <div><dt class="mono subtle">Looking</dt><dd>{profile.availability}</dd></div>
       </dl>
       <div class="ab-card__actions">
@@ -184,6 +184,11 @@ const skills = [
   .ab-card dd {
     margin: 0;
     font-size: var(--t-small);
+  }
+  @media (scripting: none) {
+    .ab-clock {
+      display: none;
+    }
   }
   .ab-card__actions {
     display: flex;
