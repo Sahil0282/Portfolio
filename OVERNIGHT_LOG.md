@@ -55,16 +55,15 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 07:49 IST
+- **Time of last update:** 07:52 IST
 - **Session gap:** the session stopped after cycle 6 (last heartbeat 03:35).
   The watcher was never allowed to run, so nothing restarted it. The user
   resumed the work at 07:07. Nothing was half-done.
-- **Finished:** cycles 1–12, research rounds 1–4, morning report v3.
+- **Finished:** cycles 1–13, research rounds 1–4, morning report v3.
 - **In progress:** nothing half-done (clean tree after the cycle-7 commit).
 - **Next steps (stop at 09:00; wrap up from 08:45):**
-  1. One more small cycle if time allows (before 08:25), then the final pass:
-     DESIGN.md (resilience section), full Lighthouse on every page, full
-     tests, contrast, final report, stop servers.
+  1. Final pass now: DESIGN.md (resilience section), full Lighthouse on
+     every page, full tests, contrast, final morning report, stop servers.
   2. Final pass from 08:30: full Lighthouse, tests, contrast, report, stop
      servers.
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
@@ -368,3 +367,19 @@ task asks (harmless timestamps).
   `screenshots/overnight/12-increase-contrast.webp`.
 - **Checks:** 55 passed, 3 skipped. Contrast passes. Lighthouse: home and
   RepoExplorer 99/100/100/100 mobile and 100 ×4 desktop; CLS 0.
+
+### Cycle 13 — podiums stack on tablets (07:46–07:52)
+
+- **Problem found** (creative-director review of the home page at 768 px,
+  iPad portrait): the two podium cards went side by side from 48em.
+  - "Ignited Innovators of India (i2i)" wrapped into four lines beside its
+    numeral.
+  - The meta line broke into three ("PICT, PUNE · / 2025 · / CERTIFICATE").
+- **Change:** podiums sit side by side only from 64em, where each card has
+  room. Between 48 and 64em they stack as full-width rows, numeral beside
+  the text.
+- **Result:** at 768 and 900 px every title, detail and meta line now fits
+  on one line. 1024 px and up is unchanged. Screenshot (left before, right
+  after): `screenshots/overnight/13-podiums-on-tablets.webp`.
+- **Checks:** 55 passed, 3 skipped. Contrast passes. Lighthouse: home and
+  about 99/100/100/100 mobile and 100 ×4 desktop; CLS 0.

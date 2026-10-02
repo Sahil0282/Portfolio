@@ -58,7 +58,9 @@ const np = experience.find((e) => e.org === 'NP IT Solutions');
     gap: var(--gutter);
     margin-bottom: var(--s-8);
   }
-  @media (min-width: 48em) {
+  /* Two podiums side by side only when each has room for its numeral and a
+     title that wraps to two lines at most; tablets stack them. */
+  @media (min-width: 64em) {
     .rc__podium {
       grid-template-columns: 1fr 1fr;
     }
