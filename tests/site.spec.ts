@@ -194,6 +194,25 @@ test.describe('interactions', () => {
     }
   });
 
+  test('"Increase contrast" strengthens secondary text and drops the grain', async ({ browser }) => {
+    const read = async (contrast: 'more' | 'no-preference') => {
+      const ctx = await browser.newContext({ contrast, colorScheme: 'light' });
+      const page = await ctx.newPage();
+      await page.goto('/');
+      const r = await page.evaluate(() => ({
+        meta: getComputedStyle(document.querySelector('.subtle')!).color,
+        grain: getComputedStyle(document.body, '::after').display,
+      }));
+      await ctx.close();
+      return r;
+    };
+    const normal = await read('no-preference');
+    const more = await read('more');
+    expect(normal.grain).not.toBe('none');
+    expect(more.grain).toBe('none');
+    expect(more.meta).not.toBe(normal.meta);
+  });
+
   test('the email address never breaks mid-word', async ({ browser }) => {
     for (const width of [320, 375, 1024, 1280]) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 } });

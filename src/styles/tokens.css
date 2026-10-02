@@ -185,6 +185,19 @@
   color-scheme: inherit;
 }
 
+/* "Increase contrast" (macOS / iOS / Windows): secondary text, meta text and
+   rules step up to strong contrast. Hierarchy still reads through size,
+   weight and face, so nothing is lost. Ink chapters get the same treatment
+   in base.css. */
+@media (prefers-contrast: more) {
+  :root {
+    --fg-2: light-dark(#322f29, #dad5ca);
+    --fg-3: light-dark(#4a463e, #c2bcb0);
+    --line: light-dark(#a8a194, #57524a);
+    --line-2: light-dark(#7d776b, #7a7469);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-1: 0ms;

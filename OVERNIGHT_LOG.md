@@ -55,14 +55,16 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 07:43 IST
+- **Time of last update:** 07:49 IST
 - **Session gap:** the session stopped after cycle 6 (last heartbeat 03:35).
   The watcher was never allowed to run, so nothing restarted it. The user
   resumed the work at 07:07. Nothing was half-done.
-- **Finished:** cycles 1–11, research rounds 1–4, morning report v2.
+- **Finished:** cycles 1–12, research rounds 1–4, morning report v3.
 - **In progress:** nothing half-done (clean tree after the cycle-7 commit).
 - **Next steps (stop at 09:00; wrap up from 08:45):**
-  1. Morning report v3 (now), then one more small cycle if time allows.
+  1. One more small cycle if time allows (before 08:25), then the final pass:
+     DESIGN.md (resilience section), full Lighthouse on every page, full
+     tests, contrast, final report, stop servers.
   2. Final pass from 08:30: full Lighthouse, tests, contrast, report, stop
      servers.
 - Servers I started: preview on 4331, headless Chrome on 9344 (stop at the
@@ -341,3 +343,28 @@ task asks (harmless timestamps).
   widths × 2 themes): `screenshots/overnight/11-hero-dateline-masthead.webp`.
 - **Checks:** 53 passed, 3 skipped. Contrast passes. Lighthouse: home and
   about 99/100/100/100 mobile and 100 ×4 desktop; CLS 0.
+
+### Cycle 12 — respect "Increase contrast" (prefers-contrast: more) (07:42–07:49)
+
+- **Problem found:** people who turn on Increase contrast (macOS, iOS,
+  Windows) got the same 5:1 meta text, faint hairlines and film grain as
+  everyone else. Checked with Playwright's `contrast: 'more'`.
+- **Change:** under `@media (prefers-contrast: more)`:
+  - Secondary and meta text and both line weights step up. Light: fg-3 goes
+    from #6b665c (5.0:1) to #4a463e (8.2:1). Dark: from #928c81 to #c2bcb0.
+  - The lifted dark sections get matching values.
+  - The grain overlay is dropped, because texture costs contrast.
+  - Hierarchy still reads through size, face and weight. Nothing changes for
+    anyone else.
+- **Test added:** with `contrast: 'more'` the grain is gone and meta text is
+  stronger than by default. Verified to fail on the old build and pass on the
+  new one.
+- **Why:** contrast-theme users include low-vision readers (Harvard's
+  "deep dive into contrast themes", round 3). The forced-colours work in
+  cycle 5 covered Windows High Contrast; this covers the softer, more
+  common setting.
+- **Result:** clearly stronger when requested, design intact. Screenshot
+  (left default, right Increase contrast):
+  `screenshots/overnight/12-increase-contrast.webp`.
+- **Checks:** 55 passed, 3 skipped. Contrast passes. Lighthouse: home and
+  RepoExplorer 99/100/100/100 mobile and 100 ×4 desktop; CLS 0.

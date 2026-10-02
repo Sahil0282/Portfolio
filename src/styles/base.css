@@ -63,6 +63,12 @@ body::after {
     display: none;
   }
 }
+/* Texture costs contrast; drop it when the reader asks for more. */
+@media (prefers-contrast: more) {
+  body::after {
+    display: none;
+  }
+}
 
 img,
 picture,
@@ -174,6 +180,14 @@ h4 {
     --line-2: #4a463e;
     --fg-3: #9d978b;
     --on-fg: #1b1916;
+  }
+}
+@media screen and (prefers-contrast: more) {
+  :root[data-theme='dark']:not([data-xray]) .ink,
+  :root[data-theme='light'][data-xray] .ink {
+    --line: #5e584f;
+    --line-2: #7f796d;
+    --fg-3: #c2bcb0;
   }
 }
 .ink::before,
