@@ -111,9 +111,11 @@ so nothing repaints per frame. Two headlines can share a page because glyph
 ## 3. Story structure
 
 **Home** (`/`). The rhythm alternates paper and ink, wide and narrow.
-1. *Hero*: a masthead row (name · role · city on the left, live Pune time on
-   the right), the thesis headline with the loupe, a lede with three concrete
-   examples, current role + availability, CTAs. As you scroll away the stage
+1. *Hero*: a masthead row that complements the nav rather than repeating it
+   (the role and city on phones and tablets; from 64em, where the nav shows the
+   role, just a dateline, "Pune, India", against the live local time), the
+   thesis headline with the loupe, a lede that names and links the three
+   projects in their colours, current role + availability, CTAs. As you scroll away the stage
    recedes (it sinks a little slower than the page and dims).
 2. *Selected work*: a full-width statement ("Three opaque systems, / made
    *readable*."). Then three feature blocks, each in its **project colour**, led
@@ -131,9 +133,11 @@ so nothing repaints per frame. Two headlines can share a page because glyph
    headline, followed by a form, profiles and résumé, then the wordmark lens.
 
 **Case study** (`/work/[slug]`): the whole article wears the project colour.
-Question → summary → meta (role, year, stack, links) → cover scene (with
-Enlarge) → key numbers → Problem → My role → Approach (diagram + steps) →
-Result → figures → a full-bleed band in the **next** project's colour.
+Question → summary with the **headline number** ("…, in one number") beside
+the meta (role, year, stack, links), so the outcome is in the first screen →
+cover scene (with Enlarge) → the remaining numbers → Problem → My role →
+Approach (diagram + steps) → Result → figures → a full-bleed band in the
+**next** project's colour.
 
 **Work** (`/work/`): one row per project with a tinted thumbnail stage; hover
 wipes the row's colour in and lifts the window.
@@ -180,7 +184,7 @@ the rest *on that element*:
 | `--p-soft` / `--p-mid` / `--p-line` | `color-mix(oklab)` with `--bg` at 12 / 32 / 45% | stages, bands, hover fills, outline numerals |
 | `--p-ink` | OKLCH L clamped dark on paper, light on ink | text in the project colour (≥ 6.8:1 everywhere) |
 | `--p-bright` | OKLCH L +0.12 on ink | readouts and glows on dark surfaces |
-| `--p-strong` | OKLCH L ≤ 0.6 on paper | meaningful graphics: pipeline, markers, filled controls (≥ 3.5:1) |
+| `--p-strong` | OKLCH L ≤ 0.6 on paper | meaningful graphics: pipeline, markers, filled controls, metric arrows (≥ 3.5:1) |
 
 **Ink chapters** (`.ink`) flip `color-scheme`, so every token inverts. On a
 dark page they can't get darker, so they lift instead: `#1B1916` surface, a
@@ -339,10 +343,34 @@ packet, readout, demo) · Recognition (pour numerals) · Contact form · Footer
   WCAG AA contrast for text and 3:1 for meaningful graphics (checked by
   `npm run contrast`), real alt text, `prefers-reduced-motion` honored, and
   live regions that announce only what the user asked for.
-- **Performance budget**: Lighthouse performance ≥ 90 and accessibility ≥ 95
-  on every page, mobile and desktop (currently 99–100 and 100). CLS 0, TBT 0.
+- **Performance budget**: Lighthouse performance ≥ 95 and accessibility, best
+  practices and SEO = 100 on every page, mobile and desktop (currently 99–100
+  and 100). CLS 0, TBT 0.
   Fonts < 170KB total; images AVIF/WebP with explicit dimensions. Heavy things
   (x-ray HUD, lightbox) load on demand. Visual upgrades must not cost these.
 - **Everything works.** No dead links, no “coming soon”. The contact form
   sends through EmailJS when configured and falls back to the visitor's mail
   app when not.
+- **Every reading mode works.** The design must survive the ways people
+  actually read it, and each mode has a test:
+  - **No JavaScript** (blocked, or the bundle failed on a bad connection):
+    content and navigation are plain HTML. Controls that need script (X-ray,
+    theme, trace, Copy) and the live clocks hide under
+    `@media (scripting: none)`, never shown dead. Enlarge is a link to the
+    full image. Phones show the page links directly.
+  - **Print** (a recruiter saving a case study as PDF): paper colours from
+    any theme, reveal offsets reset, chrome and decoration hidden, buttons
+    as outlines, headings and figures never split. (Reset motion offsets with
+    the individual `translate` / `rotate` / `scale` properties only. A
+    `transform` declaration in the same rule lets the minifier fold them
+    away.)
+  - **Windows High Contrast** (`forced-colors: active`): selected and focused
+    states use system colours (`Highlight` / `HighlightText`) and real
+    outlines or underlines, never a fill or box-shadow alone.
+  - **Increase contrast** (`prefers-contrast: more`): secondary text and
+    rules step up (fg-3 to 8.2:1 on paper) and the grain is dropped.
+  - **Reduced motion**: everything shows in its final state, with no
+    transitions.
+  - **Slow networks**: preload only what the first screen uses. The display
+    italic is preloaded only on pages that set italic display above the fold
+    (`Base`'s `italicDisplay` prop).
