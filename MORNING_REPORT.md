@@ -1,6 +1,6 @@
 # Morning report — overnight run, 2 October 2026
 
-**Last updated:** 07:58 IST (final pass). Detailed per-cycle notes, with
+**Last updated:** 08:09 IST (final pass). Detailed per-cycle notes, with
 before/after evidence and scores, are in `OVERNIGHT_LOG.md`. Sources are in
 `RESEARCH_NOTES.md`.
 
@@ -126,6 +126,16 @@ Nothing was pushed or deployed. `main` and the backups are untouched.
 - All 12 external links work. The five certificate PDFs on Google Drive are
   public and each matches its award. The LeetCode profile exists. LinkedIn
   blocks automated checks (see section 8).
+- Also checked and already right:
+  - X-ray mode with tonight's new elements (labels, live HUD: CLS 0, no
+    errors)
+  - fonts use `font-display: swap` with metric-matched fallbacks (text
+    never waits for a font)
+  - the favicon adapts to dark browser tabs
+  - the browser theme colour follows the theme toggle and X-ray mode
+  - the work index at 1100 px and About at 1024 px
+  - case-study length: LayerForge 337 words and RepoExplorer 322, inside
+    the 300–600 words research recommends
 
 **Docs and tests**
 - `DESIGN.md` now lists "every reading mode works" as a non-negotiable (no-JS,
@@ -223,6 +233,11 @@ untested and not executable.
   - photos or scans of the award certificates for the recognition section
   - as your experience grows, more timeline entries (the pinned experience
     column is strongest with more to scroll past)
+- **RoadRakshak case study is thin:** 170 words of prose, against 320–340 for
+  the other two and the 300–600 that recruiter guides recommend. A few
+  sentences each on your part of the approach and on the results (what the
+  scores showed, who used it) would bring it level. I didn't add any; it has
+  to come from you.
 - **Voice lines:** the first-person lines listed in `README.md` → "Voice lines
   to review" are still waiting for your approval.
 - **Contact form:** it sends through EmailJS if the `PUBLIC_EMAILJS_*`

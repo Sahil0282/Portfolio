@@ -55,7 +55,7 @@ task asks (harmless timestamps).
 
 ## CURRENT STATE
 
-- **Time of last update:** 07:59 IST (final pass)
+- **Time of last update:** 08:09 IST (final pass)
 - **Session gap:** the session stopped after cycle 6 (last heartbeat 03:35).
   The watcher was never allowed to run, so nothing restarted it until the
   user resumed the work at 07:07.
@@ -400,3 +400,16 @@ task asks (harmless timestamps).
 - LinkedIn answers 999 to every automated request and can't be verified
   without logging in. Flagged in the morning report for a manual click.
 - README "Quality checks" updated to list the new reading-mode tests.
+
+### Verification — final checks (08:00–08:09, no code change)
+
+- X-ray mode on home and a case study renders tonight's new elements
+  correctly (dateline `p.eyebrow`, the live clock spec, the outcome block,
+  `dl.meta`). The HUD shows CLS 0.000 and there are no page errors.
+- Fonts already use `font-display: swap` with metric-matched fallbacks; the
+  favicon SVG adapts to dark tabs; `theme-color` follows the theme toggle
+  and X-ray mode.
+- The work index at 1100 px (dark) and About at 1024 px are clean.
+- Case-study prose: LayerForge 337 words, RepoExplorer 322, RoadRakshak 170
+  (below the 300–600 recruiter guides suggest). It's flagged for the owner,
+  because new content can't be invented.
