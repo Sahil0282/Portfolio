@@ -8,8 +8,8 @@ import sharp from 'sharp';
 const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../src/assets/projects');
 
 const crops = [
-  // RepoExplorer: the auto-generated execution-flow panel (right third).
-  { src: 'repoexplorer-03-executionmap.png', out: 'crop-repoexplorer-flow.png', left: 1740, top: 150, width: 1120, height: 1500 },
+  // RepoExplorer: the flow diagram on its own, without the panels around it.
+  { src: 'repoexplorer-flow.png', out: 'crop-repoexplorer-flow.png', left: 1767, top: 446, width: 800, height: 1076 },
   // RoadRakshak: registry detail — band distribution, critical-roads card,
   // and the surface / traffic / band / Road-CIBIL score columns.
   { src: 'roadrakshak-02-roadregistry.png', out: 'crop-roadrakshak-registry.png', left: 800, top: 108, width: 790, height: 780 },

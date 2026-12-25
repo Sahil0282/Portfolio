@@ -264,12 +264,12 @@ export const awards: Award[] = [
 export const principles = [
   {
     title: 'Measure it',
-    body: 'RepoExplorer’s hybrid retrieval wasn’t a hunch. Twenty hand-written questions about expressjs/express showed Hit@5 climbing from 40% to 65% over pure vector search.',
+    body: 'RepoExplorer’s search wasn’t a hunch. On two repos it was never tuned on, it puts the right code in the top five for 23 of 30 questions. Keyword search alone manages 10.',
     href: '/work/repoexplorer/',
   },
   {
     title: 'Show the receipts',
-    body: 'Every RepoExplorer answer cites the files and functions it came from. Every LayerForge finding carries its measured saving, a concrete fix and a confidence level.',
+    body: 'RepoExplorer’s answers point to the exact lines they came from. Every LayerForge finding carries its measured saving, a concrete fix and a confidence level.',
     href: '/work/layerforge/',
   },
   {
@@ -279,7 +279,7 @@ export const principles = [
   },
   {
     title: 'Own the whole path',
-    body: 'RepoExplorer alone spans a React front end, an Express backend and a FastAPI retrieval service. I’d rather understand every hop than hand one off.',
+    body: 'RepoExplorer alone spans a React front end, an Express backend and a FastAPI search service. I’d rather understand every hop than hand one off.',
     href: '/work/repoexplorer/',
   },
 ];
