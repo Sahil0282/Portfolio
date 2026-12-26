@@ -1,8 +1,8 @@
 # Sahil Dhawane — portfolio
 
-A fast, static portfolio built with **Astro 7**. The concept is **“Legible”**: an
-editorial surface with an x-ray layer underneath. Point at the headline and a lens
-reveals the real letterforms; press **X** and the whole page shows how it's built.
+A fast, static portfolio built with **Astro 7**. The concept is
+**“Taken apart”**: each project opens as a working thing, and scrolling lifts it
+into the layers it is made of. Press **X** and the page shows how it's built.
 Design rationale and the full design system live in [`DESIGN.md`](DESIGN.md).
 
 ---
@@ -72,54 +72,58 @@ All content lives outside the layout code:
 
 ### Add a project
 
-1. Put screenshots in `src/assets/projects/` (16:10 PNGs look best; Astro
-   converts them to AVIF/WebP at several sizes automatically).
-2. Copy an existing file in `src/content/projects/`, e.g. `layerforge.md`, to
-   `my-project.md`. The file name becomes the URL: `/work/my-project/`.
-3. Edit the front matter. The build tells you exactly what's missing if a field is wrong:
+1. Copy `src/content/projects/_template.md` and rename the copy, e.g.
+   `my-project.md`. The name becomes the address: `/work/my-project/`.
+2. Put one screenshot in `src/assets/projects/` and name it under `cover:`.
+   (A command-line tool can use `terminal:` with its real output instead, as
+   `layerforge.md` does.)
+3. Change the words. Every field is explained in the template, and the build
+   says exactly what is missing if one is wrong.
 
-   ```yaml
-   title: My Project
-   order: 4                      # position in lists (lower = first)
-   featured: true                # show on the home page
-   question: What does it answer?
-   summary: One or two sentences on what it is.
-   year: '2026'
-   kind: Solo project            # or Team project
-   role: One specific line about what *you* did.
-   stack: [React, FastAPI]
-   links:
-     - label: Source on GitHub
-       href: https://github.com/...
-   metrics:                      # the first one is the headline number
-     - value: 40% → 65%
-       label: what the number measures
-   accent: '#5b5bd6'             # the project's colour (6-digit hex): its stage,
-                                 # case study, thumbnails, OG image. Pick it from
-                                 # the product's own UI.
-   cover:                        # or `terminal:` for CLI tools (real output only)
-     src: ../../assets/projects/my-project-cover.png
-     alt: Describe what the screenshot shows.
-     label: my-project · home    # optional: the window title over the screenshot
-     tone: dark                  # dark UIs sit on ink, light UIs on paper
-   secondary:                    # optional: a second, smaller window in the scene
-     label: execution flow       #   (a crop of another real screen, or real output)
-     src: ../../assets/projects/crop-my-project-detail.png
-     alt: What the crop shows.   #   or instead of src/alt: `code: |` with real text
-     tone: dark
-   pipeline:                     # optional: drawn as a diagram in "Approach"
-     - step: Step name
-       detail: What happens.
-   gallery: []                   # optional extra screenshots
-   ```
+That's it. The home page, Work page, case study, sitemap, share image
+(`/og/my-project.png`) and “next case study” links update on their own.
 
-4. Write the story below the front matter using `## The problem`, `## My role`,
-   `## Approach` and `## Result`. Each `##` becomes a numbered section; the
-   pipeline diagram appears at the end of whichever section is titled
-   “Approach”.
+**The page does not keep growing.** Scrolling goes through the projects one by
+one, and together they share a set distance: five screens at most, reached with
+the fourth project. The first five by `order` are taken
+apart; any after that share one closing slide, “More projects”.
+`featured: false` keeps a project off the home page but on the Work page. The
+hero shows the first three.
 
-That's it. The home page, work index, sitemap, Open Graph image
-(`/og/my-project.png`) and “next case study” links all update on their own.
+**The one number to remember** stands beside the project's name: `proof:`, or else
+the first of `metrics:`. A demo on free hosting that falls asleep can have
+`wake:` under its link, an address that is fetched when a visitor reaches the
+project, so the server is up by the time they press it.
+
+**What it is taken apart into** is the `layers:` list, two to four of them. A
+plate shows the layer's `image`, or its `code`, or else its name, in colours
+made from `accent` (or set by `plate:`).
+
+**A working part of its own** is optional. Without one the front plate shows the
+headline number, the summary and the cover. To make one, add
+`src/components/exhibits/my-project.astro` (same name as the project's file) and
+it is picked up by itself (`scripts/show.ts` lets it play once on arrival); then run `node scripts/shoot-plates.mjs` with the dev
+server on, to photograph it for the hero.
+
+### Add a skill
+
+Add one line under its group in `stack`, in `src/data/profile.ts`:
+
+```ts
+{ name: 'Redis', uses: { 'my-project': 'Keeps answers for a minute, so repeats are instant.' } },
+```
+
+It becomes one more slat on the drum, in the colour of its project (white if
+several use it), and joins the list beside it. `{ name: 'Redis' }` alone is fine
+for something that is on the résumé but in none of the projects: it goes on the
+list's “Also” line. The drum makes room: with more skills each slat gets a
+little narrower, and the section stays at two and a half screens.
+
+### More for a case study
+
+More fields for a project: `secondary` (a second, smaller window),
+`pipeline` (steps drawn as a diagram under “Approach”) and `gallery`. See
+`repoexplorer.md` for all three.
 
 To crop a detail from a real screenshot for `secondary`, add an entry to
 `scripts/crop-screens.mjs` (exact pixel regions, no editing of the content)
@@ -129,14 +133,13 @@ and run `node scripts/crop-screens.mjs`.
 
 The headline is typeset at build time from the font's real outlines
 (`src/lib/headline.ts`), so you edit it as data in `src/data/profile.ts` →
-`hero.headline`. `break: true` ends a line on wide screens; `italic: true`
-sets a word in italics; `lensWord` is the word the lens parks on.
+`hero.headline`. `break: true` ends a line on wide screens.
 
 ### Fonts
 
-Newsreader and JetBrains Mono (both SIL Open Font License) are self-hosted and
-subset in `src/assets/fonts/`. To change weights or character sets, see
-`scripts/fonts/build-fonts.sh`. To regenerate the favicon set: `npm run icons`.
+Mona Sans and JetBrains Mono (both SIL Open Font License) are
+self-hosted and subset in `src/assets/fonts/`. To change weights or character
+sets, see `scripts/fonts/build-fonts.py`. To regenerate the favicon set: `npm run icons`.
 
 ---
 
@@ -145,7 +148,7 @@ subset in `src/assets/fonts/`. To change weights or character sets, see
 ```
 src/
   content.config.ts        schema for the projects collection (validated at build)
-  content/projects/*.md    case studies
+  content/projects/*.md    the projects: one file each (_template.md to start)
   data/profile.ts          everything that isn't a project
   pages/
     index.astro            home
@@ -155,21 +158,24 @@ src/
     og/[slug].png.ts       Open Graph images, drawn at build time
     sitemap.xml.ts, robots.txt.ts
   layouts/Base.astro       head, SEO, fonts, nav, contact, footer
-  components/              Hero (loupe), LensHeadline, ProjectFeature,
+  components/              Hero, LensHeadline, Bench (every project) + Stage
+                           (one of them), exhibits/, plates/, Drum (skills),
+                           Rail (where you are in either),
                            ProjectScene + Window (tinted stage, framed real
                            screens), Figure, Terminal, Pipeline, Timeline,
-                           StackMap (request route), Recognition,
+                           Recognition,
                            ContactSection, Nav, Footer (wordmark lens), …
   lib/headline.ts          build-time typesetter (opentype.js → SVG glyphs)
   lib/og.ts                Open Graph renderer (glyph paths → SVG → sharp)
   scripts/                 small vanilla TS modules: theme, X-ray + HUD,
-                           reveals, counters, magnetic buttons, tilt + cursor
-                           badge (interactions.ts), mark lens, clock, copy
+                           whose turn it is on the bench (bench.ts) and the
+                           drum (drum.ts), road map, clock, copy
   styles/                  tokens.css (design system), base.css, xray.css
 tests/site.spec.ts         Playwright + axe end-to-end checks
 scripts/                   tooling: contrast.mjs (WCAG report), screenshots.mjs
                            (every page × width × theme), crop-screens.mjs,
-                           make-icons.mjs, fonts/
+                           make-icons.mjs, build-roads.mjs,
+                           shoot-plates.mjs, fonts/
 ```
 
 **Key decisions**
@@ -193,7 +199,7 @@ scripts/                   tooling: contrast.mjs (WCAG report), screenshots.mjs
   without support navigate normally.
 - **Per-project colour from one hex.** `accent` becomes `--p` on a `.p-scope`
   element; tints, text-safe and graphics-safe variants are derived in CSS
-  (`color-mix`, OKLCH relative colour), and `npm run contrast` verifies them.
+  (`color-mix`), and `npm run contrast` verifies them.
 
 ---
 
@@ -203,7 +209,8 @@ scripts/                   tooling: contrast.mjs (WCAG report), screenshots.mjs
 mobile: HTTP 200, one `<h1>`, meta description and canonical, **axe WCAG 2.1 AA
 with zero violations**, no console errors, no horizontal overflow, all internal
 links resolve, the 404 page, theme persistence, X-ray mode and HUD, the lens,
-the mobile menu, the stack-map trace, and the contact form (EmailJS request
+the mobile menu, that scrolling alone shows every project, layer and skill, and
+the contact form (EmailJS request
 mocked, so no email is sent). It also checks the reading modes in DESIGN.md §5:
 printing (headings visible, dark text from a dark theme, no chrome), no
 JavaScript (no dead controls, phone navigation, no placeholder clocks),
@@ -227,6 +234,34 @@ npx lighthouse http://127.0.0.1:4331/             # mobile profile
 
 ---
 
+## Projects, taken apart
+
+`src/components/Stage.astro` is one project on the home page. Its words are in
+`src/content/projects/*.md`, the drawing on each plate is in
+`src/components/plates/Plate.astro`, and the working part on top is in
+`src/components/exhibits/`. After changing how a working part looks, photograph
+it again for the hero and for phones:
+
+```bash
+npm run dev
+node scripts/shoot-plates.mjs http://localhost:4321/
+```
+
+## The road map
+
+`public/roads.bin` holds the 16,312 road segments behind the RoadRakshak
+exhibit. Rebuild it from a checkout of that repo:
+
+```bash
+node scripts/build-roads.mjs <path to RoadRakshak>
+```
+
+The road shapes are real (OpenStreetMap, ODbL, credited on the page). The road
+conditions behind the scores are demo data that the project generates, so the
+page says so, and no text may present a score as a fact about a real road.
+
+---
+
 ## Voice lines to review
 
 Every fact on the site comes from the résumé, the previous site or the project
@@ -245,6 +280,5 @@ facts). Keep, edit or cut them:
 
 ## Credits
 
-Typefaces: [Newsreader](https://github.com/productiontype/Newsreader) by
-Production Type and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), both
+Typefaces: [Mona Sans](https://github.com/github/mona-sans) by GitHub and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), both
 under the SIL Open Font License (licenses in `src/assets/fonts/`).
