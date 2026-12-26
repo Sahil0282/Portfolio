@@ -119,15 +119,19 @@ export const education: EducationItem[] = [
  *   { name: 'Redis', uses: { repoexplorer: 'What it did there.' } },
  *   { name: 'Redis' },
  *
+ *   { name: 'Codex', daily: 'What I use it for.' },
+ *
  * With `uses` it gets a slat on the drum, in that project's colour (the key is
  * the name of the project's file). Keep every line to something the code can
  * back up. Without it, it joins the "Also" line in the list beside the drum,
  * and moves onto the drum the day a project uses it. A new group is a new
- * `{ label, tools }`.
+ * `{ label, tools }`. `daily` is for a tool of the trade rather than a part of
+ * one project: it gets a slat too, in a plain colour.
  */
 export type Tool = {
   name: string;
   uses?: Record<string, string>;
+  daily?: string;
 };
 export type StackLayer = { label: string; tools: Tool[] };
 
@@ -152,6 +156,7 @@ export const stack: StackLayer[] = [
       },
       { name: 'React Flow', uses: { repoexplorer: 'Lays an answer out as a flow, one box per step.' } },
       { name: 'Leaflet', uses: { roadrakshak: 'Draws 16,312 road segments on one map.' } },
+      { name: 'Flutter', uses: { natter: 'One codebase for the web and Android.' } },
     ],
   },
   {
@@ -205,6 +210,15 @@ export const stack: StackLayer[] = [
       { name: 'RAG', uses: { repoexplorer: 'Finds the right code first, then lets the AI answer from that alone.' } },
       { name: 'scikit-learn', uses: { roadrakshak: 'Trains the RandomForest that makes up 30% of each road’s score.' } },
       { name: 'ChromaDB', uses: { repoexplorer: 'Keeps a vector for every piece of code, so search works by meaning.' } },
+    ],
+  },
+  {
+    label: 'Agentic tools',
+    tools: [
+      { name: 'Claude Code', daily: 'Plans, writes and tests code with me, across a whole project.' },
+      { name: 'Codex', daily: 'A second opinion, before I ship something another agent helped with.' },
+      { name: 'MCP', daily: 'Connects those agents to the tools I use: Vercel, Render, Figma and a real browser.' },
+      { name: 'Agent skills', daily: 'Written instructions that teach an agent one job, such as a design review.' },
     ],
   },
   {

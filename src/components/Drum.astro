@@ -2,8 +2,8 @@
 /**
  * The skills, twice: a drum to scroll through and a list to scan.
  *
- * Every skill used in a project is a slat on the drum, all of them on a single
- * turn. Scrolling turns it, and whichever slat faces you says what it did in
+ * Every skill used in a project, and every tool used on all of them, is a slat
+ * on the drum, all on a single turn. Scrolling turns it, and whichever slat faces you says what it did in
  * which project. A slat has the colour of the project it is from; a white one
  * is shared. The list beside it (below it on a phone) has everything at once,
  * with a marker on the one in front, and ends with what no project here uses.
@@ -34,14 +34,14 @@ const slug = (s: string) => `skills-${s.toLowerCase().replace(/[^a-z0-9]+/g, '-'
 
 const named = stack.map((g) => ({
   label: g.label,
-  tools: g.tools.map((t) => ({ name: t.name, uses: Object.entries(t.uses ?? {}).flatMap(([id, what]) => (known.has(id) ? [{ project: known.get(id)!, what }] : [])) })),
+  tools: g.tools.map((t) => ({ name: t.name, daily: t.daily, uses: Object.entries(t.uses ?? {}).flatMap(([id, what]) => (known.has(id) ? [{ project: known.get(id)!, what }] : [])) })),
 }));
 let i = 0;
 const groups = named
-  .map((g) => ({ ...g, tools: g.tools.filter((t) => t.uses.length) }))
+  .map((g) => ({ ...g, tools: g.tools.filter((t) => t.uses.length || t.daily) }))
   .filter((g) => g.tools.length)
   .map((g) => ({ label: g.label, id: slug(g.label), start: i, tools: g.tools.map((t) => ({ ...t, i: i++ })) }));
-const also = named.flatMap((g) => g.tools.filter((t) => !t.uses.length).map((t) => t.name));
+const also = named.flatMap((g) => g.tools.filter((t) => !t.uses.length && !t.daily).map((t) => t.name));
 const count = i;
 const skills = groups.flatMap((g) => g.tools);
 // A short list still has to look like a drum: blank slats fill the rest.
@@ -80,7 +80,7 @@ const shade = Array.from({ length: 15 }, (_, n) => {
     <header class="drum__head container">
       <div>
         <h2 class="drum__title" id="stack-title">What I build with</h2>
-        <p class="drum__sub">And what each one did in my projects.</p>
+        <p class="drum__sub">And what I use each one for.</p>
       </div>
       <div class="drum__beside"><SkillList groups={groups} also={also} /></div>
     </header>
@@ -89,7 +89,7 @@ const shade = Array.from({ length: 15 }, (_, n) => {
       <div class="drum__view" aria-hidden="true">
         <div class="drum__reel" data-reel>
           {skills.map((t) => (
-            <span class:list={['slat', t.uses.length > 1 && 'slat--shared']} data-slat={t.i} style={`--i:${t.i};${colour(t.uses) ?? ''}`}>
+            <span class:list={['slat', t.daily && 'slat--spare']} data-slat={t.i} style={`--i:${t.i};${colour(t.uses) ?? ''}`}>
               <b>{t.name}</b>
               {t.uses.length > 1 && <span class="slat__marks">{t.uses.map((u) => <i style={`background:${plateOf(u.project).bg}`}></i>)}</span>}
             </span>
@@ -109,6 +109,7 @@ const shade = Array.from({ length: 15 }, (_, n) => {
               {g.tools.map((t) => (
                 <li class="say" data-skill={t.i} data-on={t.i === 0 ? '' : undefined}>
                   <p class="say__name">{t.name} <span class="say__kind" aria-hidden="true">{g.label}</span></p>
+                  {t.daily && <p class="say__use">{t.daily}</p>}
                   {t.uses.map((u) => (
                     <p class="say__use"><b><i style={`background:${plateOf(u.project).bg}`} aria-hidden="true"></i>{u.project.data.title}</b><span class="sr-only">: </span> {u.what}</p>
                   ))}
