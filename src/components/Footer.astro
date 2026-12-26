@@ -2,7 +2,7 @@
 /**
  * Footer, and the page's closing bookend: the name set full-width from real
  * glyph outlines, with a small x-ray lens (scripts/mark-lens.ts) that sweeps
- * it once and follows the cursor after — the hero's idea, in miniature.
+ * it once and follows the cursor after: the hero's idea, in miniature.
  */
 import Icon from './Icon.astro';
 import LensHeadline from './LensHeadline.astro';
@@ -18,7 +18,7 @@ const mark = [{ text: profile.name }];
     </p>
     <a class="footer__top link mono" href="#top">Back to top <Icon name="arrow-up" /></a>
     <p class="footer__colophon subtle">
-      Set in Newsreader and JetBrains Mono. Built with Astro, with no trackers and no cookies.
+      Set in Mona Sans. Built with Astro, with no trackers and no cookies.
       <span class="footer__hint">Press <kbd class="mono">X</kbd> to see how this page is built.</span>
     </p>
   </div>
@@ -48,8 +48,7 @@ const mark = [{ text: profile.name }];
 
 <style>
   .footer {
-    border-top: var(--hair);
-    padding-top: var(--s-6);
+    padding-top: var(--s-7);
   }
   .footer__inner {
     display: grid;
@@ -116,7 +115,7 @@ const mark = [{ text: profile.name }];
     margin-right: 0;
   }
   .mark__surface {
-    color: color-mix(in oklab, var(--fg) 13%, var(--bg));
+    color: var(--signal);
   }
   .mark__surface :global(.hl) {
     color: inherit;
@@ -143,10 +142,6 @@ const mark = [{ text: profile.name }];
     transform-origin: 0 0;
     will-change: transform;
     background-color: var(--bg);
-    background-image:
-      linear-gradient(var(--x-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--x-grid) 1px, transparent 1px);
-    background-size: 16px 16px;
   }
   .mark__ring {
     position: absolute;
@@ -165,7 +160,7 @@ const mark = [{ text: profile.name }];
     overflow: visible;
     fill: none;
     stroke: var(--accent);
-    stroke-width: 1.25px;
+    stroke-width: 4px;
   }
   .mark__ring svg * {
     vector-effect: non-scaling-stroke;
@@ -176,10 +171,9 @@ const mark = [{ text: profile.name }];
     top: 50%;
     translate: 0 -50%;
     padding: 3px 7px 4px;
-    font-family: var(--ff-mono);
-    font-size: 10.5px;
+    font-size: 0.875rem;
+    font-weight: 600;
     line-height: 1.3;
-    letter-spacing: 0.02em;
     white-space: nowrap;
     color: var(--on-fg);
     background: var(--fg);
@@ -188,24 +182,15 @@ const mark = [{ text: profile.name }];
   .mark__readout:empty {
     display: none;
   }
+  /* On a phone it would sit on the name it describes. */
+  @media (max-width: 47.99em) {
+    .mark__readout {
+      display: none;
+    }
+  }
   .mark__ring:global(.is-left) .mark__readout {
     left: auto;
     right: calc(100% + 0.75rem);
-  }
-  /* The mark rises out of the page bottom as you arrive. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .mark {
-        animation: mark-rise linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 100%;
-      }
-    }
-  }
-  @keyframes mark-rise {
-    from {
-      translate: 0 35%;
-    }
   }
   @media (scripting: none) {
     .mark__lens,

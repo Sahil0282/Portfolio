@@ -3,8 +3,7 @@
  * Case study template. Every project in src/content/projects renders here:
  * header → cover scene → key numbers → the Markdown body (split at each "##"
  * so the pipeline diagram can sit inside "Approach") → figures → a band in
- * the next project's colour. The whole article wears its project's colour
- * (`accent` in front matter → --p on .p-scope).
+ * the next project's colour.
  */
 import type { GetStaticPaths } from 'astro';
 import { getImage } from 'astro:assets';
@@ -22,20 +21,17 @@ export const getStaticPaths = (async () => {
   const projects = await allProjects();
   return projects.map((project, i) => ({
     params: { slug: project.id },
-    props: { project, index: i, total: projects.length, next: projects[(i + 1) % projects.length] },
+    props: { project, next: projects[(i + 1) % projects.length] },
   }));
 }) satisfies GetStaticPaths;
 
 interface Props {
   project: Project;
-  index: number;
-  total: number;
   next: Project;
 }
-const { project, index, total, next } = Astro.props;
+const { project, next } = Astro.props;
 const p = project.data;
 const nn = (n: number) => String(n).padStart(2, '0');
-const nextIndex = (index + 1) % total;
 // The headline number joins the overview at the top (recruiters scan for the
 // outcome first); the numbers band further down carries the rest.
 const [headline, ...moreMetrics] = p.metrics;
@@ -81,14 +77,11 @@ const jsonLd = {
   type="article"
   current="work"
   jsonLd={jsonLd}
-  italicDisplay
 >
   <article class="cs p-scope" style={`--p:${p.accent}`} aria-labelledby="cs-title">
     <header class="cs-head container">
-      <span class="cs-head__num" aria-hidden="true" data-enter="fade" style="--d:300ms">{nn(index + 1)}</span>
       <nav class="cs-crumbs mono" aria-label="Breadcrumb" data-enter="fade">
         <a class="link" href="/work/"><Icon name="arrow-left" /> All work</a>
-        <span class="cs-crumbs__n"><span class="cs-swatch" aria-hidden="true"></span>Case study {nn(index + 1)} / {nn(total)}</span>
       </nav>
 
       <h1 class="cs-title" id="cs-title" data-enter="lines" style="--d:60ms">
@@ -101,7 +94,6 @@ const jsonLd = {
           <p class="cs-summary lead" data-enter="rise" style="--d:360ms">{p.summary}</p>
           {headline && (
             <div class="cs-outcome" data-enter="rise" style="--d:420ms" data-x="div.outcome">
-              <p class="cs-outcome__k mono">{p.title}, in one number</p>
               <MetricValue value={headline.value} class="cs-outcome__v" />
               <p class="cs-outcome__label">{headline.label}</p>
               {headline.note && <p class="cs-outcome__note mono">{headline.note}</p>}
@@ -145,7 +137,7 @@ const jsonLd = {
     </header>
 
     <figure class="cs-cover container">
-      <ProjectScene project={project} index={index} variant="cover" />
+      <ProjectScene project={project} variant="cover" />
       <figcaption class="cs-cover__cap" data-enter="fade" style="--d:700ms">
         <span class="mono cs-cover__label">Fig. 01</span>
         <span class="cs-cover__text">
@@ -162,10 +154,9 @@ const jsonLd = {
 
     {moreMetrics.length > 0 && (
     <section class="cs-numbers container" aria-label="More numbers">
-      <ul class="cs-numbers__list" role="list" data-reveal-group>
-        <li class="cs-numbers__rule" aria-hidden="true" data-r="rule"></li>
-        {moreMetrics.map((m, i) => (
-          <li class="cs-num" data-r="rise" style={`--d:${120 + i * 90}ms`} data-x="li.metric">
+      <ul class="cs-numbers__list" role="list">
+        {moreMetrics.map((m) => (
+          <li class="cs-num" data-x="li.metric">
             <MetricValue value={m.value} class="cs-num__value" />
             <p class="cs-num__label">{m.label}</p>
             {m.note && <p class="cs-num__note mono subtle">{m.note}</p>}
@@ -179,8 +170,8 @@ const jsonLd = {
       <aside class="cs-toc" aria-label="On this page">
         <p class="mono subtle">On this page</p>
         <ol role="list">
-          {toc.map((t, i) => (
-            <li><a href={`#${t.id}`} data-toc={t.id}><span class="mono">{nn(i + 1)}</span>{t.title}</a></li>
+          {toc.map((t) => (
+            <li><a href={`#${t.id}`} data-toc={t.id}>{t.title}</a></li>
           ))}
         </ol>
       </aside>
@@ -189,25 +180,23 @@ const jsonLd = {
         {sections.map((s, i) => (
           <section class="cs-section" id={s.id} aria-labelledby={s.title ? `${s.id}-h` : undefined} data-x={`section · ${s.title || 'intro'}`}>
             {s.title && (
-              <h2 class="cs-h2" id={`${s.id}-h`} data-reveal>
-                <span class="cs-h2__n mono">{nn(i + 1)}</span>
-                <span>{s.title}</span>
+              <h2 class="cs-h2" id={`${s.id}-h`}>
+                {s.title}
               </h2>
             )}
-            <div class="prose cs-prose" data-reveal style="--i:1" set:html={s.body} />
+            <div class="prose cs-prose" style="--i:1" set:html={s.body} />
             {i === pipelineAt && p.pipeline && <Pipeline steps={p.pipeline} />}
           </section>
         ))}
 
         {p.gallery.length > 0 && (
           <section class="cs-section cs-figures" id="figures" aria-labelledby="figures-h">
-            <h2 class="cs-h2" id="figures-h" data-reveal>
-              <span class="cs-h2__n mono">{nn(sections.filter((s) => s.title).length + 1)}</span>
+            <h2 class="cs-h2" id="figures-h">
               Figures
             </h2>
             <div class="cs-figures__list">
               {p.gallery.map((g, i) => (
-                <div data-reveal>
+                <div>
                   <Figure src={g.src} alt={g.alt} caption={g.caption} label={`Fig. ${nn(i + 2)}`} tone={g.tone} sizes="(min-width: 64em) 70vw, 100vw" zoom />
                 </div>
               ))}
@@ -218,10 +207,9 @@ const jsonLd = {
     </div>
 
     <nav class="cs-next p-scope" style={`--p:${next.data.accent}`} aria-label="Next case study">
-      <a class="cs-next__link" href={`/work/${next.id}/`} data-cursor="Next">
-        <span class="cs-next__num" aria-hidden="true">{nn(nextIndex + 1)}</span>
+      <a class="cs-next__link" href={`/work/${next.id}/`}>
         <span class="container cs-next__inner">
-          <span class="mono cs-next__kicker"><span class="cs-swatch" aria-hidden="true"></span>Next case study · {nn(nextIndex + 1)} / {nn(total)}</span>
+          <span class="cs-next__kicker">Next case study</span>
           <span class="cs-next__title">{next.data.title}</span>
           <span class="cs-next__q">{next.data.question}</span>
           <span class="cs-next__arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
@@ -238,26 +226,6 @@ const jsonLd = {
     isolation: isolate;
     padding-top: calc(4rem + var(--s-8));
   }
-  /* The project's number, outlined and huge, as on its card. */
-  .cs-head__num {
-    position: absolute;
-    z-index: -1;
-    right: calc(var(--margin) - 0.06em);
-    top: calc(4rem + var(--s-6));
-    font-family: var(--ff-display);
-    font-style: italic;
-    font-size: clamp(9rem, 26vw, 25rem);
-    line-height: 0.8;
-    letter-spacing: -0.04em;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--p-line);
-    pointer-events: none;
-  }
-  @media (max-width: 47.99em) {
-    .cs-head__num {
-      display: none;
-    }
-  }
   .cs-crumbs {
     display: flex;
     flex-wrap: wrap;
@@ -265,34 +233,22 @@ const jsonLd = {
     gap: var(--s-3) var(--s-6);
     margin-bottom: var(--s-7);
   }
-  .cs-crumbs__n {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    color: var(--fg-3);
-  }
-  .cs-swatch {
-    width: 0.5625rem;
-    height: 0.5625rem;
-    border-radius: 50%;
-    background: var(--p);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--p) 25%, transparent);
-  }
   .cs-title {
     font-family: var(--ff-display);
-    font-size: clamp(3.25rem, 1.4rem + 8vw, 10rem);
+    font-weight: 560;
+    font-size: clamp(2.75rem, 1.2rem + 6.4vw, 7rem);
     line-height: var(--lh-mega);
     letter-spacing: var(--track-mega);
-    margin-left: -0.05em;
   }
   .cs-question {
     margin-top: var(--s-4);
     font-family: var(--ff-display);
-    font-style: italic;
+    font-weight: 600;
     font-size: var(--t-h2);
-    line-height: 1.1;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
     color: var(--fg-2);
-    max-width: 22ch;
+    max-width: 26ch;
   }
   .cs-intro {
     display: grid;
@@ -337,15 +293,12 @@ const jsonLd = {
     position: absolute;
     inset: 0 0 auto;
     height: 2px;
-    background: linear-gradient(90deg, var(--p-strong), var(--p-line) 70%, transparent);
-  }
-  .cs-outcome__k {
-    color: var(--p-ink);
-    margin-bottom: var(--s-3);
+    background: var(--fg);
   }
   .cs-outcome :global(.cs-outcome__v) {
     font-family: var(--ff-display);
-    font-size: clamp(3rem, 2rem + 3.4vw, 5.25rem);
+    font-weight: 560;
+    font-size: clamp(2.75rem, 2rem + 2.6vw, 4.5rem);
     line-height: 1;
     letter-spacing: -0.035em;
     color: var(--p-ink);
@@ -358,8 +311,6 @@ const jsonLd = {
   .cs-outcome__note {
     margin-top: var(--s-2);
     color: var(--fg-3);
-    text-transform: none;
-    letter-spacing: 0.02em;
   }
   .cs-meta {
     display: grid;
@@ -418,13 +369,13 @@ const jsonLd = {
     gap: var(--s-2);
     min-height: 2.25rem;
     padding: 0 var(--s-3);
-    border: 1px solid var(--line-2);
-    border-radius: var(--r-pill);
-    color: var(--fg-2);
+    border: 2px solid var(--line-2);
+    border-radius: var(--r-1);
+    font-weight: 600;
     transition:
       color var(--dur-1) ease,
       border-color var(--dur-1) ease,
-      scale var(--dur-2) var(--ease-spring);
+      scale var(--dur-2) var(--ease-out-quart);
   }
   .cs-zoom:hover {
     color: var(--fg);
@@ -439,14 +390,7 @@ const jsonLd = {
     display: grid;
     gap: var(--s-6) var(--gutter);
     padding-block: var(--s-7);
-    border-bottom: var(--hair);
-  }
-  /* The top rule draws in, in the project's colour. */
-  .cs-numbers__rule {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 2px;
-    background: linear-gradient(90deg, var(--p-strong), var(--p-line));
+    border-block: var(--hair);
   }
   @media (min-width: 48em) {
     .cs-numbers__list {
@@ -455,7 +399,8 @@ const jsonLd = {
   }
   .cs-num :global(.cs-num__value) {
     font-family: var(--ff-display);
-    font-size: clamp(2.75rem, 1.8rem + 3vw, 4.75rem);
+    font-weight: 560;
+    font-size: clamp(2.25rem, 1.8rem + 1.8vw, 3.5rem);
     line-height: 1;
     letter-spacing: -0.03em;
     color: var(--p-ink);
@@ -467,8 +412,6 @@ const jsonLd = {
   }
   .cs-num__note {
     margin-top: var(--s-2);
-    text-transform: none;
-    letter-spacing: 0.02em;
   }
 
   .cs-body {
@@ -517,35 +460,15 @@ const jsonLd = {
     color: var(--fg-3);
     transition: color var(--dur-1) ease;
   }
-  .cs-toc a .mono {
-    font-size: var(--t-mono-sm);
-  }
   .cs-toc a {
     position: relative;
-  }
-  .cs-toc a::before {
-    /* the current-section marker slides in from the left */
-    content: '';
-    position: absolute;
-    left: calc(-1 * var(--s-4));
-    top: 50%;
-    width: 0.375rem;
-    height: 0.375rem;
-    margin-top: -0.1875rem;
-    border-radius: 50%;
-    background: var(--p-strong);
-    scale: 0;
-    transition: scale var(--dur-3) var(--ease-pop);
   }
   .cs-toc a:hover,
   .cs-toc a[aria-current='true'] {
     color: var(--fg);
   }
-  .cs-toc a[aria-current='true'] .mono {
-    color: var(--p-ink);
-  }
-  .cs-toc a[aria-current='true']::before {
-    scale: 1;
+  .cs-toc a[aria-current='true'] {
+    font-weight: 600;
   }
 
   .cs-section + .cs-section {
@@ -556,15 +479,11 @@ const jsonLd = {
     align-items: baseline;
     gap: var(--s-4);
     font-family: var(--ff-display);
+    font-weight: 560;
     font-size: var(--t-h2);
     line-height: 1.05;
     letter-spacing: -0.015em;
     margin-bottom: var(--s-5);
-  }
-  .cs-h2__n {
-    font-size: var(--t-mono);
-    color: var(--p-ink);
-    transform: translateY(-0.6em);
   }
   .cs-prose :global(a) {
     text-decoration-color: color-mix(in oklab, var(--p) 55%, transparent);
@@ -579,9 +498,6 @@ const jsonLd = {
   .cs-prose :global(p) {
     color: var(--fg);
   }
-  .cs-prose :global(em) {
-    font-style: italic;
-  }
   .cs-figures__list {
     display: grid;
     gap: var(--s-8);
@@ -589,30 +505,10 @@ const jsonLd = {
   }
 
   /* ── Next: a full-bleed band in the next project's colour ─────────────── */
-  .cs-next {
-    margin-bottom: var(--s-4);
-  }
   .cs-next__link {
     position: relative;
     display: block;
-    overflow: clip;
-    isolation: isolate;
-    background:
-      radial-gradient(ellipse 60% 90% at 85% 50%, color-mix(in oklab, var(--p) 22%, transparent), transparent 70%),
-      var(--p-soft);
-    transition: background-color var(--dur-3) var(--ease-out);
-  }
-  .cs-next__link::before {
-    /* the stage grid from the project cards */
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      linear-gradient(color-mix(in oklab, var(--p) 16%, transparent) 1px, transparent 1px) 0 0 / 2rem 2rem,
-      linear-gradient(90deg, color-mix(in oklab, var(--p) 16%, transparent) 1px, transparent 1px) 0 0 / 2rem 2rem;
-    mask-image: radial-gradient(ellipse 55% 80% at 80% 50%, #000, transparent 75%);
-    opacity: 0.8;
+    background: var(--p-mid);
   }
   .cs-next__inner {
     position: relative;
@@ -621,41 +517,25 @@ const jsonLd = {
     padding-block: clamp(var(--s-8), 9vw, var(--s-10));
   }
   .cs-next__kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    color: var(--p-ink);
+    font-weight: 600;
   }
   .cs-next__title {
     font-family: var(--ff-display);
+    font-weight: 560;
     font-size: var(--t-mega);
     line-height: var(--lh-mega);
     letter-spacing: var(--track-mega);
-    margin-left: -0.05em;
     padding-right: clamp(4rem, 9vw, 7rem);
-    transition: translate var(--dur-4) var(--ease-out);
+    text-decoration: underline transparent;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.12em;
+    transition: text-decoration-color 160ms ease;
   }
   .cs-next__q {
     font-family: var(--ff-display);
-    font-style: italic;
-    color: var(--fg-2);
+    font-weight: 600;
     font-size: var(--t-lead);
     max-width: 36ch;
-  }
-  /* A giant outlined numeral, like the project cards'. */
-  .cs-next__num {
-    position: absolute;
-    right: -0.04em;
-    bottom: -0.22em;
-    z-index: -1;
-    font-family: var(--ff-display);
-    font-style: italic;
-    font-size: clamp(10rem, 26vw, 26rem);
-    line-height: 1;
-    letter-spacing: -0.04em;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--p-line);
-    transition: translate var(--dur-5) var(--ease-out);
   }
   .cs-next__arrow {
     position: absolute;
@@ -666,32 +546,21 @@ const jsonLd = {
     width: clamp(3.5rem, 7vw, 6rem);
     height: clamp(3.5rem, 7vw, 6rem);
     border-radius: 50%;
-    background: var(--p-strong);
-    color: #fff;
+    background: var(--fg);
+    color: var(--on-fg);
     translate: 0 -50%;
-    box-shadow: 0 16px 40px -16px color-mix(in oklab, var(--p) 70%, transparent);
-    transition:
-      rotate var(--dur-3) var(--ease-spring),
-      scale var(--dur-3) var(--ease-spring);
+    transition: transform 200ms var(--ease-out-quart);
   }
   .cs-next__arrow :global(.icon) {
     width: 38%;
     height: 38%;
     stroke-width: 1.75;
   }
-  .cs-next__link:hover {
-    background-color: var(--p-mid);
-  }
   .cs-next__link:hover .cs-next__title {
-    translate: 0.6rem 0;
+    text-decoration-color: currentColor;
   }
-  .cs-next__link:hover .cs-next__num {
-    translate: -2% -3%;
-  }
-  .cs-next__link:hover .cs-next__arrow,
-  .cs-next__link:focus-visible .cs-next__arrow {
-    rotate: -45deg;
-    scale: 1.06;
+  .cs-next__link:hover .cs-next__arrow {
+    transform: translateX(6px);
   }
   .cs-next__link:focus-visible {
     outline-offset: -4px;

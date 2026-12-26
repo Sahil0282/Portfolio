@@ -14,7 +14,6 @@ const items = [
 ];
 ---
 <header class="nav" data-nav>
-  <span class="nav__progress" aria-hidden="true"></span>
   <div class="nav__bar container">
     <a class="nav__name" href="/">
       <span class="nav__name-text">{profile.name}</span>
@@ -70,17 +69,17 @@ const items = [
     <div class="container nav__sheet-inner">
       <nav aria-label="Mobile">
         <ol class="nav__sheet-list" role="list">
-          <li style="--i:0"><a href="/" aria-current={current === 'home' ? 'page' : undefined}><span class="mono subtle">00</span>Home</a></li>
+          <li><a href="/" aria-current={current === 'home' ? 'page' : undefined}>Home</a></li>
           {items.map((it, i) => (
             <li style={`--i:${i + 1}`}>
               <a href={it.href} aria-current={current === it.key ? 'page' : undefined}>
-                <span class="mono subtle">{String(i + 1).padStart(2, '0')}</span>{it.label}
+                {it.label}
               </a>
             </li>
           ))}
         </ol>
       </nav>
-      <div class="nav__sheet-foot" style="--i:4">
+      <div class="nav__sheet-foot">
         <p class="mono subtle"><span class="dot" aria-hidden="true"></span> {profile.availabilityShort}</p>
         <a class="link mono-lg" href={`mailto:${profile.email}`}>{profile.email}</a>
         <ul class="nav__sheet-social" role="list">
@@ -127,41 +126,6 @@ const items = [
   .nav.is-open::before {
     opacity: 1;
   }
-  /* Reading progress: a hairline along the bar's bottom edge, driven by the
-     page's scroll position on the compositor (no script). */
-  .nav__progress {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(4rem - 1px);
-    height: 1px;
-    background: var(--accent);
-    transform-origin: 0 50%;
-    scale: 0 1;
-    opacity: 0;
-    transition: opacity var(--dur-2) ease;
-    pointer-events: none;
-  }
-  @supports (animation-timeline: scroll()) {
-    .nav.is-scrolled:not(.is-open) .nav__progress {
-      opacity: 1;
-    }
-    .nav__progress {
-      animation: nav-progress linear both;
-      animation-timeline: scroll(root block);
-    }
-  }
-  @keyframes nav-progress {
-    to {
-      scale: 1 1;
-    }
-  }
-  @media (max-width: 47.99em) {
-    .nav__progress {
-      top: calc(3.5rem - 1px);
-    }
-  }
-
   .nav__name {
     display: inline-flex;
     align-items: center;
@@ -173,15 +137,10 @@ const items = [
   }
   .nav__name-text {
     font-family: var(--ff-display);
-    font-size: 1.3125rem;
-    letter-spacing: -0.01em;
+    font-weight: 600;
+    font-size: 1.25rem;
+    letter-spacing: -0.015em;
     line-height: 1;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-    padding-bottom: 2px;
-    transition: background-size var(--dur-3) var(--ease-out);
-  }
-  .nav__name:hover .nav__name-text {
-    background-size: 100% 1px;
   }
   .nav__name-role {
     display: none;
@@ -204,49 +163,37 @@ const items = [
     align-items: center;
     min-height: 44px;
     padding-inline: var(--s-3);
-    color: var(--fg-2);
-    transition: color var(--dur-1) ease;
+    font-size: 1rem;
+    font-weight: 600;
   }
   .nav__link::after {
     content: '';
     position: absolute;
     left: var(--s-3);
     right: var(--s-3);
-    bottom: 10px;
-    height: 1px;
+    bottom: 7px;
+    height: 3px;
     background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform var(--dur-3) var(--ease-out);
+    opacity: 0;
+    transition: opacity 140ms ease;
   }
-  .nav__link:hover,
-  .nav__link[aria-current='page'] {
-    color: var(--fg);
-  }
-  .nav__link:hover::after,
   .nav__link[aria-current='page']::after {
-    transform: scaleX(1);
-    transform-origin: left;
+    opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav__link:hover::after {
+      opacity: 1;
+    }
   }
   /* The résumé is one click from every page: what a recruiter reaches for
      first. A hairline divider sets it apart from the site's own pages. */
   .nav__link--ext {
     gap: 0.3em;
   }
-  .nav__link--ext::before {
-    content: '';
-    position: absolute;
-    left: calc(-1 * var(--s-1));
-    top: 50%;
-    width: 1px;
-    height: 0.9rem;
-    margin-top: -0.45rem;
-    background: var(--line-2);
-  }
   .nav__link--ext :global(.icon) {
     width: 0.8rem;
     height: 0.8rem;
-    transition: transform var(--dur-3) var(--ease-spring);
+    transition: transform var(--dur-3) var(--ease-out-quart);
   }
   .nav__link--ext:hover :global(.icon),
   .nav__link--ext:focus-visible :global(.icon) {
@@ -298,7 +245,8 @@ const items = [
     padding: 0 0.25rem;
     border: 1px solid var(--line-2);
     border-radius: var(--r-1);
-    font-size: 0.625rem;
+    font-size: 0.8125rem;
+    line-height: 1;
     color: var(--fg-3);
   }
   .nav__tool-label,
@@ -319,7 +267,7 @@ const items = [
   .nav__tool--theme :global(.theme-icon) {
     position: absolute;
     transition:
-      transform var(--dur-3) var(--ease-spring),
+      transform var(--dur-3) var(--ease-out-quart),
       opacity var(--dur-2) ease;
   }
   .nav__tool--theme {
@@ -425,12 +373,16 @@ const items = [
     gap: var(--s-4);
     padding-block: var(--s-4);
     font-family: var(--ff-display);
+    font-weight: 600;
     font-size: clamp(2.5rem, 11vw, 3.5rem);
     line-height: 1.05;
     letter-spacing: -0.02em;
   }
   .nav__sheet-list a[aria-current='page'] {
-    font-style: italic;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.12em;
   }
   .nav__sheet-foot {
     display: grid;
@@ -499,10 +451,7 @@ const items = [
     .nav__link--ext {
       padding-left: var(--s-3);
     }
-    .nav__link--ext::before {
-      left: 0;
-    }
-    .nav__link--ext::after {
+      .nav__link--ext::after {
       left: var(--s-3);
     }
   }

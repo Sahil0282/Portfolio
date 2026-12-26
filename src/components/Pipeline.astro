@@ -1,7 +1,6 @@
 ---
-/** Numbered steps joined by a line that draws itself as it scrolls into view.
-    Horizontal on wide screens, vertical on narrow ones. Drawn in the project
-    colour (--p) when it sits inside a .p-scope, the site accent otherwise. */
+/** Numbered steps joined by a line. Horizontal on wide screens, vertical on
+    narrow ones. */
 interface Props {
   steps: { step: string; detail: string }[];
   label?: string;
@@ -10,12 +9,12 @@ const { steps, label = 'How it works' } = Astro.props;
 ---
 <figure class="pl" data-x="figure.pipeline" style={`--n:${steps.length}`}>
   <figcaption class="mono subtle pl__cap">{label}</figcaption>
-  <ol class="pl__steps" role="list" data-reveal-group>
+  <ol class="pl__steps" role="list">
     {steps.map((s, i) => (
       <li class="pl__step">
-        <span class="pl__n mono" aria-hidden="true" data-r="pop" style={`--d:${200 + i * 160}ms`}>{String(i + 1).padStart(2, '0')}</span>
-        <h3 class="pl__title" data-r="rise" style={`--d:${260 + i * 160}ms`}>{s.step}</h3>
-        <p class="pl__detail" data-r="rise" style={`--d:${320 + i * 160}ms`}>{s.detail}</p>
+        <span class="pl__n mono" aria-hidden="true">{i + 1}</span>
+        <h3 class="pl__title">{s.step}</h3>
+        <p class="pl__detail">{s.detail}</p>
       </li>
     ))}
   </ol>
@@ -48,11 +47,11 @@ const { steps, label = 'How it works' } = Astro.props;
     bottom: 0.9rem;
     width: 1px;
     background: var(--p-strong);
-    transform-origin: top;
   }
   .pl__step {
     position: relative;
     display: grid;
+    align-content: start;
     gap: var(--s-2);
     padding-left: 3rem;
   }
@@ -68,13 +67,14 @@ const { steps, label = 'How it works' } = Astro.props;
     background: var(--bg);
     border: 1px solid var(--p-strong);
     color: var(--p-ink);
-    font-size: 0.6875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
     box-shadow: 0 0 0 4px var(--bg);
   }
   .pl__title {
     font-size: 1.25rem;
     line-height: 1.25;
-    font-weight: 500;
+    font-weight: 600;
     padding-top: 0.15rem;
   }
   .pl__detail {
@@ -102,30 +102,6 @@ const { steps, label = 'How it works' } = Astro.props;
     }
     .pl__n {
       top: 0;
-    }
-  }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .pl__steps::before {
-        animation: pl-draw-y linear both;
-        animation-timeline: view();
-        animation-range: entry 20% cover 45%;
-      }
-    }
-    @media (prefers-reduced-motion: no-preference) and (min-width: 56em) {
-      .pl__steps::before {
-        animation-name: pl-draw-x;
-      }
-    }
-  }
-  @keyframes pl-draw-y {
-    from {
-      transform: scaleY(0);
-    }
-  }
-  @keyframes pl-draw-x {
-    from {
-      transform: scaleX(0);
     }
   }
 </style>

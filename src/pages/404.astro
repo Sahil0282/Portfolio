@@ -10,7 +10,7 @@ import LensHeadline from '../components/LensHeadline.astro';
 import Icon from '../components/Icon.astro';
 import { profile } from '../data/profile';
 
-const segments = [{ text: 'This page is', break: true }, { text: 'opaque.', italic: true }];
+const segments = [{ text: 'This page is', break: true }, { text: 'opaque.' }];
 ---
 <Base
   title={`Page not found — ${profile.name}`}
@@ -19,7 +19,7 @@ const segments = [{ text: 'This page is', break: true }, { text: 'opaque.', ital
   noindex
 >
   <section class="nf container" aria-labelledby="nf-title">
-    <p class="mono nf__code" data-enter="fade">404 · Not found</p>
+    <p class="mono nf__code" data-enter="fade">404. Not found.</p>
     <div class="nf__head" data-ml>
       <LensHeadline
         segments={segments}
@@ -47,7 +47,7 @@ const segments = [{ text: 'This page is', break: true }, { text: 'opaque.', ital
       The link may be broken, or the page may have moved. Everything that does exist is one click away.
     </p>
     <div class="nf__actions" data-enter="rise" style="--d:320ms">
-      <a class="btn" href="/" data-magnetic>Home <Icon name="arrow-right" /></a>
+      <a class="btn" href="/">Home <Icon name="arrow-right" /></a>
       <a class="btn btn--line" href="/work/">All work</a>
       <a class="link mono" href={`mailto:${profile.email}`}>Tell me what broke <Icon name="arrow-up-right" /></a>
     </div>
@@ -62,12 +62,6 @@ const segments = [{ text: 'This page is', break: true }, { text: 'opaque.', ital
     min-height: 100svh;
     padding-top: calc(4rem + var(--s-8));
     padding-bottom: var(--s-9);
-    background-color: var(--bg);
-    background-image:
-      linear-gradient(var(--x-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--x-grid) 1px, transparent 1px);
-    background-size: 16px 16px;
-    color: var(--fg);
     max-width: none;
     container-type: inline-size;
   }
@@ -122,7 +116,7 @@ const segments = [{ text: 'This page is', break: true }, { text: 'opaque.', ital
     overflow: visible;
     fill: none;
     stroke: var(--accent);
-    stroke-width: 1.25px;
+    stroke-width: 5px;
   }
   .nf__ring svg * {
     vector-effect: non-scaling-stroke;

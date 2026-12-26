@@ -1,20 +1,24 @@
 ---
-/** Podium finishes as large numerals that fill with ink as they arrive,
-    certifications as a quiet list — every entry linked to its certificate. */
+/** Podium finishes with their place on an orange marker, and certificates as a
+    quiet list; every entry links to its certificate. `compact`, for the home
+    page: smaller markers, and the certificates run on in one paragraph. */
 import Icon from './Icon.astro';
 import { awards, experience } from '../data/profile';
 
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
 const podium = awards.filter((a) => a.kind === 'podium');
 const certs = awards.filter((a) => a.kind === 'certificate');
 const np = experience.find((e) => e.org === 'NP IT Solutions');
 ---
-<div class="rc">
+<div class:list={['rc', compact && 'rc--compact']}>
   <ul class="rc__podium" role="list">
-    {podium.map((a, i) => (
-      <li class="rc__p" data-reveal-group style={`--k:${i}`} data-x="li.award">
-        <span class="rc__line" aria-hidden="true" data-r="rule" style={`--d:${i * 120}ms`}></span>
-        <p class="rc__rank" aria-hidden="true" data-r="fade" style={`--d:${80 + i * 120}ms`}>{a.rank}</p>
-        <div class="rc__body" data-r="rise" style={`--d:${260 + i * 120}ms`}>
+    {podium.map((a) => (
+      <li class="rc__p" data-x="li.award">
+        <p class="rc__rank" aria-hidden="true">{a.rank}</p>
+        <div class="rc__body">
           <h3 class="rc__title"><span class="sr-only">{a.rank} place: </span>{a.title}</h3>
           <p class="rc__detail">{a.detail}</p>
           <p class="rc__meta mono subtle">
@@ -28,28 +32,37 @@ const np = experience.find((e) => e.org === 'NP IT Solutions');
     ))}
   </ul>
 
-  <ul class="rc__list" role="list" data-reveal-group>
-    {certs.map((a, i) => (
-      <li class="rc__row" data-r="rise" style={`--d:${i * 70}ms`}>
-        <span class="mono subtle rc__year">{a.year}</span>
-        <span class="rc__row-title">{a.title} <span class="subtle">— {a.detail}</span></span>
-        <span class="mono subtle rc__org">{a.org}</span>
-        <a class="link mono rc__proof" href={a.href} target="_blank" rel="noopener">
-          View <Icon name="arrow-up-right" /><span class="sr-only"> {a.title} certificate (opens in a new tab)</span>
-        </a>
-      </li>
-    ))}
-    {np?.proof && (
-      <li class="rc__row" data-r="rise" style={`--d:${certs.length * 70}ms`}>
-        <span class="mono subtle rc__year">2023</span>
-        <span class="rc__row-title">Best Performer Award <span class="subtle">— web development internship cohort</span></span>
-        <span class="mono subtle rc__org">NP IT Solutions</span>
-        <a class="link mono rc__proof" href={np.proof.href} target="_blank" rel="noopener">
-          View <Icon name="arrow-up-right" /><span class="sr-only"> NP IT Solutions certificate (opens in a new tab)</span>
-        </a>
-      </li>
-    )}
-  </ul>
+  {compact ? (
+    <p class="rc__more">
+      Certificates:{' '}
+      {[...certs.map((a) => ({ text: a.title, org: a.org.split(' · ')[0], year: a.year, href: a.href })), ...(np?.proof ? [{ text: 'Best Performer Award', org: 'NP IT Solutions', year: '2023', href: np.proof.href }] : [])].map((c, i, all) => (
+        <><a class="rc__cert" href={c.href} target="_blank" rel="noopener">{c.text}<span class="sr-only"> certificate (opens in a new tab)</span></a>, {c.org}, {c.year}{i < all.length - 1 ? '; ' : '.'}</>
+      ))}
+    </p>
+  ) : (
+    <ul class="rc__list" role="list">
+      {certs.map((a) => (
+        <li class="rc__row">
+          <span class="mono subtle rc__year">{a.year}</span>
+          <span class="rc__row-title">{a.title} <span class="subtle">— {a.detail}</span></span>
+          <span class="mono subtle rc__org">{a.org}</span>
+          <a class="link mono rc__proof" href={a.href} target="_blank" rel="noopener">
+            View <Icon name="arrow-up-right" /><span class="sr-only"> {a.title} certificate (opens in a new tab)</span>
+          </a>
+        </li>
+      ))}
+      {np?.proof && (
+        <li class="rc__row">
+          <span class="mono subtle rc__year">2023</span>
+          <span class="rc__row-title">Best Performer Award <span class="subtle">— web development internship cohort</span></span>
+          <span class="mono subtle rc__org">NP IT Solutions</span>
+          <a class="link mono rc__proof" href={np.proof.href} target="_blank" rel="noopener">
+            View <Icon name="arrow-up-right" /><span class="sr-only"> NP IT Solutions certificate (opens in a new tab)</span>
+          </a>
+        </li>
+      )}
+    </ul>
+  )}
 </div>
 
 <style>
@@ -69,48 +82,30 @@ const np = experience.find((e) => e.org === 'NP IT Solutions');
     position: relative;
     display: grid;
     gap: var(--s-4) var(--s-5);
-    align-items: end;
-    padding-top: var(--s-5);
+    align-items: center;
   }
   @media (min-width: 30em) {
     .rc__p {
       grid-template-columns: auto 1fr;
     }
   }
-  .rc__line {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 1px;
-    background: var(--fg);
-  }
-  /* The numeral arrives as an outline and fills with ink from the bottom,
-     like a podium being poured. */
   .rc__rank {
-    font-family: var(--ff-display);
-    font-size: clamp(6.5rem, 3.5rem + 8vw, 12.5rem);
-    line-height: 0.78;
-    letter-spacing: -0.05em;
-    font-style: italic;
-    padding-right: 0.08em;
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--accent);
-    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 100% no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-  }
-  :global(html.js-reveal) .rc__rank {
-    transition:
-      opacity 700ms var(--ease-out) var(--d, 0ms),
-      background-size 1400ms var(--ease-in-out) calc(var(--d, 0ms) + 250ms);
-  }
-  :global(html.js-reveal) .rc__p:not(:global(.is-in)) .rc__rank {
-    background-size: 100% 0%;
+    display: grid;
+    place-items: center;
+    width: clamp(6rem, 4.5rem + 4vw, 8.5rem);
+    aspect-ratio: 1;
+    background: var(--signal);
+    color: #24120a;
+    font-size: clamp(2.5rem, 1.9rem + 1.9vw, 3.75rem);
+    font-weight: 560;
+    line-height: 1;
+    letter-spacing: -0.03em;
   }
   .rc__body {
-    padding-bottom: 0.4rem;
   }
   .rc__title {
     font-size: var(--t-h3);
+    font-weight: 560;
     line-height: 1.15;
     letter-spacing: -0.01em;
   }
@@ -127,6 +122,37 @@ const np = experience.find((e) => e.org === 'NP IT Solutions');
   }
   .rc__list {
     border-top: var(--hair);
+  }
+  .rc--compact .rc__podium {
+    margin-bottom: var(--s-6);
+  }
+  .rc--compact .rc__p {
+    grid-template-columns: auto 1fr;
+  }
+  .rc--compact .rc__rank {
+    width: 5rem;
+    font-size: 2rem;
+  }
+  .rc--compact .rc__meta {
+    margin-top: var(--s-1);
+  }
+  .rc__more {
+    max-width: 78ch;
+    line-height: 1.75;
+    color: var(--fg-2);
+  }
+  .rc__cert {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--line-2);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rc__cert:hover {
+      text-decoration-color: currentColor;
+    }
   }
   .rc__row {
     display: grid;

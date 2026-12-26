@@ -23,8 +23,6 @@ interface Props {
   /** Tag used in the x-ray readout, e.g. "h1". */
   inspectTag?: string;
   class?: string;
-  /** Adds the intro word-rise animation hooks. */
-  animate?: boolean;
   /** Emit the glyph <defs> (the surface variant always does). Set on a
       standalone x-ray headline that has no surface twin on the page. */
   withDefs?: boolean;
@@ -44,7 +42,6 @@ const {
   lensWord,
   inspectTag = 'h1',
   class: className,
-  animate = false,
   withDefs,
   id,
   idPrefix = '',
@@ -89,7 +86,7 @@ const plural = (n: number, w: string) => `${n.toLocaleString('en-US')} ${w}${n =
       return (
         <>
           <span
-            class:list={['hl__w', animate && 'hl__w--rise', w.italic && 'hl__w--it']}
+            class="hl__w"
             style={`--w:${w.em};--i:${i}`}
             data-inspect={isX ? undefined : `${inspectTag} › “${w.text}” · ${plural(w.glyphs.length, 'glyph')} · ${plural(w.points, 'pt')}`}
             data-lens-park={!isX && lensWord && bare(w.text) === lensWord ? '' : undefined}
@@ -136,9 +133,8 @@ const plural = (n: number, w: string) => `${n.toLocaleString('en-US')} ${w}${n =
   .hl {
     /* Narrow screens: a big size and natural wrapping. Wide screens (below):
        fit the longest art-directed line exactly to the container. */
-    --hl-size: clamp(2.9rem, 12.6vw, 5.25rem);
+    --hl-size: clamp(2.5rem, 11.6vw, 5rem);
     display: block;
-    font-weight: 400;
     color: var(--fg);
     /* Greedy wrapping whatever the element: an h1 would inherit
        text-wrap: balance, and the surface and x-ray copies (often h1 + div)
@@ -147,7 +143,7 @@ const plural = (n: number, w: string) => `${n.toLocaleString('en-US')} ${w}${n =
   }
   @media (min-width: 45em) {
     .hl {
-      --hl-size: min(9.5rem, calc(100cqi / var(--hl-longest) - 0.5px));
+      --hl-size: min(6.5rem, calc(100cqi / var(--hl-longest) - 0.5px));
     }
   }
   .hl__defs {
@@ -266,32 +262,11 @@ const plural = (n: number, w: string) => `${n.toLocaleString('en-US')} ${w}${n =
     position: absolute;
     left: 0;
     top: 0.1em;
-    font-family: var(--ff-mono);
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1;
     letter-spacing: 0.04em;
     color: var(--x-label);
     white-space: nowrap;
     pointer-events: none;
-  }
-
-  /* ── Intro: words rise out of their line box (first visit only) ──────── */
-  :global(html.intro) .hl__w--rise {
-    overflow: clip;
-    overflow-clip-margin: 0.2em;
-  }
-  :global(html.intro) .hl__w--rise .hl__inner {
-    animation: hl-rise 1s var(--ease-out) both;
-    animation-delay: calc(120ms + var(--i) * 60ms);
-  }
-  @keyframes hl-rise {
-    from {
-      transform: translate3d(0, 105%, 0);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html.intro) .hl__w--rise .hl__inner {
-      animation: none;
-    }
   }
 </style>

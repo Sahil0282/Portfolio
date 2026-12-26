@@ -5,10 +5,6 @@ import Timeline from '../components/Timeline.astro';
 import Recognition from '../components/Recognition.astro';
 import Icon from '../components/Icon.astro';
 import { profile, principles } from '../data/profile';
-import { allProjects } from '../lib/projects';
-
-// Each principle cites a project; it wears that project's colour.
-const accents = new Map((await allProjects()).map((p) => [`/work/${p.id}/`, p.data.accent]));
 
 /** Résumé skills, as listed on the July-2026 résumé. */
 const skills = [
@@ -26,20 +22,17 @@ const skills = [
   image="/og/about.png"
   current="about"
   type="profile"
-  italicDisplay
 >
   <section class="ab-head container" aria-labelledby="ab-title">
-    <p class="mono subtle ab-kicker" data-enter="fade">About</p>
     <h1 class="display ab-title" id="ab-title" data-enter="lines" style="--d:80ms">
-      <span class="mask-line" style="--l:0"><span>I build software end to end,</span></span>
-      <span class="mask-line" style="--l:1"><span>and I’m happiest when an</span></span>
-      <span class="mask-line" style="--l:2"><span><em>opaque</em> system finally reads clearly.</span></span>
+      <span class="mask-line">I build software end to end,</span>
+      <span class="mask-line">and I’m happiest when an opaque</span>
+      <span class="mask-line">system finally reads clearly.</span>
     </h1>
   </section>
 
   <section class="ab-story container" aria-label="Story">
-    <aside class="ab-card ink ink--static" data-enter="rise" style="--d:420ms" data-x="aside.now">
-      <p class="mono subtle">Now</p>
+    <aside class="ab-card" data-enter="rise" style="--d:420ms" data-x="aside.now">
       <dl>
         <div><dt class="mono subtle">Role</dt><dd>{profile.now.role}, {profile.now.org}</dd></div>
         <div><dt class="mono subtle">Study</dt><dd>B.Tech E&TC, VIT Pune — May 2027</dd></div>
@@ -47,7 +40,7 @@ const skills = [
         <div><dt class="mono subtle">Looking</dt><dd>{profile.availability}</dd></div>
       </dl>
       <div class="ab-card__actions">
-        <a class="btn" href={profile.resume} target="_blank" rel="noopener" data-magnetic>
+        <a class="btn" href={profile.resume} target="_blank" rel="noopener">
           Résumé <Icon name="arrow-up-right" /><span class="sr-only"> (PDF, opens in a new tab)</span>
         </a>
         <a class="btn btn--line" href="#contact">Get in touch</a>
@@ -61,17 +54,17 @@ const skills = [
         intern at Kadlag Investment, working on the back-office client management system the business runs its daily
         client operations on.
       </p>
-      <p data-reveal>
+      <p>
         I came to software through a diploma in Computer Technology at Amrutvahini Polytechnic in Sangamner, and a summer
         internship building websites at NP IT Solutions that ended with the cohort’s Best Performer Award.
       </p>
-      <p data-reveal>
+      <p>
         My projects share a theme. <a href="/work/repoexplorer/">RepoExplorer</a> makes an unfamiliar codebase answerable.
         <a href="/work/layerforge/">LayerForge</a> makes a Docker image’s bytes accountable.
         <a href="/work/roadrakshak/">RoadRakshak</a> puts one comparable health score on every segment of a highway network.
         Each takes something hard to see into and makes it readable, and that’s the part of engineering I enjoy most.
       </p>
-      <p data-reveal>
+      <p>
         I’m looking for a software engineering internship or an entry-level role on a team where I can own features end
         to end. If that sounds like yours, <a href={`mailto:${profile.email}`}>email me</a>.
       </p>
@@ -80,15 +73,13 @@ const skills = [
 
   <section class="section ab-principles" aria-labelledby="principles-title">
     <div class="container">
-      <SectionHeader index="01" label="How I work" id="principles-title" lines={['Four habits,', 'each with *evidence*.']} />
+      <SectionHeader id="principles-title" lines={['Four habits,', 'each with evidence.']} />
       <ol class="pr" role="list">
-        {principles.map((pr, i) => (
-          <li class="pr__item p-scope" style={`--p:${accents.get(pr.href) ?? 'var(--accent)'}`} data-reveal-group data-x="li.principle">
-            <span class="pr__rule" aria-hidden="true" data-r="rule" style={`--d:${i * 90}ms`}></span>
-            <span class="pr__n mono" data-r="fade" style={`--d:${120 + i * 90}ms`}>{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="pr__title" data-r="rise" style={`--d:${180 + i * 90}ms`}>{pr.title}</h3>
-            <p class="pr__body" data-r="rise" style={`--d:${240 + i * 90}ms`}>{pr.body}</p>
-            <a class="link mono pr__link" href={pr.href} data-r="fade" style={`--d:${320 + i * 90}ms`}>See it <Icon name="arrow-right" /></a>
+        {principles.map((pr) => (
+          <li class="pr__item" data-x="li.principle">
+            <h3 class="pr__title">{pr.title}</h3>
+            <p class="pr__body">{pr.body}</p>
+            <a class="link mono pr__link" href={pr.href}>See it <Icon name="arrow-right" /></a>
           </li>
         ))}
       </ol>
@@ -97,7 +88,7 @@ const skills = [
 
   <section class="section ab-exp" aria-labelledby="ab-exp-title">
     <div class="container">
-      <SectionHeader index="02" label="Experience & education" id="ab-exp-title" lines={['Where I’ve worked', 'and *studied*.']} />
+      <SectionHeader id="ab-exp-title" lines={['Where I’ve worked', 'and studied.']} />
       <div class="ab-exp__grid">
         <Timeline detailed withEducation />
       </div>
@@ -106,10 +97,10 @@ const skills = [
 
   <section class="section ab-skills" aria-labelledby="skills-title">
     <div class="container">
-      <SectionHeader index="03" label="Skills" id="skills-title" lines={['The résumé version,', 'in *one table*.']} />
+      <SectionHeader id="skills-title" lines={['The résumé version,', 'in one table.']} />
       <dl class="sk" data-x="dl.skills">
-        {skills.map((s, i) => (
-          <div class="sk__row" data-reveal style={`--i:${i}`}>
+        {skills.map((s) => (
+          <div class="sk__row">
             <dt class="sk__k">{s.k}</dt>
             <dd class="sk__v">{s.v}</dd>
           </div>
@@ -120,7 +111,7 @@ const skills = [
 
   <section class="section ab-rec" aria-labelledby="ab-rec-title">
     <div class="container">
-      <SectionHeader index="04" label="Recognition" id="ab-rec-title" lines={['Podiums and', '*certificates*.']} />
+      <SectionHeader id="ab-rec-title" lines={['Podiums and', 'certificates.']} />
       <Recognition />
     </div>
   </section>
@@ -131,9 +122,6 @@ const skills = [
     padding-top: calc(4rem + var(--s-9));
     padding-bottom: var(--s-8);
   }
-  .ab-kicker {
-    margin-bottom: var(--s-5);
-  }
   .ab-title {
     max-width: 18ch;
   }
@@ -141,9 +129,6 @@ const skills = [
     .ab-title {
       max-width: none;
     }
-  }
-  .ab-title em {
-    font-style: italic;
   }
 
   .ab-story {
@@ -166,11 +151,10 @@ const skills = [
     }
   }
   .ab-card {
-    --r-sheet: var(--r-3);
     padding: var(--s-5) var(--s-5) var(--s-6);
   }
   .ab-card dl {
-    margin: var(--s-4) 0 var(--s-5);
+    margin: 0 0 var(--s-5);
     display: grid;
   }
   .ab-card dl > div {
@@ -232,38 +216,13 @@ const skills = [
     flex-direction: column;
     gap: var(--s-3);
     padding-top: var(--s-4);
-  }
-  /* A hairline in ink; on hover a bar of the project's colour draws over it. */
-  .pr__rule {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 1px;
-    background: var(--fg);
-  }
-  .pr__item::after {
-    content: '';
-    position: absolute;
-    inset: -1px 0 auto;
-    height: 3px;
-    background: var(--p-strong);
-    transform-origin: 0 50%;
-    scale: 0 1;
-    transition: scale var(--dur-3) var(--ease-out);
-  }
-  .pr__item:hover::after,
-  .pr__item:focus-within::after {
-    scale: 1 1;
-  }
-  .pr__n {
-    color: var(--p-ink);
-  }
-  .pr__link::after {
-    background: var(--p-strong);
+    border-top: 2px solid var(--fg);
   }
   .pr__title {
     font-family: var(--ff-display);
-    font-size: 2rem;
-    line-height: 1.05;
+    font-weight: 560;
+    font-size: 1.625rem;
+    line-height: 1.15;
     letter-spacing: -0.015em;
   }
   .pr__body {
@@ -278,7 +237,7 @@ const skills = [
   }
   .sk {
     margin: 0;
-    border-top: 1px solid var(--fg);
+    border-top: 2px solid var(--fg);
   }
   .sk__row {
     display: grid;
@@ -293,11 +252,7 @@ const skills = [
     }
   }
   .sk__k {
-    font-family: var(--ff-mono);
-    font-size: var(--t-mono);
-    letter-spacing: var(--track-mono);
-    text-transform: uppercase;
-    color: var(--fg-2);
+    font-weight: 600;
   }
   .sk__v {
     margin: 0;

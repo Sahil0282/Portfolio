@@ -17,13 +17,11 @@ import Terminal from './Terminal.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  index: number;
   variant?: 'card' | 'cover';
   vtName?: string;
 }
-const { project, index, variant = 'card', vtName } = Astro.props;
+const { project, variant = 'card', vtName } = Astro.props;
 const p = project.data;
-const nn = String(index + 1).padStart(2, '0');
 const isCover = variant === 'cover';
 
 /** Reveal attributes: scroll-driven on cards, on-load on covers. */
@@ -43,13 +41,9 @@ const sizes = isCover ? '(min-width: 64em) 70vw, 92vw' : '(min-width: 64em) 44vw
 <div
   class:list={['scene', `scene--${variant}`, 'p-scope']}
   style={`--p:${p.accent}${vtName ? `;view-transition-name:${vtName}` : ''}`}
-  data-tilt="5"
 >
   <div class="scene__stage" {...motion('wipe', 0)}>
-    <span class="scene__grid" aria-hidden="true"></span>
-    <span class="scene__light" data-tilt-light aria-hidden="true"></span>
-    <span class="scene__num" aria-hidden="true" {...motion('fade', 500)}>{nn}</span>
-    <div class="scene__inner" data-tilt-target>
+    <div class="scene__inner">
       <div class:list={['scene__main', !p.secondary && 'scene__main--solo']} {...motion('tilt', 260)}>
         <Window title={mainTitle} tone={p.cover?.tone ?? 'dark'} depth={1}>
           {p.cover ? (
@@ -110,10 +104,7 @@ const sizes = isCover ? '(min-width: 64em) 70vw, 92vw' : '(min-width: 64em) 44vw
     isolation: isolate;
     aspect-ratio: 5 / 4;
     border-radius: var(--r-2);
-    background:
-      radial-gradient(120% 90% at 18% 8%, color-mix(in oklab, var(--p) 20%, transparent), transparent 62%),
-      var(--p-soft);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--p) 16%, transparent);
+    background: var(--p-mid);
   }
   .scene--cover .scene__stage {
     aspect-ratio: 16 / 9.2;
@@ -125,55 +116,6 @@ const sizes = isCover ? '(min-width: 64em) 70vw, 92vw' : '(min-width: 64em) 44vw
     }
   }
 
-  /* Engineering paper, fading out toward the edges. */
-  .scene__grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(to right, color-mix(in oklab, var(--p) 22%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in oklab, var(--p) 22%, transparent) 1px, transparent 1px);
-    background-size: 32px 32px;
-    background-position: -1px -1px;
-    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 45% 40%, #000 20%, transparent 100%);
-    mask-image: radial-gradient(ellipse 75% 70% at 45% 40%, #000 20%, transparent 100%);
-    opacity: 0.8;
-  }
-  /* A soft light that follows the cursor (scripts/interactions.ts). */
-  .scene__light {
-    position: absolute;
-    left: 50%;
-    top: 42%;
-    width: 0;
-    height: 0;
-    z-index: 0;
-    pointer-events: none;
-    transition: opacity 600ms ease;
-  }
-  .scene__light::before {
-    content: '';
-    position: absolute;
-    width: 90vmin;
-    height: 90vmin;
-    max-width: 1100px;
-    max-height: 1100px;
-    translate: -50% -50%;
-    border-radius: 50%;
-    background: radial-gradient(circle, light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.07)) 0%, transparent 58%);
-  }
-  .scene__num {
-    position: absolute;
-    left: -0.04em;
-    bottom: -0.2em;
-    z-index: 0;
-    font-family: var(--ff-display);
-    font-style: italic;
-    font-size: clamp(9rem, 20vw, 21rem);
-    line-height: 0.8;
-    letter-spacing: -0.05em;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--p-line);
-    user-select: none;
-  }
   .scene__inner {
     position: absolute;
     inset: 0;
@@ -251,19 +193,6 @@ const sizes = isCover ? '(min-width: 64em) 70vw, 92vw' : '(min-width: 64em) 44vw
     color: #ff8a6e;
   }
 
-  /* Entrance keyframe for covers (card variants use the shared [data-r] verbs). */
-  .scene :global([data-enter='tilt']) {
-    animation-name: scene-tilt;
-    animation-duration: 1300ms;
-    transform-origin: 50% 100%;
-  }
-  @keyframes scene-tilt {
-    from {
-      opacity: 0.001;
-      translate: 0 12%;
-      rotate: x 22deg;
-    }
-  }
 
   @media (prefers-reduced-motion: reduce) {
     .scene__light {

@@ -7,7 +7,7 @@ import { renderOg, type OgCard } from '../../lib/og';
 import { allProjects } from '../../lib/projects';
 import { profile } from '../../data/profile';
 
-const footer = `${profile.city}, ${profile.country}  ·  ${profile.email}`;
+const footer = `${profile.city}, ${profile.country}, ${profile.email}`;
 
 export const getStaticPaths = (async () => {
   const projects = await allProjects();
@@ -15,8 +15,8 @@ export const getStaticPaths = (async () => {
     {
       slug: 'home',
       card: {
-        eyebrow: `${profile.name}  ·  ${profile.role}`,
-        lines: [[{ text: 'I build tools that make' }], [{ text: 'opaque systems' }, { text: 'legible.', italic: true }]],
+        eyebrow: `${profile.name}, ${profile.role}`,
+        lines: [[{ text: 'I build tools' }], [{ text: 'that make opaque' }], [{ text: 'systems legible.' }]],
         lensWord: 5,
         footer,
         footerRight: 'Open to SWE roles',
@@ -26,8 +26,8 @@ export const getStaticPaths = (async () => {
     {
       slug: 'work',
       card: {
-        eyebrow: `${profile.name}  ·  Work`,
-        lines: [[{ text: 'Every project answers' }], [{ text: 'one' }, { text: 'good question.', italic: true }]],
+        eyebrow: `${profile.name}, Work`,
+        lines: [[{ text: 'Every project answers' }], [{ text: 'one good question.' }]],
         lensWord: 5,
         footer,
         footerRight: `${projects.length} case studies`,
@@ -37,8 +37,8 @@ export const getStaticPaths = (async () => {
     {
       slug: 'about',
       card: {
-        eyebrow: `${profile.name}  ·  About`,
-        lines: [[{ text: 'I build software' }], [{ text: 'end to end.', italic: true }]],
+        eyebrow: `${profile.name}, About`,
+        lines: [[{ text: 'I build software' }], [{ text: 'end to end.' }]],
         lensWord: 2,
         footer,
         footerRight: 'Graduating May 2027',
@@ -48,13 +48,12 @@ export const getStaticPaths = (async () => {
     ...projects.map((p) => ({
       slug: p.id,
       card: {
-        eyebrow: `${profile.name}  ·  Case study`,
-        lines: [[{ text: p.data.title }], [{ text: p.data.question, italic: true }]],
+        eyebrow: `${profile.name}, Case study`,
+        lines: [[{ text: p.data.title }], [{ text: p.data.question }]],
         lensWord: 0,
-        footer: `${p.data.year}  ·  ${p.data.kind}`,
-        footerRight: `${p.data.metrics[0].value}  ${p.data.metrics[0].label}`,
+        footer: `${p.data.year}, ${p.data.kind}`,
+        footerRight: `${p.data.metrics[0].value.replace(' → ', ' to ')}${p.data.metrics[0].value.includes('→') ? '.' : ''} ${p.data.metrics[0].label}`,
         size: 96,
-        accent: p.data.accent,
       } satisfies OgCard,
     })),
   ];

@@ -1,829 +1,267 @@
 ---
 /**
- * The home hero and its signature moment: an x-ray loupe.
+ * The first screen: the claim, and three systems lifted off one stack to back
+ * it. Each plate is a picture of a working part further down the page, and
+ * takes you there. It opens once, on arrival. Same orthographic drawing as
+ * components/Stage.astro.
  *
- * Two identical copies of the hero content are stacked: the readable surface,
- * and an x-ray copy (glyph outlines, points, metric guides, element specs)
- * inside a circular loupe that follows the pointer and magnifies 1.35×. The
- * loupe is compositor-only — the aperture moves with `transform` and its
- * content with the inverse `transform` (plus the zoom) — so nothing repaints
- * per frame. Click it (or tap it on touch screens) to x-ray the whole page.
- *
- * Without JS the lens never appears; with reduced motion it doesn't sweep,
- * drift or spring.
+ * In X-ray mode the headline shows its letters' real outlines.
  */
-import HeroContent from './HeroContent.astro';
+import { Picture } from 'astro:assets';
+import LensHeadline from './LensHeadline.astro';
+import Icon from './Icon.astro';
+import { hero, profile } from '../data/profile';
+import { featuredProjects, topOf, plateOf } from '../lib/projects';
+
+// The first three stand for all of them, however many there are.
+const projects = (await featuredProjects()).slice(0, 3);
+const title = `${profile.name}: I build tools that make opaque systems legible.`;
 ---
-<section class="hero" aria-labelledby="hero-title" data-hero>
-  <div class="hero__stage" data-stage>
-    <div class="hero__surface">
-      <HeroContent variant="surface" />
-    </div>
-
-    <div class="lens invert" data-lens aria-hidden="true" inert>
-      <div class="lens__content" data-lens-content>
-        <HeroContent variant="xray" />
-      </div>
-    </div>
-
-    <div class="lens-ring" data-lens-ring aria-hidden="true">
-      <span class="lens-ring__bezel"></span>
-      <svg class="lens-ring__focus" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="45.5" />
-      </svg>
-      <svg class="lens-ring__svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <circle cx="50" cy="50" r="49.5" />
-        <path d="M50 0.5v4M50 95.5v4M0.5 50h4M95.5 50h4" />
-        <path class="lens-ring__cross" d="M50 45.5v-3.5M50 54.5v3.5M45.5 50h-3.5M54.5 50h3.5" />
-      </svg>
-      <span class="lens-ring__readout" data-lens-readout></span>
-    </div>
-    <button class="lens-handle" type="button" data-lens-handle tabindex="-1" aria-hidden="true"></button>
-    <p class="lens-hint mono" data-lens-hint aria-hidden="true">
-      <span class="lens-hint__fine">Move to inspect · click to x-ray the page</span>
-      <span class="lens-hint__coarse">Drag the lens · tap it to x-ray the page</span>
-    </p>
+<section class="hero container" aria-labelledby="hero-title" data-x="section.hero">
+  <div class="hero__title">
+    <LensHeadline segments={hero.headline} as="h1" label={title} id="hero-title" class="hero__hl" />
+    <div class="hero__xray" aria-hidden="true"><LensHeadline segments={hero.headline} as="div" variant="xray" class="hero__hl" /></div>
   </div>
+
+  <div class="hero__text">
+    <p class="hero__lede">{hero.lede}</p>
+    <p class="hero__open">{profile.availability.replace('entry-level', 'entry\u2011level')}.</p>
+    <p class="hero__now">{profile.now.role} at {profile.now.org}. {profile.education.short.replace(' — ', ', ')}.</p>
+    <div class="hero__actions">
+      <a class="btn" href="#work">See the work <Icon name="arrow-down" /></a>
+      <a class="btn btn--line" href={profile.resume} target="_blank" rel="noopener">Résumé <Icon name="arrow-up-right" /><span class="sr-only"> (PDF, opens in a new tab)</span></a>
+      <a class="link" href="#contact">Get in touch</a>
+    </div>
+  </div>
+
+  <ul class="hero__stack" role="list" aria-label="Projects">
+    {projects.map((p, i) => {
+      const top = topOf(p);
+      return (
+        <li style={`--i:${i}`}>
+          <a class="hero__item" href={`#${p.id}`}>
+            <span class="hero__plate" style={`background:${plateOf(p).bg}`}>
+              {top && <Picture src={top} alt="" formats={['webp']} widths={[480, 800, 1180]} sizes="(min-width: 64em) 38vw, 82vw" loading="eager" fetchpriority={i === 0 ? 'high' : undefined} />}
+            </span>
+            <span class="hero__tag"><b>{p.data.title}</b><span>{p.data.question}</span></span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
 </section>
 
 <style>
   .hero {
-    position: relative;
-  }
-  .hero__stage {
-    position: relative;
-    container-type: inline-size;
-    overflow: clip;
-  }
-  /* As the hero leaves, the whole stage (surface and loupe together, so they
-     stay registered) sinks back a little slower than the page and dims. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .hero__stage {
-        animation: hero-recede linear both;
-        animation-timeline: view();
-        animation-range: exit 0% exit 100%;
-      }
-    }
-  }
-  @keyframes hero-recede {
-    to {
-      translate: 0 9%;
-      opacity: 0.2;
-    }
-  }
-
-  /* ── Content layout (shared by both copies) ─────────────────────────── */
-  .hero :global(.hero__frame) {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: max(38rem, min(100svh, 62rem));
-    padding-top: calc(4rem + var(--s-7));
-    padding-bottom: var(--s-8);
-  }
-  .hero :global(.hero__content) {
-    container-type: inline-size;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-  .hero :global(.hero__mast) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-3) var(--s-6);
-    margin-bottom: auto;
-    padding-bottom: var(--s-7);
-  }
-  .hero :global(.hero__eyebrow) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 0.6rem;
-    color: var(--fg-2);
-  }
-  .hero :global(.hero__local) {
-    display: none;
-    color: var(--fg-2);
-    font-variant-numeric: tabular-nums;
-  }
-  .hero :global(.hero__local-label) {
-    color: var(--fg-3);
-    margin-right: 0.5em;
-  }
-  /* The clock is filled in by script; without it there is no time to show. */
-  @media (min-width: 48em) and (scripting: enabled) {
-    .hero :global(.hero__local) {
-      display: block;
-    }
-  }
-  .hero :global(.hero__sep) {
-    color: var(--line-2);
-  }
-  /* The masthead complements the nav rather than repeating it: the nav
-     always shows the name, so the eyebrow never does; from 64em the nav also
-     shows the role, so the eyebrow becomes a dateline ("Pune, India" beside
-     the local time). */
-  .hero :global(.hero__eyebrow > span:nth-child(-n + 2)) {
-    display: none;
-  }
-  @media (min-width: 64em) {
-    .hero :global(.hero__eyebrow > span:nth-child(-n + 4)) {
-      display: none;
-    }
-  }
-  .hero :global(.hero__title) {
-    margin-left: -0.04em;
-  }
-  .hero :global(.hero__below) {
     display: grid;
     gap: var(--s-6) var(--gutter);
-    margin-top: var(--s-7);
+    padding-top: clamp(6rem, 12svh, 8.5rem);
+    padding-bottom: var(--s-7);
   }
-  @media (min-width: 60em) {
-    .hero :global(.hero__below) {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      align-items: end;
-    }
-    .hero :global(.hero__lede) {
-      grid-column: 1 / span 6;
-    }
-    .hero :global(.hero__side) {
-      grid-column: 8 / -1;
-    }
+  .hero__title {
+    display: grid;
+    container-type: inline-size;
   }
-  .hero :global(.hero__lede) {
+  .hero__title > :global(*) {
+    grid-area: 1 / 1;
+  }
+  .hero__xray {
+    visibility: hidden;
+  }
+  :global(html[data-xray]) .hero__xray {
+    visibility: visible;
+  }
+  :global(html[data-xray]) .hero__title :global([data-hl='surface'] .hl__words) {
+    visibility: hidden;
+  }
+  .hero__text {
+    max-width: 27rem;
+  }
+  .hero__lede {
     font-size: var(--t-lead);
-    line-height: var(--lh-lead);
-    color: var(--fg-2);
-    max-width: 36ch;
+    line-height: 1.42;
   }
-  .hero :global(.hero__num) {
-    color: var(--fg);
-    font-variant-numeric: lining-nums;
-  }
-  /* Project names: the work, named in the first screen. Each is underlined
-     in its own project colour: the colour system starts here. */
-  .hero :global(.hero__proj) {
-    color: var(--fg);
-    text-decoration-line: underline;
-    text-decoration-color: color-mix(in oklab, var(--p) 55%, transparent);
-    text-decoration-thickness: 0.075em;
-    text-underline-offset: 0.2em;
-    text-decoration-skip-ink: auto;
-    transition:
-      text-decoration-color var(--dur-2) ease,
-      text-decoration-thickness var(--dur-2) var(--ease-out),
-      color var(--dur-1) ease;
-  }
-  .hero :global(a.hero__proj:hover),
-  .hero :global(a.hero__proj:focus-visible) {
-    color: var(--p-ink);
-    text-decoration-color: var(--p-strong);
-    text-decoration-thickness: 0.14em;
-  }
-  .hero :global(.hero__facts) {
-    display: grid;
-    gap: var(--s-3);
-    margin: 0 0 var(--s-5);
-    padding: 0;
-  }
-  .hero :global(.hero__facts > div) {
-    display: grid;
-    grid-template-columns: 4.5rem 1fr;
-    gap: var(--s-3);
-    align-items: baseline;
-    padding-bottom: var(--s-3);
-    border-bottom: var(--hair);
-  }
-  .hero :global(.hero__facts dd) {
-    margin: 0;
+  .hero__now,
+  .hero__open {
+    margin-top: var(--s-4);
     font-size: var(--t-small);
-  }
-  .hero :global(.hero__status) {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
+    line-height: 1.5;
     color: var(--fg-2);
-    margin-bottom: var(--s-5);
   }
-  .hero :global(.hero__actions) {
+  .hero__open {
+    font-size: var(--t-body);
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .hero__now {
+    margin-top: 0.35rem;
+  }
+  .hero__actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--s-3);
+    margin-top: var(--s-5);
   }
-
-  /* ── Intro (first visit per session) ─────────────────────────────────── */
-  :global(html.intro) .hero :global(.hero-anim) {
-    animation: hero-up 1s var(--ease-out) both;
-    animation-delay: calc(520ms + var(--a) * 90ms);
+  .hero__actions .link {
+    font-weight: 600;
   }
-  @keyframes hero-up {
-    from {
-      transform: translate3d(0, 18px, 0);
-      opacity: 0.001;
+  @media (min-width: 90em) {
+    .hero__actions .link {
+      margin-left: 0.4rem;
     }
   }
 
-  /* ── X-ray copy: schematic styling, identical boxes ──────────────────── */
-  .lens {
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 2;
-    width: calc(var(--lens-r, 140px) * 2);
-    height: calc(var(--lens-r, 140px) * 2);
-    border-radius: 50%;
-    overflow: hidden;
-    pointer-events: none;
-    background: var(--bg);
-    transform: translate3d(-9999px, 0, 0);
-    will-change: transform;
-    contain: layout paint style;
+  .hero__stack {
+    --w: min(88vw, 34rem);
+    --h: calc(var(--w) * 0.5424);
+    --gap: calc(var(--w) * 0.235);
+    --o: 1;
+    position: relative;
+    height: calc(var(--w) * 1.02);
+    margin-inline: calc(var(--margin) * -1);
   }
-  /* Glass: a soft highlight up top and a vignette at the rim, above the
-     content, so the loupe reads as an object rather than a hole. */
-  .lens::after {
-    content: '';
+  .hero__item {
     position: absolute;
     inset: 0;
-    border-radius: inherit;
     pointer-events: none;
-    background: radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.13), transparent 42%);
+  }
+  .hero__stack li {
+    position: absolute;
+    inset: 0;
+    z-index: calc(5 - var(--i));
+    pointer-events: none;
+  }
+  .hero__plate {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--w);
+    height: var(--h);
+    border-radius: 12px;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) translateY(calc(var(--o) * (var(--i) - 1) * var(--gap))) rotateX(56deg) rotateZ(-36deg) scale(0.82);
+    transition: translate 260ms var(--ease-out-quart);
     box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.06),
-      inset 0 -10px 30px -6px rgb(0 0 0 / 0.45);
+      -1.05px 1.45px 0 var(--edge),
+      -2.1px 2.9px 0 var(--edge),
+      -3.15px 4.35px 0 var(--edge),
+      -4.2px 5.8px 0 var(--edge),
+      -5.25px 7.25px 0 var(--edge),
+      -6.3px 8.7px 0 var(--edge),
+      -40px 56px 70px -20px light-dark(rgb(25 35 42 / 0.32), rgb(0 0 0 / 0.6));
+    --edge: light-dark(#aeb7bd, #3b4348);
+    animation: lift 1100ms var(--ease-in-out) 250ms both;
   }
-  .lens__content {
+  @keyframes lift {
+    from {
+      transform: translate(-50%, -50%) translateY(calc((var(--i) - 1) * 10px)) rotateX(56deg) rotateZ(-36deg) scale(0.82);
+    }
+  }
+  .hero__plate :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  /* On a phone the plates speak for themselves; the names stay for screen
+     readers. */
+  .hero__tag {
     position: absolute;
-    left: 0;
-    top: 0;
-    width: 100cqw;
-    transform-origin: 0 0;
-    will-change: transform;
-    color: var(--fg);
-    background-color: var(--bg);
-    background-image:
-      linear-gradient(var(--x-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--x-grid) 1px, transparent 1px);
-    background-size: 16px 16px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: auto;
   }
-  .lens__content :global([data-xl]) {
-    position: relative;
-    outline: 1px dashed var(--x-box);
-    outline-offset: 3px;
+  .hero__item:focus-visible {
+    outline: none;
   }
-  .lens__content :global([data-xl])::after {
-    content: attr(data-xl);
-    position: absolute;
-    left: -3px;
-    bottom: calc(100% + 5px);
-    font-family: var(--ff-mono);
-    font-size: 10px;
-    line-height: 1;
-    letter-spacing: 0.03em;
-    text-transform: none;
-    color: var(--accent);
-    white-space: nowrap;
+  .hero__item:focus-visible .hero__plate {
+    outline: 5px solid var(--focus);
+    outline-offset: 5px;
   }
-  .lens__content :global(.hero__lede),
-  .lens__content :global(.hero__eyebrow),
-  .lens__content :global(.hero__status),
-  .lens__content :global(.hero__facts) {
-    color: var(--x-label);
-  }
-  .lens__content :global(.hero__num) {
-    color: var(--accent);
-  }
-  .lens__content :global(.btn) {
-    --btn-bg: transparent;
-    --btn-fg: var(--fg);
-    --btn-bd: var(--x-box);
-    border-style: dashed;
-  }
-  .lens__content :global(.btn::before) {
-    display: none;
-  }
-  .lens__content :global(.dot::after) {
-    display: none;
+  @media (hover: hover) and (pointer: fine) {
+    .hero__item:hover .hero__plate {
+      translate: 0 -0.9rem;
+    }
+    .hero__item:hover .hero__tag b {
+      text-decoration-color: currentColor;
+    }
   }
 
-  /* ── Lens ring & readout ─────────────────────────────────────────────── */
-  .lens-ring {
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 3;
-    width: calc(var(--lens-r, 140px) * 2);
-    height: calc(var(--lens-r, 140px) * 2);
-    pointer-events: none;
-    transform: translate3d(-9999px, 0, 0);
-    will-change: transform;
+  @media (min-width: 48em) {
+    .hero__stack {
+      --w: min(58vw, 38rem);
+      height: calc(var(--w) * 1.02);
+      margin-right: 0;
+    }
+    .hero__plate {
+      left: 36%;
+    }
+    .hero__tag {
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      left: calc(36% + var(--w) * 0.485);
+      top: calc(50% + (var(--i) - 1) * var(--gap) - 1.6rem);
+      right: 0;
+      display: grid;
+      font-size: var(--t-small);
+      line-height: 1.35;
+      color: var(--fg-2);
+      animation: enter 500ms var(--ease-out) calc(1000ms + var(--i) * 80ms) both;
+    }
+    .hero__tag b {
+      width: fit-content;
+      font-size: 1.1875rem;
+      font-weight: 600;
+      color: var(--fg);
+      text-decoration: underline transparent;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 0.25em;
+      transition: text-decoration-color 160ms ease;
+    }
   }
-  .lens-ring__svg {
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.25px;
-  }
-  .lens-ring__svg * {
-    vector-effect: non-scaling-stroke;
-  }
-  .lens-ring__cross {
-    stroke-width: 1px;
-    opacity: 0.8;
-  }
-  /* The bezel carries the loupe's shadow (the lens itself is paint-contained,
-     so a shadow there would be clipped). */
-  .lens-ring__bezel {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    box-shadow:
-      0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent),
-      0 2px 3px rgb(0 0 0 / 0.12),
-      0 22px 44px -18px rgb(0 0 0 / 0.5);
-  }
-  /* A dashed focus ring turning slowly inside the rim: the loupe is "live". */
-  .lens-ring__focus {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    fill: none;
-    stroke: color-mix(in srgb, var(--accent) 70%, transparent);
-    stroke-width: 0.35;
-    stroke-dasharray: 0.5 2.1;
-    animation: focus-turn 36s linear infinite;
-  }
-  @keyframes focus-turn {
-    to {
-      rotate: 1turn;
+  @media (min-width: 64em) {
+    .hero {
+      /* One size for the headline: the longest line, or the height, decides. */
+      --hls: min(8.25rem, 12.6svh, (100vw - 2 * var(--margin)) / 12);
+      grid-template-columns: 4fr 8fr;
+      grid-template-rows: auto 1fr;
+      min-height: 100svh;
+      padding-bottom: 0;
+    }
+    .hero__title {
+      grid-column: 1 / -1;
+    }
+    .hero__title :global(.hero__hl) {
+      --hl-size: var(--hls);
+    }
+    .hero__text {
+      align-self: end;
+      padding-bottom: clamp(var(--s-6), 8svh, var(--s-9));
+    }
+    .hero__stack {
+      /* As wide as fits under the headline, without pushing past the fold. */
+      --w: min(43vw, 60rem, calc((100svh - min(8.5rem, 12svh) - 2.04 * var(--hls) - 2.5rem) / 0.93));
+      --gap: calc(var(--w) * 0.2);
+      align-self: end;
+      height: calc(var(--w) * 0.93);
+    }
+    .hero__plate {
+      left: 40%;
+    }
+    .hero__tag {
+      left: calc(40% + var(--w) * 0.485);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .lens-ring__focus {
+    .hero__plate,
+    .hero__tag {
       animation: none;
     }
   }
-  .lens-ring__readout {
-    position: absolute;
-    left: 86%;
-    top: 90%;
-    padding: 3px 7px 4px;
-    font-family: var(--ff-mono);
-    font-size: 10.5px;
-    line-height: 1.3;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    color: var(--on-fg);
-    background: var(--fg);
-    border-radius: var(--r-1);
-    opacity: 0;
-    transition: opacity var(--dur-2) ease;
-  }
-  .lens-ring__readout:not(:empty) {
-    opacity: 1;
-  }
-  .lens-ring.is-left .lens-ring__readout {
-    left: auto;
-    right: 86%;
-  }
-  .lens-handle {
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 4;
-    width: calc(var(--lens-r, 140px) * 2);
-    height: calc(var(--lens-r, 140px) * 2);
-    border-radius: 50%;
-    transform: translate3d(-9999px, 0, 0);
-    pointer-events: none;
-    touch-action: none;
-    -webkit-tap-highlight-color: transparent;
-    cursor: grab;
-  }
-  @media (pointer: coarse) {
-    .lens-handle {
-      pointer-events: auto;
-    }
-  }
-  .lens-hint {
-    position: absolute;
-    z-index: 3;
-    left: 0;
-    top: 0;
-    pointer-events: none;
-    font-size: 10.5px;
-    color: var(--fg-2);
-    white-space: nowrap;
-    /* Wiped in and out like a readout, never faded: the text is at full
-       contrast from its first visible pixel. */
-    clip-path: inset(0 100% 0 0);
-    transform: translate3d(-9999px, 0, 0);
-    transition: clip-path 700ms var(--ease-in-out);
-  }
-  .lens-hint.is-on {
-    clip-path: inset(0 0 0 0);
-  }
-  .lens-hint__coarse {
-    display: none;
-  }
-  @media (pointer: coarse) {
-    .lens-hint__fine {
-      display: none;
-    }
-    .lens-hint__coarse {
-      display: inline;
-    }
-  }
-
-  /* Whole-page X-ray: the lens opens to cover the hero. */
-  :global(html[data-xray]) .lens {
-    transform: none !important;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
-  }
-  :global(html[data-xray]) .lens__content {
-    transform: none !important;
-  }
-  :global(html[data-xray]) .lens-ring,
-  :global(html[data-xray]) .lens-hint,
-  :global(html[data-xray]) .lens-handle {
-    display: none;
-  }
-
-  @media (scripting: none) {
-    .lens,
-    .lens-ring,
-    .lens-handle,
-    .lens-hint {
-      display: none;
-    }
-  }
 </style>
-
-<script>
-  import { toggleXray, isXray } from '../scripts/xray';
-
-  const stage = document.querySelector<HTMLElement>('[data-stage]');
-  const lens = document.querySelector<HTMLElement>('[data-lens]');
-  const content = document.querySelector<HTMLElement>('[data-lens-content]');
-  const ring = document.querySelector<HTMLElement>('[data-lens-ring]');
-  const readout = document.querySelector<HTMLElement>('[data-lens-readout]');
-  const handle = document.querySelector<HTMLElement>('[data-lens-handle]');
-  const hint = document.querySelector<HTMLElement>('[data-lens-hint]');
-
-  if (stage && lens && content && ring && readout && handle && hint) {
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-    const ZOOM = 1.35; // loupe magnification
-    let R = 140; // lens radius, px
-    let sw = 0; // stage size
-    let sh = 0;
-    // current + target position (stage coords) and scale
-    let x = 0, y = 0, tx = 0, ty = 0, vx = 0, vy = 0;
-    let s = 0, ts = 0;
-    let started = false; // nothing moves until the stage has been measured
-    let park = { x: 0, y: 0 };
-    let hintAt = { x: 0, y: 0 };
-    let mode: 'intro' | 'follow' | 'park' | 'drag' = 'park';
-    let lastClient: { x: number; y: number } | null = null;
-    let visible = true;
-    let raf = 0;
-    let idleT = 0;
-    let lastReadout = 0;
-    let hintShown = false;
-
-    const measure = () => {
-      sw = stage.clientWidth;
-      sh = stage.clientHeight;
-      R = Math.round(Math.max(52, Math.min(150, sw * (sw < 640 ? 0.15 : 0.086))));
-      stage.style.setProperty('--lens-r', `${R}px`);
-      const word = stage.querySelector<HTMLElement>('.hero__surface [data-lens-park]');
-      const sr = stage.getBoundingClientRect();
-      if (word) {
-        const wr = word.getBoundingClientRect();
-        park = { x: wr.left - sr.left + wr.width * 0.55, y: wr.top - sr.top + wr.height * 0.52 };
-      } else {
-        park = { x: sw * 0.6, y: sh * 0.45 };
-      }
-      // The hint lives in the empty band above the headline, never on text.
-      const title = stage.querySelector<HTMLElement>('.hero__surface .hl');
-      const tr = title?.getBoundingClientRect();
-      hintAt = tr ? { x: tr.left - sr.left, y: tr.top - sr.top - 34 } : { x: 0, y: 0 };
-      hint.style.transform = `translate3d(${hintAt.x}px, ${hintAt.y}px, 0)`;
-    };
-
-    const place = () => {
-      const k = Math.max(s, 0.02);
-      const t = `translate3d(${(x - R).toFixed(2)}px, ${(y - R).toFixed(2)}px, 0) scale(${k.toFixed(4)})`;
-      lens.style.transform = t;
-      ring.style.transform = t;
-      // Keep the readout on screen: flip it left near the right edge.
-      ring.classList.toggle('is-left', x + R + 300 > sw);
-      handle.style.transform = `translate3d(${(x - R).toFixed(2)}px, ${(y - R).toFixed(2)}px, 0)`;
-      // inverse: content point p stays put on screen while the aperture moves
-      // Magnify about the loupe's centre; divide by k so the zoom holds steady
-      // while the aperture itself scales open or shut.
-      content.style.transform = `translate(${R}px, ${R}px) scale(${(ZOOM / k).toFixed(5)}) translate(${(-x).toFixed(2)}px, ${(-y).toFixed(2)}px)`;
-      const o = s < 0.04 ? '0' : '1';
-      lens.style.opacity = o;
-      ring.style.opacity = o;
-    };
-
-    const inspect = () => {
-      const sr = stage.getBoundingClientRect();
-      const el = document.elementFromPoint(sr.left + x, sr.top + y) as HTMLElement | null;
-      if (!el || !stage.contains(el)) {
-        readout.textContent = '';
-        return;
-      }
-      const word = el.closest<HTMLElement>('[data-inspect]');
-      if (word) {
-        readout.textContent = word.dataset.inspect ?? '';
-        return;
-      }
-      const box = el.closest<HTMLElement>('p, dl, .btn, h1');
-      if (box && box !== stage) {
-        const r = box.getBoundingClientRect();
-        const tag = box.matches('.btn') ? 'a.btn' : box.tagName.toLowerCase() + (box.className ? '.' + String(box.className).split(' ')[0].replace('hero__', '') : '');
-        readout.textContent = `${tag} · ${Math.round(r.width)}×${Math.round(r.height)}`;
-      } else readout.textContent = '';
-    };
-
-    // ── Intro: a target glides along a Catmull-Rom spline through the first
-    //    words to "opaque", and the loupe chases it on the same spring the
-    //    pointer uses, so it drags a little behind and settles with a real
-    //    overshoot instead of stopping dead. ──
-    type Pt = { x: number; y: number };
-    // Catmull-Rom through the points, re-parametrised by arc length so the
-    // glide keeps an even pace however far apart the words are.
-    const spline = (pts: Pt[]) => {
-      const P = [pts[0], ...pts, pts[pts.length - 1]];
-      const c = (a: number, b: number, cc: number, d: number, t: number) =>
-        0.5 * (2 * b + (-a + cc) * t + (2 * a - 5 * b + 4 * cc - d) * t * t + (-a + 3 * b - 3 * cc + d) * t * t * t);
-      const raw = (u: number): Pt => {
-        const f = Math.min(0.99999, Math.max(0, u)) * (pts.length - 1);
-        const i = Math.floor(f);
-        const t = f - i;
-        return {
-          x: c(P[i].x, P[i + 1].x, P[i + 2].x, P[i + 3].x, t),
-          y: c(P[i].y, P[i + 1].y, P[i + 2].y, P[i + 3].y, t),
-        };
-      };
-      const N = 240;
-      const len = [0];
-      let prev = raw(0);
-      for (let i = 1; i <= N; i++) {
-        const p = raw(i / N);
-        len.push(len[i - 1] + Math.hypot(p.x - prev.x, p.y - prev.y));
-        prev = p;
-      }
-      const total = len[N] || 1;
-      return (d: number): Pt => {
-        const target = Math.min(1, Math.max(0, d)) * total;
-        let lo = 0;
-        let hi = N;
-        while (hi - lo > 1) {
-          const mid = (lo + hi) >> 1;
-          if (len[mid] < target) lo = mid;
-          else hi = mid;
-        }
-        const seg = len[hi] - len[lo] || 1;
-        return raw((lo + (target - len[lo]) / seg) / N);
-      };
-    };
-    const sweep = (onDone: () => void) => {
-      const words = [...stage.querySelectorAll<HTMLElement>('.hero__surface .hl__w')];
-      const sr = stage.getBoundingClientRect();
-      // The words before the park word, then the park point itself (a point
-      // on the park word too would make the path double back on arrival).
-      const parkAt = words.findIndex((w) => w.hasAttribute('data-lens-park'));
-      const pts = words.slice(0, parkAt > 0 ? Math.min(parkAt, 5) : 5).map((w) => {
-        const r = w.getBoundingClientRect();
-        return { x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2 };
-      });
-      pts.push(park);
-      const at = spline(pts);
-      const dur = 2200;
-      const t0 = performance.now() + 600;
-      x = tx = pts[0].x;
-      y = ty = pts[0].y;
-      vx = vy = 0;
-      s = 0;
-      ts = 0;
-      place();
-      const step = (now: number) => {
-        if (mode !== 'intro') return;
-        const t = Math.min(1, Math.max(0, (now - t0) / dur));
-        if (now >= t0) ts = 1;
-        const e = -(Math.cos(Math.PI * t) - 1) / 2; // easeInOutSine: no lurch
-        const p = at(e);
-        tx = p.x;
-        ty = p.y;
-        kick();
-        if (t < 1) requestAnimationFrame(step);
-        else onDone();
-      };
-      requestAnimationFrame(step);
-    };
-
-    // ── Main loop: critically-damped spring toward the target. ──
-    const loop = (now: number) => {
-      raf = 0;
-      if (!visible || isXray()) return;
-      if (mode === 'park' && !fine && !reduced) {
-        // touch: a slow, small drift so the lens reads as alive
-        const t = now / 1000;
-        tx = park.x + Math.sin(t * 0.7) * Math.min(28, sw * 0.03);
-        ty = park.y + Math.sin(t * 0.53 + 1) * 10;
-      }
-      if (reduced || mode === 'drag') {
-        x = tx;
-        y = ty;
-        vx = vy = 0;
-      } else {
-        // The intro chase runs stiffer so the loupe keeps close to its path
-        // and lands with a small overshoot; the pointer gets the softer feel.
-        const k = mode === 'intro' ? 0.16 : 0.085; // stiffness
-        const d = mode === 'intro' ? 0.66 : 0.72; // damping
-        vx = (vx + (tx - x) * k) * d;
-        vy = (vy + (ty - y) * k) * d;
-        x += vx;
-        y += vy;
-      }
-      const speed = Math.hypot(vx, vy);
-      const want = ts * (1 + Math.min(speed / 90, 0.12));
-      s += (want - s) * (reduced ? 1 : 0.16);
-      place();
-      if (mode === 'follow' || mode === 'drag') {
-        if (now - lastReadout > 110) {
-          lastReadout = now;
-          inspect();
-        }
-      } else if (readout.textContent) readout.textContent = '';
-      const settled = Math.abs(tx - x) < 0.1 && Math.abs(ty - y) < 0.1 && Math.abs(want - s) < 0.002;
-      if (!settled || (mode === 'park' && !fine && !reduced)) kick();
-    };
-    const kick = () => {
-      if (started && !raf) raf = requestAnimationFrame(loop);
-    };
-
-    const toStage = (cx: number, cy: number) => {
-      const sr = stage.getBoundingClientRect();
-      return { x: cx - sr.left, y: cy - sr.top };
-    };
-
-    const showHint = () => {
-      if (hintShown) return;
-      hintShown = true;
-      hint.classList.add('is-on');
-      setTimeout(() => hint.classList.remove('is-on'), 4200);
-    };
-
-    const goPark = () => {
-      mode = 'park';
-      tx = park.x;
-      ty = park.y;
-      ts = 1;
-      kick();
-    };
-
-    // ── Pointer (mouse / pen) ──
-    stage.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch' || mode === 'drag') return;
-      if (mode === 'intro') mode = 'follow';
-      mode = 'follow';
-      lastClient = { x: e.clientX, y: e.clientY };
-      const p = toStage(e.clientX, e.clientY);
-      tx = p.x;
-      ty = p.y;
-      const target = e.target as HTMLElement;
-      ts = target.closest('a, button, input, [role="button"]') ? 0.3 : 1;
-      showHint();
-      kick();
-    });
-    stage.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'touch') return;
-      lastClient = null;
-      goPark();
-    });
-    addEventListener(
-      'scroll',
-      () => {
-        if (mode === 'follow' && lastClient) {
-          const p = toStage(lastClient.x, lastClient.y);
-          tx = p.x;
-          ty = p.y;
-          kick();
-        }
-      },
-      { passive: true },
-    );
-
-    // Click on the lens (not on a link/button) → x-ray the whole page.
-    stage.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('a, button')) return;
-      const p = toStage(e.clientX, e.clientY);
-      if (Math.hypot(p.x - x, p.y - y) <= R * Math.max(s, 0.3)) toggleXray(e.clientX, e.clientY);
-    });
-
-    // ── Touch: drag the lens by its handle; a tap toggles X-ray. ──
-    let downAt = { x: 0, y: 0, t: 0 };
-    let grab = { dx: 0, dy: 0 };
-    handle.addEventListener('pointerdown', (e) => {
-      handle.setPointerCapture(e.pointerId);
-      mode = 'drag';
-      const p = toStage(e.clientX, e.clientY);
-      downAt = { x: e.clientX, y: e.clientY, t: performance.now() };
-      grab = { dx: x - p.x, dy: y - p.y };
-      ts = 1.08;
-      kick();
-    });
-    handle.addEventListener('pointermove', (e) => {
-      if (mode !== 'drag') return;
-      const p = toStage(e.clientX, e.clientY);
-      tx = Math.max(0, Math.min(sw, p.x + grab.dx));
-      ty = Math.max(0, Math.min(sh, p.y + grab.dy));
-      kick();
-    });
-    const release = (e: PointerEvent) => {
-      if (mode !== 'drag') return;
-      const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
-      const quick = performance.now() - downAt.t < 350;
-      ts = 1;
-      if (moved < 8 && quick) toggleXray(e.clientX, e.clientY);
-      // stay where it was dropped; drift resumes from there
-      park = { x: tx, y: ty };
-      mode = 'park';
-      kick();
-    };
-    handle.addEventListener('pointerup', release);
-    handle.addEventListener('pointercancel', release);
-
-    // ── Lifecycle ──
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) kick();
-    });
-    io.observe(stage);
-    document.addEventListener('visibilitychange', () => {
-      visible = document.visibilityState === 'visible';
-      if (visible) kick();
-    });
-    addEventListener('xray:change', () => kick());
-
-    let rt = 0;
-    const onResize = () => {
-      clearTimeout(rt);
-      rt = window.setTimeout(() => {
-        const wasParked = mode === 'park';
-        measure();
-        if (mode === 'intro') return;
-        if (wasParked) {
-          x = tx = park.x;
-          y = ty = park.y;
-        }
-        place();
-        kick();
-      }, 120);
-    };
-    new ResizeObserver(onResize).observe(stage);
-
-    const start = () => {
-      measure();
-      started = true;
-      const intro = document.documentElement.classList.contains('intro');
-      if (intro && !reduced) {
-        mode = 'intro';
-        sweep(() => {
-          if (mode === 'intro') {
-            goPark();
-            if (!fine) showHint();
-          }
-        });
-      } else {
-        x = tx = park.x;
-        y = ty = park.y;
-        s = 0;
-        ts = 1;
-        mode = 'park';
-        place();
-        idleT = window.setTimeout(() => {
-          kick();
-          if (!fine) showHint();
-        }, reduced ? 0 : 250);
-      }
-    };
-    // Wait for fonts so word positions are final (the headline itself is SVG,
-    // but the eyebrow above it shifts by a pixel or two when fonts swap).
-    (document.fonts?.ready ?? Promise.resolve()).then(start);
-    void idleT;
-  }
-</script>

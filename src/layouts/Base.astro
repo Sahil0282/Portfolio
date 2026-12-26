@@ -22,12 +22,6 @@ interface Props {
   contact?: boolean;
   noindex?: boolean;
   jsonLd?: Record<string, unknown>;
-  /** Plays the first-visit intro choreography (home only). */
-  intro?: boolean;
-  /** Preload Newsreader Display Italic: set on pages whose first screen sets
-      italic display type (page titles, case-study questions). Elsewhere it
-      would only compete with the CSS for bandwidth on slow connections. */
-  italicDisplay?: boolean;
 }
 
 const {
@@ -40,10 +34,7 @@ const {
   contact = true,
   noindex,
   jsonLd,
-  intro = false,
-  italicDisplay = false,
 } = Astro.props;
-const displayPreload = italicDisplay ? [{ style: 'normal' as const }, { style: 'italic' as const }] : [{ style: 'normal' as const }];
 ---
 <!doctype html>
 <html lang="en" id="top">
@@ -51,10 +42,10 @@ const displayPreload = italicDisplay ? [{ style: 'normal' as const }, { style: '
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f2efe8" />
-    <!-- Before first paint: saved theme (or system), X-ray mode for this
-         session, and the once-per-session intro. No flash, no layout shift. -->
-    <script is:inline define:vars={{ intro }}>
+    <meta name="theme-color" content="#e9ecee" />
+    <!-- Before first paint: saved theme (or system) and X-ray mode for
+         this session. No flash, no layout shift. -->
+    <script is:inline>
       (function () {
         var d = document.documentElement;
         var theme = null;
@@ -63,25 +54,27 @@ const displayPreload = italicDisplay ? [{ style: 'normal' as const }, { style: '
           theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         d.dataset.theme = theme;
+        // Tall enough, motion welcome: the projects and the skills hold still
+        // while you scroll through them (scripts/zones.ts). A phone's address
+        // bar changes the height as it hides, so only a new width asks again.
+        var width = 0, still = matchMedia('(prefers-reduced-motion: reduce)');
+        var fit = function () {
+          var small = innerWidth < 1024;
+          if (small && innerWidth === width) return;
+          width = innerWidth;
+          d.classList.toggle('pin', innerHeight >= (small ? 600 : 640) && !still.matches);
+        };
+        fit();
+        addEventListener('resize', fit);
+        still.addEventListener('change', function () { width = 0; fit(); });
         try { if (sessionStorage.getItem('xray') === '1') d.setAttribute('data-xray', ''); } catch (e) {}
-        var bg = { light: '#f2efe8', dark: '#11100e' };
+        var bg = { light: '#e9ecee', dark: '#131517' };
         var inv = d.hasAttribute('data-xray') ? (theme === 'dark' ? 'light' : 'dark') : theme;
         document.querySelector('meta[name="theme-color"]').content = bg[inv];
-        if (intro && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          var seen = false;
-          try { seen = sessionStorage.getItem('intro') === '1'; sessionStorage.setItem('intro', '1'); } catch (e) {}
-          if (!seen) {
-            d.classList.add('intro');
-            setTimeout(function () { d.classList.remove('intro'); }, 2600);
-          }
-        }
       })();
     </script>
     <Font cssVariable="--font-text" preload={[{ style: 'normal' }]} />
-    <!-- Display italic is preloaded only where the first screen uses it
-         (see italicDisplay): there it prevents a late re-wrap (CLS). -->
-    <Font cssVariable="--font-display" preload={displayPreload} />
-    <Font cssVariable="--font-mono" preload />
+    <Font cssVariable="--font-mono" />
     <Seo
       title={title}
       description={description}
@@ -103,10 +96,8 @@ const displayPreload = italicDisplay ? [{ style: 'normal' as const }, { style: '
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <div class="ink ink--end">
-      {contact && <ContactSection />}
-      <Footer />
-    </div>
+    {contact && <ContactSection />}
+    <div class="ink"><Footer /></div>
     <div class="xray-grid" aria-hidden="true">
       <div class="container grid">
         {Array.from({ length: 12 }, () => <span></span>)}

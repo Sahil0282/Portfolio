@@ -17,28 +17,22 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
 <section class="contact section" id="contact" aria-labelledby="contact-title" data-x="section#contact">
   <div class="container grid contact__grid">
     <div class="contact__intro">
-      <p class="mono contact__kicker" data-reveal>
-        <span class="contact__dot dot" aria-hidden="true"></span>
-        <span class="subtle">Contact</span>
-        <span class="contact__rule" aria-hidden="true"></span>
-        <span class="subtle">{profile.availabilityShort}</span>
-      </p>
-      <h2 class="display contact__title" id="contact-title" data-reveal="lines">
-        <span class="mask-line" style="--l:0"><span>Let’s build something</span></span>
-        <span class="mask-line" style="--l:1"><span><em>legible</em>.</span></span>
+      <h2 class="contact__title" id="contact-title">
+        <span class="mask-line">Let’s build</span>
+        <span class="mask-line">something legible.</span>
       </h2>
-      <p class="lead contact__lede" data-reveal style="--i:2">
+      <p class="lead contact__lede">
         I’m open to software engineering internships and entry-level roles. Email is fastest, and the form lands in the same inbox.
       </p>
 
-      <div class="contact__email" data-reveal style="--i:3">
+      <div class="contact__email">
         <a class="contact__address" href={`mailto:${profile.email}`} data-x="a.email">{profile.email.split('@')[0]}@<wbr />{profile.email.split('@')[1]}</a>
         <button class="contact__copy mono" type="button" data-copy={profile.email} aria-label="Copy email address">
           <Icon name="copy" class="copy-icon" /><Icon name="check" class="check-icon" /><span data-copy-label aria-live="polite">Copy</span>
         </button>
       </div>
 
-      <ul class="contact__links" role="list" data-reveal style="--i:4">
+      <ul class="contact__links" role="list">
         {profile.links.map((l) => (
           <li>
             <a class="link mono" href={l.href} target="_blank" rel="noopener">
@@ -62,15 +56,13 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
       data-template={template}
       data-key={key}
       data-email={profile.email}
-      data-reveal
-      style="--i:2"
       data-x="form"
       action={`mailto:${profile.email}`}
       method="post"
       enctype="text/plain"
     >
       <fieldset class="cform__topics">
-        <legend class="mono subtle">What’s this about?</legend>
+        <legend>What’s this about?</legend>
         <div class="cform__chips">
           {topics.map((t, i) => (
             <label class="cform__chip">
@@ -83,18 +75,18 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
 
       <div class="cform__row">
         <div class="cform__field">
-          <label class="mono" for="cf-name">Name</label>
+          <label for="cf-name">Name</label>
           <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="cf-name-err" />
           <p class="cform__err" id="cf-name-err" aria-live="polite"></p>
         </div>
         <div class="cform__field">
-          <label class="mono" for="cf-email">Email</label>
+          <label for="cf-email">Email</label>
           <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="cf-email-err" />
           <p class="cform__err" id="cf-email-err" aria-live="polite"></p>
         </div>
       </div>
       <div class="cform__field">
-        <label class="mono" for="cf-message">Message</label>
+        <label for="cf-message">Message</label>
         <textarea id="cf-message" name="message" rows="5" required minlength="10" maxlength="5000" aria-describedby="cf-message-err"></textarea>
         <p class="cform__err" id="cf-message-err" aria-live="polite"></p>
       </div>
@@ -104,7 +96,7 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
       </div>
 
       <div class="cform__foot">
-        <button class="btn" type="submit" data-magnetic>
+        <button class="btn" type="submit">
           <span data-submit-label>Send message</span>
           <Icon name="arrow-right" />
         </button>
@@ -112,7 +104,7 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
       </div>
       <p class="cform__note subtle">
         {mode === 'emailjs'
-          ? 'Sent securely through EmailJS. If that ever fails, your email app opens with the message ready to go.'
+          ? 'It goes straight to my inbox. If it can’t send, your email app opens with the message ready to go.'
           : 'This opens your email app with the message ready to go.'}
       </p>
     </form>
@@ -120,11 +112,6 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
 </section>
 
 <style>
-  /* Contact and footer share one ink sheet, so the gap between them is a
-     beat, not a full section break. */
-  .contact {
-    padding-bottom: clamp(var(--s-8), 8vw, var(--s-10));
-  }
   .contact__grid {
     row-gap: var(--s-8);
     align-items: start;
@@ -142,23 +129,12 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
     }
     .cform {
       grid-column: 8 / -1;
-      padding-top: calc(var(--t-mono) * 1.45 + var(--s-5));
     }
   }
-  .contact__kicker {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2) var(--s-4);
-    margin-bottom: var(--s-6);
-  }
-  .contact__rule {
-    flex: 0 1 4rem;
-    height: 1px;
-    background: var(--line-2);
-  }
-  .contact__title em {
-    font-style: italic;
+  .contact__title {
+    font-size: var(--t-mega);
+    line-height: var(--lh-mega);
+    letter-spacing: var(--track-mega);
   }
   .contact__lede {
     margin-top: var(--s-5);
@@ -175,19 +151,19 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
   /* The address is the real call to action, so it's set like a headline. */
   .contact__address {
     font-family: var(--ff-display);
+    font-weight: 560;
     /* Sized to its column so the address stays on one line at every width
        (≈ 11.5em long); if it ever must wrap, <wbr> breaks it after the @. */
-    font-size: clamp(1.5rem, 8cqi, 3.25rem);
+    font-size: clamp(1.25rem, 6.9cqi, 2.9rem);
     line-height: 1.05;
     letter-spacing: -0.02em;
     overflow-wrap: anywhere;
-    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat;
-    padding-bottom: 0.08em;
-    transition: background-size var(--dur-3) var(--ease-out);
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.16em;
   }
-  .contact__address:hover,
-  .contact__address:focus-visible {
-    background-size: 100% 2px;
+  .contact__address:hover {
+    text-decoration-thickness: 0.14em;
   }
   .contact__copy {
     position: relative;
@@ -196,14 +172,18 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
     gap: var(--s-2);
     min-height: 2.25rem;
     padding: 0 var(--s-3);
-    border: 1px solid var(--line-2);
-    border-radius: var(--r-pill);
-    color: var(--fg-2);
-    transition: color var(--dur-1) ease, border-color var(--dur-1) ease, background-color var(--dur-1) ease;
+    border: 2px solid var(--fg);
+    border-radius: var(--r-1);
+    font-weight: 600;
+    transition: background-color 140ms ease, scale 140ms var(--ease-out-quart);
   }
-  .contact__copy:hover {
-    color: var(--fg);
-    border-color: var(--fg);
+  .contact__copy:active {
+    scale: 0.97;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .contact__copy:hover {
+      background: #ffffff;
+    }
   }
   .contact__copy :global(.check-icon) {
     display: none;
@@ -214,15 +194,14 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
     }
   }
   .contact__copy:global(.is-copied) {
-    color: var(--ok);
-    border-color: var(--ok);
+    background: #ffffff;
   }
   .contact__copy:global(.is-copied) :global(.copy-icon) {
     display: none;
   }
   .contact__copy:global(.is-copied) :global(.check-icon) {
     display: block;
-    animation: pop var(--dur-3) var(--ease-spring);
+    animation: pop var(--dur-3) var(--ease-out-quart);
   }
   @keyframes pop {
     from {
@@ -248,16 +227,13 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
       width: 100%;
       min-height: 3rem;
       padding: 0 var(--s-4);
-      border: 1px solid var(--line-2);
-      border-radius: var(--r-2);
+      border: 2px solid var(--fg);
+      border-radius: var(--r-1);
+      text-decoration: none;
       transition:
         border-color var(--dur-1) ease,
         background-color var(--dur-1) ease,
-        scale var(--dur-2) var(--ease-spring);
-    }
-    .contact__links .link::before,
-    .contact__links .link::after {
-      display: none;
+        scale var(--dur-2) var(--ease-out-quart);
     }
     .contact__links .link:active {
       background: var(--bg-2);
@@ -278,6 +254,7 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
   .cform__topics legend {
     margin-bottom: var(--s-3);
     padding: 0;
+    font-weight: 600;
   }
   .cform__chips {
     display: flex;
@@ -297,21 +274,21 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
   .cform__chip span {
     display: inline-flex;
     align-items: center;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding: 0 var(--s-4);
-    border: 1px solid var(--line-2);
-    border-radius: var(--r-pill);
-    font-size: var(--t-small);
-    color: var(--fg-2);
+    border: 2px solid var(--fg);
+    border-radius: var(--r-1);
+    font-weight: 600;
     transition:
       color var(--dur-1) ease,
       background-color var(--dur-2) var(--ease-out),
       border-color var(--dur-1) ease,
-      transform var(--dur-2) var(--ease-spring);
+      transform var(--dur-2) var(--ease-out-quart);
   }
-  .cform__chip:hover span {
-    border-color: var(--fg);
-    color: var(--fg);
+  @media (hover: hover) and (pointer: fine) {
+    .cform__chip:hover span {
+      background: #ffffff;
+    }
   }
   .cform__chip input:checked + span {
     background: var(--fg);
@@ -322,7 +299,7 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
     transform: scale(0.96);
   }
   .cform__chip input:focus-visible + span {
-    outline: 2px solid var(--accent);
+    outline: 3px solid var(--focus);
     outline-offset: 3px;
   }
 
@@ -340,7 +317,7 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
     gap: var(--s-2);
   }
   .cform__field label {
-    color: var(--fg-2);
+    font-weight: 600;
   }
   .cform input[type='text'],
   .cform input[type='email'],
@@ -348,9 +325,9 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
     width: 100%;
     min-height: 3rem;
     padding: 0.7rem 0.85rem;
-    border: 1px solid var(--line-2);
+    border: 2px solid var(--fg);
     border-radius: var(--r-1);
-    background: color-mix(in srgb, var(--bg-2) 55%, var(--bg));
+    background: light-dark(#ffffff, var(--bg-2));
     color: var(--fg);
     font-size: 1.0625rem;
     line-height: 1.5;
@@ -360,25 +337,18 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
     resize: vertical;
     min-height: 9rem;
   }
-  .cform input:hover,
-  .cform textarea:hover {
-    border-color: var(--fg-3);
-  }
   .cform input:focus-visible,
   .cform textarea:focus-visible {
-    outline: none;
-    border-color: var(--fg);
-    background: var(--bg);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+    outline: 3px solid var(--fg);
+    outline-offset: 2px;
   }
   .cform [aria-invalid='true'] {
-    border-color: var(--accent) !important;
+    border-color: var(--bad) !important;
   }
   .cform__err {
-    min-height: 1.25rem;
-    font-family: var(--ff-mono);
-    font-size: 0.75rem;
-    color: var(--accent-fg);
+    min-height: 1.4rem;
+    font-weight: 600;
+    color: var(--bad);
   }
   .cform__err:empty {
     min-height: 0;
@@ -403,7 +373,7 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
     color: var(--ok);
   }
   .cform__status[data-kind='err'] {
-    color: var(--accent-fg);
+    color: var(--bad);
   }
   .cform__note {
     font-size: var(--t-small);
@@ -508,6 +478,7 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
     };
 
     let busy = false;
+    let settle = 0; // puts the button back to rest after a message has gone
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (busy) return;
@@ -532,6 +503,8 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
       }
 
       busy = true;
+      clearTimeout(settle);
+      form.classList.remove('is-sent');
       form.classList.add('is-sending');
       submitLabel.textContent = 'Sending…';
       say('');
@@ -539,6 +512,8 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
         const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          // A stalled connection falls back to the email app like any failure.
+          signal: AbortSignal.timeout(20_000),
           body: JSON.stringify({
             service_id: form.dataset.service,
             template_id: form.dataset.template,
@@ -556,8 +531,9 @@ const topics = ['Hiring', 'A project', 'Just saying hello'];
         form.classList.add('is-sent');
         say(`Sent. Thanks, ${name.split(' ')[0]}. It’s in my inbox now.`, 'ok');
         submitLabel.textContent = 'Sent';
-        form.reset();
-        setTimeout(() => {
+        // Keep anything typed while it was sending.
+        if (fields.message.value.trim() === message) form.reset();
+        settle = window.setTimeout(() => {
           form.classList.remove('is-sent');
           submitLabel.textContent = 'Send message';
         }, 6000);

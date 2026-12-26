@@ -20,7 +20,7 @@ const countable = parts.length === 1 && (value.match(/\d[\d,.]*/g) ?? []).length
 ) : countable ? (
   <span class:list={['mv', className]}>
     <span class="sr-only">{value}</span>
-    <span aria-hidden="true" data-count>{value}</span>
+    <span aria-hidden="true">{value}</span>
   </span>
 ) : (
   <span class:list={['mv', className]}>{value}</span>

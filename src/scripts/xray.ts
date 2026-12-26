@@ -1,7 +1,7 @@
 /**
  * X-ray mode: the whole page inverts and shows how it's built — the grid,
  * element outlines labelled with their real rendered sizes, and a HUD of live
- * performance numbers. Toggle with the nav button, the hero lens, or "X".
+ * performance numbers. Toggle with the nav button or "X".
  * The HUD code is only downloaded the first time X-ray mode is switched on.
  */
 import { revealCircle } from './reveal-circle';

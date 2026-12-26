@@ -25,10 +25,10 @@ const range = (a: string, b: string) => {
   <span class="tl__spine" aria-hidden="true"></span>
   <ol class="tl__list" role="list">
     {experience.map((e) => (
-      <li class="tl__item" data-reveal-group>
-        <span class:list={['tl__node', e.end === 'Present' && 'tl__node--now']} aria-hidden="true" data-r="pop" style="--d:120ms"></span>
-        <p class="tl__when mono" data-r="fade">{range(e.start, e.end)}</p>
-        <div class="tl__what" data-r="rise" style="--d:90ms">
+      <li class="tl__item">
+        <span class:list={['tl__node', e.end === 'Present' && 'tl__node--now']} aria-hidden="true"></span>
+        <p class="tl__when mono">{range(e.start, e.end)}</p>
+        <div class="tl__what">
           <h3 class="tl__role">
             {e.role} <span class="tl__at">at</span> <span class="tl__org">{e.org}</span>
           </h3>
@@ -52,10 +52,10 @@ const range = (a: string, b: string) => {
     )}
     {withEducation &&
       education.map((ed) => (
-        <li class="tl__item tl__item--edu" data-reveal-group>
-          <span class="tl__node tl__node--edu" aria-hidden="true" data-r="pop" style="--d:120ms"></span>
-          <p class="tl__when mono" data-r="fade">{ed.when}</p>
-          <div class="tl__what" data-r="rise" style="--d:90ms">
+        <li class="tl__item tl__item--edu">
+          <span class="tl__node tl__node--edu" aria-hidden="true"></span>
+          <p class="tl__when mono">{ed.when}</p>
+          <div class="tl__what">
             <h3 class="tl__role">
               {ed.degree} <span class="tl__at">at</span> <span class="tl__org">{ed.school}</span>
             </h3>
@@ -71,31 +71,17 @@ const range = (a: string, b: string) => {
   .tl {
     position: relative;
     container-type: inline-size;
-    --node: 0.6875rem;
+    --node: 1rem;
     --x: calc(var(--node) / 2);
   }
   .tl__spine {
     position: absolute;
-    left: calc(var(--x) - 0.5px);
+    left: calc(var(--x) - 1px);
     top: 0.6rem;
     bottom: 0.6rem;
-    width: 1px;
+    width: 2px;
     background: var(--line-2);
     transform-origin: top;
-  }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .tl__spine {
-        animation: spine linear both;
-        animation-timeline: view();
-        animation-range: entry 10% cover 55%;
-      }
-      @keyframes spine {
-        from {
-          transform: scaleY(0);
-        }
-      }
-    }
   }
   .tl__list {
     display: grid;
@@ -122,26 +108,10 @@ const range = (a: string, b: string) => {
     height: var(--node);
     border-radius: 50%;
     background: var(--bg);
-    border: 1px solid var(--fg-3);
+    border: 2px solid var(--fg);
   }
   .tl__node--now {
-    background: var(--accent);
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
-  }
-  /* The current role is live: it breathes like the availability dot. */
-  .tl__node--now::after {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    background: var(--accent);
-    animation: dot-pulse 2.4s var(--ease-out) infinite;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .tl__node--now::after {
-      display: none;
-    }
+    background: var(--signal);
   }
   .tl__node--edu {
     border-radius: 2px;
@@ -152,12 +122,13 @@ const range = (a: string, b: string) => {
   }
   .tl__role {
     font-size: var(--t-h3);
+    font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.01em;
   }
   .tl__at {
-    font-style: italic;
-    color: var(--fg-3);
+    font-weight: 400;
+    color: var(--fg-2);
   }
   .tl__summary {
     margin-top: var(--s-3);
