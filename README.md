@@ -86,7 +86,8 @@ That's it. The home page, Work page, case study, sitemap, share image
 **The page does not keep growing.** Scrolling goes through the projects one by
 one, and together they share a set distance: five screens at most, reached with
 the fourth project. The first five by `order` are taken
-apart; any after that share one closing slide, “More projects”.
+apart. Projects marked `side: true` share one closing slide, “Side projects”, up
+to three of them in small working phones; beyond that it becomes a grid.
 `featured: false` keeps a project off the home page but on the Work page. The
 hero shows the first three.
 
@@ -104,6 +105,8 @@ headline number, the summary and the cover. To make one, add
 `src/components/exhibits/my-project.astro` (same name as the project's file) and
 it is picked up by itself (`scripts/show.ts` lets it play once on arrival); then run `node scripts/shoot-plates.mjs` with the dev
 server on, to photograph it for the hero.
+A side project's working part goes in `src/components/pocket/` instead, drawn in
+`cqw` for a phone-shaped box, and tall screenshots go under `phones:`.
 
 ### Add a skill
 
@@ -114,7 +117,8 @@ Add one line under its group in `stack`, in `src/data/profile.ts`:
 ```
 
 It becomes one more slat on the drum, in the colour of its project (white if
-several use it), and joins the list beside it. `{ name: 'Redis' }` alone is fine
+several use it), and joins the list beside it. A tool you use on everything, rather than in one project, says so
+with `daily: 'What I use it for.'`. `{ name: 'Redis' }` alone is fine
 for something that is on the résumé but in none of the projects: it goes on the
 list's “Also” line. The drum makes room: with more skills each slat gets a
 little narrower, and the section stays at two and a half screens.

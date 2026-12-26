@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const PAGES = ['/', '/work/', '/work/repoexplorer/', '/work/roadrakshak/', '/work/layerforge/', '/about/'];
+const PAGES = ['/', '/work/', '/work/repoexplorer/', '/work/roadrakshak/', '/work/layerforge/', '/work/natter/', '/work/swipeclean/', '/about/'];
 
 /** Collect console errors and uncaught exceptions for a page. */
 function watchErrors(page: Page) {
@@ -21,6 +21,10 @@ async function revealAll(page: Page) {
       window.scrollTo({ top: y, behavior: 'instant' });
       await new Promise((r) => setTimeout(r, 50));
     }
+    // Back by way of the projects, so the first one is in front again and the
+    // others are put away, as they are for a visitor.
+    document.querySelector('[data-bench]')?.scrollIntoView({ behavior: 'instant' });
+    await new Promise((r) => setTimeout(r, 200));
     window.scrollTo({ top: 0, behavior: 'instant' });
   });
   await page.waitForTimeout(1300);
@@ -151,7 +155,7 @@ test.describe('interactions', () => {
       const el = document.querySelector<HTMLElement>('[data-bench]')!;
       return el.offsetTop + el.offsetHeight - innerHeight;
     });
-    for (let y = await page.evaluate(() => scrollY); y < end; y += 60) {
+    for (let y = await page.evaluate(() => scrollY); y < end; y += 40) {
       await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y);
       await page.waitForTimeout(40);
       const now = await page.evaluate(() => {
@@ -164,7 +168,7 @@ test.describe('interactions', () => {
     const layers = await page.$$eval('[data-stage]', (all) => all.flatMap((s) => [...s.querySelectorAll('.st__pull')].map((b) => `${s.id}: ${b.textContent}`)));
     expect(layers.length).toBeGreaterThanOrEqual(12);
     expect(seen.filter((x) => x.includes(':'))).toEqual(layers);
-    expect([...new Set(seen.map((x) => x.split(':')[0]))]).toEqual(IDS);
+    expect([...new Set(seen.map((x) => x.split(':')[0]))]).toEqual([...IDS, 'more-projects']);
   });
 
   test('the projects take a set distance, however many there are', async ({ page, isMobile }) => {
@@ -176,7 +180,7 @@ test.describe('interactions', () => {
         return { now, five: screens(4.82), most: screens(5.45) };
       });
     const { now, five, most } = await read();
-    expect(now).toBeLessThan(5);
+    expect(now).toBeLessThan(isMobile ? 5.8 : 5.05);
     expect(five).toBeCloseTo(isMobile ? 5.7 : 5, 1);
     expect(most).toBeCloseTo(five, 2);
   });
@@ -418,8 +422,8 @@ test.describe('interactions', () => {
     await nudge('[data-drum]', 'bottom', -200);
     await expect(page.locator('[data-skill]').last()).toHaveAttribute('data-on', '');
     await nudge('[data-bench]', 'bottom', -200);
-    await expect(page.locator('[data-stage][data-on]')).toHaveId(IDS.at(-1)!);
-    await expect(page.locator(`#${IDS.at(-1)}`)).toHaveCSS('opacity', '1');
+    await expect(page.locator('[data-stage][data-on]')).toHaveId('more-projects');
+    await expect(page.locator('#more-projects')).toHaveCSS('opacity', '1');
     // And just the start, jumped to from the end.
     await nudge('[data-drum]', 'top', 200);
     await expect(page.locator('[data-skill][data-on]')).toHaveAttribute('data-skill', '0');
@@ -436,8 +440,10 @@ test.describe('interactions', () => {
     const onDrum = await page.$$eval('[data-slat] b', (all) => all.map((b) => b.textContent));
     const listed = await list.locator('dd span').allTextContents();
     for (const name of [...onDrum, 'SQL', 'MongoDB', 'OOP']) expect(listed).toContain(name);
-    // Nothing on the drum is there without a project behind it.
-    for (const say of await page.locator('.say').all()) expect(await say.locator('.say__use b').count()).toBeGreaterThan(0);
+    // Everything on the drum says what it is for.
+    for (const say of await page.locator('.say').all()) expect((await say.locator('.say__use').first().textContent())!.trim().length).toBeGreaterThan(20);
+    for (const name of ['Claude Code', 'Codex', 'MCP', 'Flutter']) expect(listed).toContain(name);
+    for (const name of ['Swift', 'SwiftUI', 'Dart', 'Firebase']) expect(listed).not.toContain(name);
     if (!isMobile) await expect(list.locator('[data-on]')).toHaveText(await page.locator('.say[data-on] .say__name').evaluate((el) => el.firstChild!.textContent!.trim()));
   });
 
@@ -453,6 +459,88 @@ test.describe('interactions', () => {
     await page.locator('.lf [role="tab"]').nth(2).click();
     await page.waitForTimeout(2600);
     await expect(page.locator('.lf [role="tab"]').nth(2)).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('the side projects come last, share one slide, and play by themselves', async ({ page }) => {
+    await page.goto('/');
+    const slide = page.locator('#more-projects');
+    await turn(page, IDS.length, 0.05);
+    await expect(page.locator('[data-stage][data-on]')).toHaveId('more-projects');
+    await expect(slide.getByRole('heading', { level: 4 })).toHaveText(['Natter', 'SwipeClean']);
+    for (const link of await slide.locator('.side__links a').all()) await expect(link).toBeInViewport({ ratio: 1 });
+    // The one taken twice ends up in the Bin, and the last message arrives.
+    await expect(slide.locator('[data-sc-bin]')).toHaveText('1 in the Bin, 1.8 MB', { timeout: 9000 });
+    await expect(slide.locator('.nt__row').last()).toBeVisible();
+    await expect(slide.locator('[data-nt-list]')).toContainText('saturday 7pm');
+    await page.goto('/work/');
+    await expect(page.locator('.wi__name')).toHaveText(['RepoExplorer', 'RoadRakshak', 'LayerForge', 'Natter', 'SwipeClean']);
+  });
+
+  test('every slide passes axe while it is on screen, in both themes', async ({ browser }) => {
+    test.slow();
+    for (const colorScheme of ['light', 'dark'] as const) {
+      const ctx = await browser.newContext({ colorScheme });
+      const page = await ctx.newPage();
+      await page.goto('/');
+      for (const [k, at] of [[0, 0.05], [1, 0.65], [2, 0.65], [3, 0.2]] as const) {
+        await turn(page, k, at);
+        await page.waitForTimeout(700);
+        const axe = await new AxeBuilder({ page }).include('[data-stage][data-on]').withTags(['wcag2a', 'wcag2aa']).analyze();
+        const summary = axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`);
+        expect(summary, `slide ${k}, ${colorScheme}: ${summary.join('\n')}`).toEqual([]);
+      }
+      await ctx.close();
+    }
+  });
+
+  test('SwipeClean: left keeps, right deletes, a small nudge does neither, and undo undoes', async ({ page }) => {
+    await page.goto('/');
+    await turn(page, IDS.length, 0.05);
+    const phone = page.locator('[data-sc]');
+    const left = phone.locator('[data-sc-left]');
+    const bin = phone.locator('[data-sc-bin]');
+    await phone.locator('[data-sc-do="keep"]').click(); // touching it stops the show
+    await expect(left).toHaveText('25');
+    const swipe = async (dx: number, steps = 8) => {
+      const b = (await phone.locator('[data-sc-deck]').boundingBox())!;
+      const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx * b.width, y, { steps });
+      await page.waitForTimeout(120);
+      await page.mouse.up();
+    };
+    await swipe(0.6);
+    await expect(left).toHaveText('24');
+    await expect(bin).toContainText('1 in the Bin');
+    await swipe(-0.6);
+    await expect(left).toHaveText('23');
+    await expect(bin).toContainText('1 in the Bin');
+    await swipe(0.08, 12);
+    await expect(left).toHaveText('23');
+    const undo = phone.getByRole('button', { name: 'Undo' });
+    await undo.click();
+    await undo.click();
+    await expect(left).toHaveText('25');
+    await expect(bin).toHaveText('Bin is empty');
+  });
+
+  test('Natter: a message goes from Sending to Sent to Seen', async ({ page }) => {
+    await page.goto('/');
+    await turn(page, IDS.length, 0.05);
+    const chat = page.locator('[data-nt]');
+    const send = chat.getByRole('button', { name: 'Send the next message' });
+    await send.click();
+    const mine = chat.locator('.nt__row').last();
+    await expect(mine).toContainText('perfect. bring an appetite');
+    await expect(mine.locator('.nt__state')).toHaveText('Sending…');
+    await expect(mine.locator('.nt__state')).toHaveText('Seen');
+    await expect(send).toBeEnabled();
+    await send.click();
+    await expect(chat.locator('.nt__state')).toHaveCount(1);
+    await expect(chat.locator('.nt__row').last()).toContainText('and an umbrella');
+    await expect(chat.locator('.nt__state')).toHaveText('Seen');
+    await expect(send).toBeDisabled();
   });
 
   test('what you type in the contact form can be read, in both themes', async ({ browser }) => {

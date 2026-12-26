@@ -155,6 +155,14 @@ LayerForge goes through its findings. It ends where it began, and stops for good
 the moment somebody touches it. Each project also carries one number beside its
 name, because a recruiter may only stay twenty seconds.
 
+### Side projects
+
+Things built to learn or for their own sake come after the three that carry the
+argument, together, on one slide. Each is a small working phone in the app's own
+colours: Natter answers and shows Sending, Sent, Seen; SwipeClean's photos can be
+swiped, by the same rule the app uses. The label says why each was built, so
+nobody mistakes them for the main work.
+
 ### The drum
 
 The skills are slats on a drum, all of them on one turn. It rolls as you scroll,
@@ -162,7 +170,8 @@ and the slat that faces you says what it did in which project. A slat's colour i
 its project's; white is shared, with a mark for each. It says what each did,
 never how good Sahil is at it: no bars, stars or percentages.
 
-Only what a project proves is on the drum. The list beside it (below it on a
+Only what a project proves is on the drum, and the agentic tools used on all of
+them, in plain grey. The list beside it (below it on a
 phone) has everything at once for anyone who scans, with the one in front
 marked, and what no project uses goes there as “Also”. This is the one dark
 section, so the page has a change of light before its end.
