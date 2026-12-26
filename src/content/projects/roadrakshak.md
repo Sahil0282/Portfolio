@@ -1,9 +1,9 @@
 ---
 title: RoadRakshak
 order: 2
-accent: '#c98a12'
+accent: '#ff8a3c'
 question: Which roads need fixing first?
-summary: A road-condition platform for the national highways in nine districts of Maharashtra. It maps every segment, scores its health from 0 to 100 and tracks it through inspection and repair, with AI-verified citizen complaints.
+summary: A road-condition platform for the national highways in nine districts of Maharashtra. It maps every segment, scores its health from 0 to 100 and tracks it through inspection and repair, with AI that marks the damage in citizens’ photos.
 year: '2026'
 kind: Team project
 role: I built the ML road-health scoring engine, the Gemini photo-verification overlay and the automated PDF report pipeline.
@@ -38,9 +38,29 @@ secondary:
   src: ../../assets/projects/crop-roadrakshak-registry.png
   alt: Road registry detail showing the band distribution, 2,717 critical roads, and segments in band E with Road-CIBIL scores of 25.
   tone: light
+credit: Team project. I built the scoring engine.
+proof:
+  value: '16,312'
+  label: highway segments scored on one scale
+plate:
+  bg: '#171b1e'
+  fg: '#ff8a3c'
+layers:
+  - name: The answer
+    made: One score, 0 to 100
+    what: Every road on the same scale, so the worst ones are easy to find.
+  - name: The platform
+    made: React, Leaflet, Express
+    what: 'The team’s app: map, road registry, inspections and complaints, all fed by the scores.'
+  - name: The scoring engine
+    made: FastAPI, scikit-learn
+    what: Weighs ten kinds of damage, then blends in a RandomForest, 70 to 30.
+    mine: true
+  - name: The roads
+    what: 16,312 segments of national highway. Real shapes from OpenStreetMap, demo data for their condition.
 pipeline:
   - step: Score every segment
-    detail: A scikit-learn RandomForest, served through FastAPI, turns each segment’s recorded attributes into a 0–100 “Road-CIBIL” health score, a credit score for roads.
+    detail: A scikit-learn RandomForest, served through FastAPI, turns each segment’s attributes (demo data in this build) into a 0–100 “Road-CIBIL” health score, a credit score for roads.
   - step: Put the score to work
     detail: Scores flow into the road registry and the inspection-scheduling screens, where bands from A+ to E surface the worst segments first.
   - step: Verify complaints

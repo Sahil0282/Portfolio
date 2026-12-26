@@ -7,6 +7,8 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'must be a 6-digit hex colour, e.g. #5b5bd6');
+
 const projects = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/projects' }),
   schema: ({ image }) => {
@@ -39,6 +41,36 @@ const projects = defineCollection({
       year: z.string(),
       /** e.g. "Solo project", "Team project". */
       kind: z.string(),
+      /** Who made it, in one short line on the home page. Defaults to `kind`;
+          on a team project, say which part is yours. */
+      credit: z.string().optional(),
+      /** The one result to remember, shown beside its name on the home page.
+          Defaults to the first of `metrics`. Keep the label to a short line. */
+      proof: z.object({ value: z.string(), label: z.string() }).optional(),
+      /** The colours of its plates: background and text. Defaults to a pale
+          tint of `accent`. */
+      plate: z.object({ bg: hex, fg: hex }).optional(),
+      /** What it is made of, from the answer on top down to the raw thing
+          underneath. The home page takes the project apart into these. Keep
+          `what` under about 95 characters so it fits two lines. */
+      layers: z
+        .array(
+          z.object({
+            name: z.string(),
+            what: z.string(),
+            /** The tools in this layer. */
+            made: z.string().optional(),
+            /** On a team project: this is the layer Sahil built. */
+            mine: z.boolean().default(false),
+            /** What its plate shows: a screenshot, or a few real lines of code
+                or output. With neither, the plate carries its name. */
+            image: image().optional(),
+            code: z.string().optional(),
+          }),
+        )
+        .min(2)
+        .max(4)
+        .optional(),
       /** One line: what *you* did. Keep it specific for team projects. */
       role: z.string(),
       stack: z.array(z.string()).min(1),
@@ -49,6 +81,10 @@ const projects = defineCollection({
             href: z.url(),
             /** Small print shown under the link (e.g. cold-start warnings). */
             note: z.string().optional(),
+            /** An address that wakes its server, for free hosting that falls
+                asleep. Fetched when a visitor reaches the project, so the demo
+                is ready by the time they press it. */
+            wake: z.url().optional(),
           }),
         )
         .default([]),

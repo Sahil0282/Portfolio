@@ -1,7 +1,7 @@
 ---
 title: LayerForge
 order: 3
-accent: '#1b8a7a'
+accent: '#4fa8d8'
 question: Why is my Docker image this big?
 summary: A local-first, fully offline CLI that reads a Docker or OCI image layer by layer and explains why it’s the size it is, what risks it carries and exactly what to change, with the bytes each fix saves.
 year: '2026'
@@ -17,6 +17,10 @@ stack:
 links:
   - label: Source on GitHub
     href: https://github.com/Sahil0282/LayerForge
+credit: Command-line tool, solo project
+proof:
+  value: 29 rules
+  label: behind every report, checked by 245 unit tests
 metrics:
   - value: '29'
     label: deterministic rules
@@ -67,6 +71,21 @@ secondary:
       "ranRules": 29,
       "ignoredRules": []
     }
+plate:
+  bg: '#cfe6f2'
+  fg: '#06283d'
+layers:
+  - name: The report
+    made: Node.js, Commander
+    what: What is wrong, what to change, and how many bytes each fix saves.
+  - name: 29 rules
+    made: Pure functions, 245 tests
+    what: Each one looks for a single mistake, and says how sure it is.
+  - name: The replay
+    made: tar-stream, dockerode
+    what: Applies the layers in order, so a file that was deleted but still ships can’t hide.
+  - name: The image
+    what: At first glance, all you get is one number.
 pipeline:
   - step: Read the image
     detail: Talks to the local Docker daemon through dockerode, or streams a docker save tarball with tar-stream, covering legacy and OCI layouts, gzip and zstd layers, and multi-platform archives.
@@ -93,10 +112,10 @@ Solo project, designed and built end to end. That covers the archive reader, the
 
 One decision holds the rest up: the analysis core never touches I/O. The CLI is a thin shell that reads the image and prints the report. In between, the rules are pure functions over an in-memory model, which keeps the engine deterministic, reusable as a library and cheap to test.
 
-The health score is honest by construction: Security 40%, Efficiency 30%, Size 30%, each derived from measured bytes rather than arbitrary thresholds. Absolute size is never punished, so a 2 GB ML image can score 100 if nothing in it is provably removable.
+The health score weighs Security 40%, Efficiency 30% and Size 30%. The weights are a design choice; what they weigh is measured from the image’s own bytes. Absolute size is never punished, so a 2 GB ML image can score 100 if nothing in it is provably removable.
 
 ## Result
 
-On the README’s deliberately bloated Python image, LayerForge flags **289 MB** as provably removable and shows that its top three fixes alone would cut about **226 MB**, 19.5% of the final filesystem. A clean `alpine:3.22` gets a clean report (97/100) with no invented findings. It’s been exercised against Alpine, scratch, multi-stage and deliberately corrupt archives.
+On the README’s deliberately bloated Python image, LayerForge flags **289 MB** as provably removable and estimates that its top three fixes alone would cut about **226 MB**, 19.5% of the final filesystem. A clean `alpine:3.22` gets a clean report (97/100) with no invented findings. It’s been exercised against Alpine, scratch, multi-stage and deliberately corrupt archives.
 
 Keeping the core pure paid off where it matters for a tool people wire into CI: 29 rules, 245 unit tests and 84% line coverage.

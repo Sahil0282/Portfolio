@@ -1,7 +1,7 @@
 ---
 title: RepoExplorer
 order: 1
-accent: '#5b5bd6'
+accent: '#3fa564'
 question: What does this codebase actually do?
 summary: A full-stack RAG tool that answers plain-English questions about any public GitHub repository, marks the exact lines that back each answer, and draws what happens step by step.
 year: '2025'
@@ -24,6 +24,7 @@ links:
   - label: Live demo
     href: https://repo-explorer-one.vercel.app
     note: Runs on a free-tier server, so the first visit can take about a minute to wake it.
+    wake: https://repo-explorer-backend.onrender.com/api/wake
   - label: Source on GitHub
     href: https://github.com/Sahil0282/repo-explorer
 metrics:
@@ -46,6 +47,25 @@ secondary:
   src: ../../assets/projects/crop-repoexplorer-flow.png
   alt: Part of the flow RepoExplorer drew for a request to Express, from receiving the request to sending the response, with the file and lines behind each step.
   tone: light
+credit: Web app, solo project
+proof:
+  value: 33% → 77%
+  label: right code in the top five, against keyword search
+plate:
+  bg: '#cfe9d1'
+  fg: '#12241a'
+layers:
+  - name: The answer
+    made: React, Vite
+    what: Every sentence carries a number, and every number opens the lines that prove it.
+  - name: The call graph
+    made: Express, Babel, tree-sitter
+    what: Which function calls which, so an answer can follow a request from file to file.
+  - name: The search
+    made: FastAPI, BM25, ChromaDB, Gemini
+    what: By name and by meaning. The right code makes the top five 77% of the time; keywords alone, 33%.
+  - name: The code
+    what: Any public GitHub repo. This is Express, and this one file runs past a thousand lines.
 pipeline:
   - step: Read the code
     detail: The Express backend copies the repo and parses it with Babel and tree-sitter. It names every function, works out which one calls which, and matches each request a site sends to the server route that answers it.
@@ -99,4 +119,4 @@ I didn’t want “hybrid is better” to be a hunch, so I measured it. The firs
 
 The test now has 64 plain-language questions about four real repositories, and none of them names the function that answers it. Two repos are for tuning. The other two are held out, like a test set in machine learning. On those, keyword search alone put the right code in the top five for **10 of 30** questions. RepoExplorer gets **23 of 30** in a new repo’s first minutes, before its embeddings are ready. With the index complete, it found the right code for all 16 questions about `psf/requests`.
 
-These are small sets, so I read them as a guide, not a guarantee. A further 114 automated tests run on every push.
+These numbers say how often it finds the right code, not how often the written answer is right, and the sets are small, so I read them as a guide, not a guarantee. A further 114 automated tests run on every push.
