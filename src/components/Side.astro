@@ -1,0 +1,153 @@
+---
+/**
+ * One side project on the closing slide: its working part in a phone, and
+ * beside it (below it on a phone) what it is. The working part is picked up
+ * from pocket/ by the name of the project's file; without one, the phone shows
+ * the first of its `phones`, or its cover.
+ */
+import { Picture } from 'astro:assets';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import Icon from './Icon.astro';
+import { topOf, type Project } from '../lib/projects';
+
+const { project } = Astro.props as { project: Project };
+const p = project.data;
+const live = p.links.find((l) => /demo|live/i.test(l.label));
+const source = p.links.find((l) => /github|source|repo/i.test(l.label));
+const proof = p.proof ?? p.metrics[0];
+const top = topOf(project);
+const pockets = import.meta.glob<{ default: AstroComponentFactory }>('./pocket/*.astro', { eager: true });
+const Pocket = pockets[`./pocket/${project.id}.astro`]?.default;
+---
+<article class="side" aria-labelledby={`side-${project.id}`} data-x={`article.side · ${project.id}`}>
+  <div class="side__phone">
+    <div class="side__screen">
+      {Pocket ? <Pocket /> : top && <Picture src={top} alt="" formats={['avif', 'webp']} widths={[320, 640]} sizes="18rem" loading="lazy" />}
+    </div>
+  </div>
+  <div class="side__text">
+    <h4 class="side__title" id={`side-${project.id}`}><a href={`/work/${project.id}/`}>{p.title}</a></h4>
+    <p class="side__q">{p.question}</p>
+    <p class="side__credit">{p.credit ?? p.kind}</p>
+    <p class="side__proof"><b>{proof.value}</b> <span>{proof.label}</span></p>
+    <p class="side__links">
+      <a class="link" href={`/work/${project.id}/`}>Case study<span class="sr-only">: {p.title}</span></a>
+      {live && <a class="link" href={live.href} target="_blank" rel="noopener">{live.label} <Icon name="arrow-up-right" /><span class="sr-only"> (opens in a new tab)</span></a>}
+      {source && <a class="link" href={source.href} target="_blank" rel="noopener">Code <Icon name="arrow-up-right" /><span class="sr-only"> for {p.title} (opens in a new tab)</span></a>}
+    </p>
+  </div>
+</article>
+
+<style>
+  .side {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3.25rem);
+    min-width: 0;
+  }
+  .side__phone {
+    flex: none;
+    width: var(--phone, 15rem);
+    aspect-ratio: 9 / 18.6;
+    padding: calc(var(--phone, 15rem) * 0.028);
+    border-radius: calc(var(--phone, 15rem) * 0.17);
+    background: #0b0b0c;
+    /* The same slab as the plates: an edge, then the shadow it throws. */
+    box-shadow:
+      0 0 0 1px light-dark(#0b0b0c, #3b4348),
+      -4px 6px 0 var(--edge, #3b4348),
+      -26px 40px 60px -28px light-dark(rgb(25 35 42 / 0.4), rgb(0 0 0 / 0.8));
+  }
+  .side__screen {
+    height: 100%;
+    overflow: hidden;
+    border-radius: calc(var(--phone, 15rem) * 0.145);
+    container-type: inline-size;
+  }
+  .side__screen > :global(picture img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+  .side__text {
+    min-width: 0;
+  }
+  .side__title {
+    font-size: var(--t-h2);
+    line-height: 1;
+    font-weight: 560;
+    font-stretch: 116%;
+    letter-spacing: var(--track-h2);
+  }
+  .side__title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.14em;
+  }
+  .side__q {
+    margin-top: 0.6rem;
+    font-size: var(--t-lead);
+    line-height: 1.3;
+    text-wrap: balance;
+    color: var(--fg-2);
+  }
+  .side__credit {
+    margin-top: var(--s-5);
+    font-weight: 600;
+  }
+  .side__proof {
+    margin-top: 0.25rem;
+    max-width: 26ch;
+    line-height: 1.4;
+    color: var(--fg-2);
+  }
+  .side__proof b {
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .side__proof b::after {
+    content: ':';
+  }
+  .side__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    margin-top: var(--s-4);
+  }
+
+  /* Narrow: the phone on top of its text. */
+  @media (max-width: 63.99em) {
+    .side {
+      flex-direction: column;
+      align-items: start;
+      gap: var(--s-4);
+    }
+    .side__title {
+      font-size: 1.5rem;
+    }
+    .side__q {
+      margin-top: 0.3rem;
+      font-size: 1rem;
+    }
+    /* A short phone has room for what it is, not for its question too. */
+    @media (max-height: 46em) {
+      .side__q {
+        display: none;
+      }
+    }
+    .side__credit {
+      margin-top: 0.4rem;
+      font-size: 0.9375rem;
+      line-height: 1.3;
+    }
+    .side__proof {
+      display: none;
+    }
+    .side__links {
+      margin-top: 0.4rem;
+      gap: 0 var(--s-4);
+      font-size: 0.9375rem;
+    }
+  }
+</style>

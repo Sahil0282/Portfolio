@@ -6,8 +6,9 @@
  * arrives. Nothing has to be pressed to see any of it.
  *
  * It never gets longer than `--cap`: the projects share that distance. The
- * first five by `order` are taken apart, and the rest close it off as one slide
- * of smaller plates.
+ * first five by `order` are taken apart. The side projects (`side: true`) share
+ * one closing slide, up to three of them in working phones; with more, or with
+ * projects past the fifth, that slide is a grid of small plates.
  *
  * Every movement is a CSS animation on the section's own view timeline
  * (`--pin`), so it runs on the compositor in the same frame as the scroll,
@@ -22,6 +23,7 @@
 import { Picture } from 'astro:assets';
 import Icon from './Icon.astro';
 import Rail from './Rail.astro';
+import Side from './Side.astro';
 import Stage from './Stage.astro';
 import { topOf, plateOf, type Project } from '../lib/projects';
 
@@ -31,15 +33,19 @@ interface Props {
   total: number;
 }
 const { projects, total } = Astro.props;
-const shown = projects.slice(0, 5);
-const rest = projects.slice(5);
+const full = projects.filter((p) => !p.data.side);
+const shown = full.slice(0, 5);
+const rest = [...full.slice(5), ...projects.filter((p) => p.data.side)];
+const allSide = rest.every((p) => p.data.side);
+const phones = allSide && rest.length <= 3;
 const more = rest.slice(0, 8);
+const closing = allSide ? 'Side projects' : 'More projects';
 // How many turns the scroll is divided into. The last one ends open: it leaves
 // with the page, not sideways.
-const units = shown.length + (rest.length ? 0.45 : -0.18);
+const units = shown.length + (rest.length ? 0.55 : -0.18);
 const tabs = [
   ...shown.map((p) => ({ name: p.data.title, href: `#${p.id}`, image: topOf(p), colour: plateOf(p).bg })),
-  ...(rest.length ? [{ name: `${rest.length} more`, href: '#more-projects' }] : []),
+  ...(rest.length ? [{ name: closing, href: '#more-projects' }] : []),
 ].map((t, k, all) => ({ ...t, from: (k - 0.08) / units, to: k === all.length - 1 ? 1 : (k + 0.92) / units }));
 ---
 <section class="bench" id="work" data-bench aria-labelledby="work-title" data-x="section#work" style={`--units:${units}`}>
@@ -47,7 +53,7 @@ const tabs = [
   {[...shown, ...(rest.length ? [null] : [])].map((p, k, all) => (
     <>
       <i class:list={['bench__zone', 'bench__zone--on', !k && 'bench__zone--first', k === all.length - 1 && 'bench__zone--last']} data-zone="on" data-k={k} aria-hidden="true" style={`--k:${k}`}></i>
-      {p && <i class="bench__zone bench__zone--shut" data-zone="shut" data-k={k} aria-hidden="true" style={`--k:${k}`}></i>}
+      <i class="bench__zone bench__zone--shut" data-zone="shut" data-k={k} aria-hidden="true" style={`--k:${k}`}></i>
       {p && <i class="bench__zone bench__zone--tilt" data-zone="tilt" data-k={k} aria-hidden="true" style={`--k:${k}`}></i>}
       {p && <i class="bench__zone bench__zone--open" data-zone="open" data-k={k} aria-hidden="true" style={`--k:${k}`}></i>}
     </>
@@ -57,24 +63,28 @@ const tabs = [
     {rest.length > 0 && (
       <div class="more container" id="more-projects" data-stage data-last style={`--k:${shown.length}`}>
         <div class="more__in">
-          <h3 class="more__title">More projects</h3>
-          <ul class="more__grid" role="list">
-            {more.map((p) => {
-              const top = topOf(p);
-              const c = plateOf(p);
-              return (
-                <li>
-                  <a class="more__item" href={`/work/${p.id}/`}>
-                    <span class="more__plate" style={`background:${c.bg}`}>
-                      {top && <Picture src={top} alt="" formats={['webp']} widths={[320, 640]} sizes="20rem" loading="lazy" />}
-                    </span>
-                    <b>{p.data.title}</b>
-                    <span class="more__q">{p.data.question}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+          <h3 class="more__title">{closing}</h3>
+          {phones ? (
+            <div class="more__phones" style={`--count:${rest.length}`}>{rest.map((p) => <Side project={p} />)}</div>
+          ) : (
+            <ul class="more__grid" role="list">
+              {more.map((p) => {
+                const top = topOf(p);
+                const c = plateOf(p);
+                return (
+                  <li>
+                    <a class="more__item" href={`/work/${p.id}/`}>
+                      <span class="more__plate" style={`background:${c.bg}`}>
+                        {top && <Picture src={top} alt="" formats={['webp']} widths={[320, 640]} sizes="20rem" loading="lazy" />}
+                      </span>
+                      <b>{p.data.title}</b>
+                      <span class="more__q">{p.data.question}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           {total > shown.length + more.length && <p><a class="link" href="/work/">All {total} projects <Icon name="arrow-right" /></a></p>}
         </div>
       </div>
@@ -215,6 +225,13 @@ const tabs = [
     gap: var(--s-6) var(--s-5);
     margin-block: var(--s-6);
   }
+  .more__phones {
+    --phone: min(15rem, calc((100vw - 2 * var(--margin) - (var(--count) - 1) * var(--s-6)) / var(--count)));
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: var(--s-6);
+    margin-top: var(--s-6);
+  }
   .more__item {
     display: block;
   }
@@ -277,6 +294,10 @@ const tabs = [
     :global(html.pin) .more__grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+    :global(html.pin) .more__phones {
+      --phone: min(calc((100svh - 19rem) * 0.484), 18rem);
+      margin-top: clamp(1rem, 3svh, 2.5rem);
+    }
     /* Two rows have to share the height that is left. */
     :global(html.pin) .more__plate {
       max-height: 17svh;
@@ -286,6 +307,14 @@ const tabs = [
       opacity: 0;
     }
     @media (max-width: 63.99em) {
+      :global(html.pin) .more {
+        padding: 4.25rem max(1rem, (100vw - 46rem) / 2) var(--rail);
+      }
+      :global(html.pin) .more__phones {
+        --phone: min((100vw - 3.25rem) / var(--count), calc((100svh - 20.5rem) * 0.484), 18rem);
+        gap: 1.25rem;
+        margin-top: var(--s-4);
+      }
       :global(html.pin) .more__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--s-4);

@@ -1,0 +1,331 @@
+---
+/**
+ * SwipeClean, small enough for a pocket: a deck of photos you can swipe with a
+ * finger, the mouse or the buttons. Left keeps, right deletes, as in the app,
+ * and a throw is decided by the app's own rule (Views/SwipeCard.swift): where
+ * the card would coast to, unless you flicked it back. When its slide arrives
+ * it goes through three by itself, and throws out the cat photo taken twice.
+ *
+ * The photos are the app's own samples: public domain or CC0, from Wikimedia
+ * Commons.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/pocket/photo-*.jpg', { eager: true });
+const photos = Object.keys(files).sort().map((k) => files[k].default);
+const sizes = [2.4, 1.8, 1.8, 2.9, 1.6, 2.1];
+---
+<div class="ex sc" data-sc data-x="pocket · SwipeClean">
+  <p class="sc__top" aria-hidden="true"><b>Yesterday</b><small><span data-sc-left>26</span> left</small></p>
+  <div class="sc__deck" data-sc-deck>
+    {photos.map((src, i) => (
+      <div class="sc__card" data-sc-card data-mb={sizes[i]} style={`--d:${i}`}>
+        <Picture src={src} alt="" formats={['avif', 'webp']} widths={[320, 620]} sizes="18rem" loading="lazy" draggable="false" />
+        <span class="sc__size" aria-hidden="true">{sizes[i]} MB</span>
+        <span class="sc__mark sc__mark--keep" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 13 4.5 4.5L19 7" /></svg></span>
+        <span class="sc__mark sc__mark--bin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 10.5v6M13.5 10.5v6" /></svg></span>
+      </div>
+    ))}
+  </div>
+  <p class="sc__bin"><span data-sc-bin>Bin is empty</span></p>
+  <div class="sc__keys">
+    <button type="button" class="sc__keep" data-sc-do="keep" aria-label="Keep this photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7" /></svg></button>
+    <button type="button" class="sc__undo" data-sc-do="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4.5 11.5 9 16M5 11.5h9a5 5 0 0 1 0 10h-2" /></svg></button>
+    <button type="button" class="sc__del" data-sc-do="bin" aria-label="Delete this photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 10.5v6M13.5 10.5v6" /></svg></button>
+  </div>
+  <p class="sr-only" role="status" data-sc-say></p>
+</div>
+
+<style>
+  .sc {
+    --focus: #ffffff;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(#26282a, #0c0c0d 55%);
+    color: #ffffff;
+    font-size: 5.4cqw;
+  }
+  .sc__top {
+    display: grid;
+    padding: 7cqw 6cqw 4cqw;
+  }
+  .sc__top b {
+    font-size: 6.6cqw;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .sc__top small {
+    font-size: 4.6cqw;
+    color: #b0b0b6;
+    font-variant-numeric: tabular-nums;
+  }
+  .sc__deck {
+    position: relative;
+    margin: 0 6cqw 9cqw;
+    touch-action: pan-y; /* the page keeps scrolling; sideways is ours */
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sc__deck:active {
+    cursor: grabbing;
+  }
+  .sc__card {
+    position: absolute;
+    inset: 0;
+    z-index: calc(10 - var(--d));
+    border-radius: 8cqw;
+    overflow: hidden;
+    background: #2c2c2e;
+    transform: translateY(calc(min(var(--d), 3) * 4.4cqw)) scale(calc(1 - min(var(--d), 3) * 0.055));
+    transition: transform 420ms cubic-bezier(0.3, 1.35, 0.5, 1), opacity 200ms ease;
+  }
+  .sc__card:not([data-top]) {
+    pointer-events: none;
+  }
+  .sc__card[data-deep] {
+    opacity: 0;
+  }
+  .sc__card :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .sc__size {
+    position: absolute;
+    right: 4cqw;
+    bottom: 4cqw;
+    padding: 1.6cqw 3.4cqw;
+    border-radius: 6cqw;
+    background: rgb(0 0 0 / 0.72);
+    font-size: 4.4cqw;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .sc__mark {
+    position: absolute;
+    top: 6cqw;
+    display: grid;
+    place-items: center;
+    width: 17cqw;
+    height: 17cqw;
+    border-radius: 50%;
+    color: #ffffff;
+    opacity: 0;
+    scale: 0.8;
+    transition: opacity 120ms ease, scale 120ms ease;
+  }
+  .sc__mark--keep {
+    right: 6cqw;
+    background: #1f7a35;
+  }
+  .sc__mark--bin {
+    left: 6cqw;
+    background: #d92d2d;
+  }
+  .sc__card[data-lean='keep'] .sc__mark--keep,
+  .sc__card[data-lean='bin'] .sc__mark--bin {
+    opacity: 1;
+    scale: 1;
+  }
+  .sc svg {
+    width: 52%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sc__bin {
+    padding: 2cqw 6cqw 0;
+    font-size: 4.6cqw;
+    text-align: center;
+    color: #c9c9ce;
+    font-variant-numeric: tabular-nums;
+  }
+  .sc__keys {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7cqw;
+    padding: 4cqw 0 8cqw;
+  }
+  .sc__keys button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 17cqw;
+    height: 17cqw;
+    border-radius: 50%;
+    background: #242427;
+    transition: scale 140ms var(--ease-out-quart), opacity 160ms ease;
+  }
+  .sc__keys button::after {
+    content: '';
+    position: absolute;
+    inset: -0.35rem;
+  }
+  .sc__keys button:active {
+    scale: 0.92;
+  }
+  .sc__keys button[disabled] {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .sc__keys .sc__undo {
+    width: 13cqw;
+    height: 13cqw;
+  }
+  .sc__keep {
+    color: #4cd964;
+  }
+  .sc__del {
+    color: #ff6961;
+  }
+  @media (scripting: none) {
+    .sc__keys {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { calm } from '../../scripts/zones';
+  import { showOnce } from '../../scripts/show';
+
+  type Choice = 'keep' | 'bin';
+
+  document.querySelectorAll<HTMLElement>('[data-sc]').forEach((root) => {
+    const get = (name: string) => root.querySelector<HTMLElement>(`[data-sc-${name}]`)!;
+    const deck = get('deck');
+    const undoKey = root.querySelector<HTMLButtonElement>('[data-sc-do="undo"]')!;
+    // The first is on top. A photo that has been decided goes round to the back.
+    let order = [...root.querySelectorAll<HTMLElement>('[data-sc-card]')];
+    const steps: { card: HTMLElement; choice: Choice }[] = [];
+    let left = Number(get('left').textContent);
+
+    const lay = () => {
+      order.forEach((c, i) => {
+        c.style.setProperty('--d', String(i));
+        c.toggleAttribute('data-top', !i);
+        c.toggleAttribute('data-deep', i > 2);
+      });
+      const bin = steps.filter((s) => s.choice === 'bin');
+      const mb = bin.reduce((n, s) => n + Number(s.card.dataset.mb), 0);
+      get('bin').textContent = bin.length ? `${bin.length} in the Bin, ${mb.toFixed(1)} MB` : 'Bin is empty';
+      get('left').textContent = String(left);
+      undoKey.disabled = !steps.length;
+    };
+
+    const out = (choice: Choice) => `translate(${choice === 'bin' ? 135 : -135}%, 4%) rotate(${choice === 'bin' ? 11 : -11}deg)`;
+    const decide = (choice: Choice, from = 'translate(0, 0)') => {
+      if (left < 1) return;
+      const card = order.shift()!;
+      // A copy flies off, so the next photo is never held up.
+      if (!calm.matches) {
+        const ghost = card.cloneNode(true) as HTMLElement;
+        ghost.removeAttribute('data-top');
+        ghost.dataset.lean = choice;
+        ghost.style.zIndex = '20';
+        deck.append(ghost);
+        ghost.animate([{ transform: from }, { transform: out(choice) }], { duration: 380, easing: 'cubic-bezier(0.3, 0.6, 0.5, 1)', fill: 'both' }).finished.then(() => ghost.remove(), () => ghost.remove());
+      }
+      card.style.transition = 'none';
+      card.style.transform = '';
+      delete card.dataset.lean;
+      order.push(card);
+      steps.push({ card, choice });
+      left--;
+      lay();
+      void card.offsetWidth;
+      card.style.transition = '';
+    };
+    const undo = () => {
+      const last = steps.pop();
+      if (!last) return;
+      order = [last.card, ...order.filter((c) => c !== last.card)];
+      left++;
+      lay();
+      if (!calm.matches) last.card.animate([{ transform: out(last.choice) }, { transform: 'translate(0, 0)' }], { duration: 380, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+    };
+    const say = (text: string) => (get('say').textContent = `${text} ${left} left. ${get('bin').textContent}.`);
+
+    root.querySelectorAll<HTMLButtonElement>('[data-sc-do]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const what = b.dataset.scDo as Choice | 'undo';
+        if (what === 'undo') undo();
+        else decide(what);
+        say(what === 'undo' ? 'Undone.' : what === 'keep' ? 'Kept.' : 'Deleted.');
+      }),
+    );
+
+    // ── A finger, or the mouse ──────────────────────────────────────────
+    let grab: { x: number; y: number; id: number; at: number; vx: number; lastX: number } | null = null;
+    const place = (card: HTMLElement, x: number, y: number) => {
+      card.style.transform = `translate(${x}px, ${y}px) rotate(${(x / deck.offsetWidth) * 9}deg)`;
+      const reach = deck.offsetWidth * 0.28;
+      if (Math.abs(x) > reach * 0.6) card.dataset.lean = x > 0 ? 'bin' : 'keep';
+      else delete card.dataset.lean;
+    };
+    deck.addEventListener('pointerdown', (e) => {
+      if (e.button || grab || left < 1) return;
+      grab = { x: e.clientX, y: e.clientY, id: e.pointerId, at: e.timeStamp, vx: 0, lastX: e.clientX };
+      deck.setPointerCapture(e.pointerId);
+    });
+    deck.addEventListener('pointermove', (e) => {
+      if (!grab || e.pointerId !== grab.id) return;
+      const dt = Math.max(1, e.timeStamp - grab.at);
+      grab.vx = 0.7 * ((e.clientX - grab.lastX) / dt) * 1000 + 0.3 * grab.vx;
+      grab.lastX = e.clientX;
+      grab.at = e.timeStamp;
+      order[0].style.transition = 'none';
+      place(order[0], e.clientX - grab.x, (e.clientY - grab.y) * 0.25);
+    });
+    const drop = (e: PointerEvent) => {
+      if (!grab || e.pointerId !== grab.id) return;
+      const card = order[0];
+      const x = e.clientX - grab.x;
+      const { vx } = grab;
+      grab = null;
+      card.style.transition = '';
+      // The app's rule: where it would coast to; a flick back means no.
+      const landing = x + vx * 0.15;
+      const changedMind = x * vx < 0 && Math.abs(vx) > 300;
+      const far = Math.max(Math.abs(x), Math.abs(landing) * 0.6) > deck.offsetWidth * 0.28;
+      if (e.type === 'pointerup' && !changedMind && x * landing > 0 && far) {
+        const choice = x > 0 ? 'bin' : 'keep';
+        decide(choice, card.style.transform);
+        say(choice === 'keep' ? 'Kept.' : 'Deleted.');
+      } else {
+        card.style.transform = '';
+        delete card.dataset.lean;
+      }
+    };
+    deck.addEventListener('pointerup', drop);
+    deck.addEventListener('pointercancel', drop);
+
+    // By itself: keep, keep, and out with the one taken twice.
+    showOnce(root, async (wait) => {
+      await wait(1100);
+      for (const choice of ['keep', 'keep', 'bin'] as const) {
+        order[0].dataset.lean = choice;
+        order[0].style.transform = `translate(${choice === 'bin' ? 16 : -16}%, 0) rotate(${choice === 'bin' ? 2 : -2}deg)`;
+        const card = order[0];
+        try {
+          await wait(420);
+        } catch (stopped) {
+          if (order[0] === card && !grab) card.style.transform = '';
+          delete card.dataset.lean;
+          throw stopped;
+        }
+        decide(choice, card.style.transform);
+        await wait(950);
+      }
+    });
+    lay();
+  });
+</script>

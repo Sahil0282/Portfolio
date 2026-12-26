@@ -1,0 +1,297 @@
+---
+/**
+ * Natter, small enough for a pocket: a scripted sample chat in the app's own
+ * colours, which follow the page's theme as the app follows the phone's. When
+ * its slide arrives the last few messages play; after that the button really
+ * sends the next line, and it goes from Sending to Sent to Seen the way the
+ * app does it.
+ *
+ * Sizes are in cqw, so it is the same picture on a phone and on a desktop.
+ */
+const chat = [
+  { me: false, text: 'are you still up?' },
+  { me: true, text: 'always. what’s going on' },
+  { me: false, text: 'found the best ramen place near the station', show: true },
+  { me: true, text: 'say no more. saturday?', show: true },
+  { me: false, text: 'saturday 7pm, I’ll book', show: true },
+];
+const next = ['perfect. bring an appetite', 'and an umbrella'];
+---
+<div class="ex nt" data-nt data-lines={JSON.stringify(next)} data-x="pocket · Natter">
+  <p class="nt__top" aria-hidden="true"><i>BO</i><span><b>Ben Okafor</b><small data-nt-presence>online</small></span></p>
+  <ol class="nt__list" role="list" data-nt-list aria-label="A sample chat">
+    {chat.map((m) => (
+      <li class:list={['nt__row', m.me && 'is-me']} data-show={m.show ? '' : undefined}>
+        <span class="nt__msg"><span class="sr-only">{m.me ? 'You: ' : 'Ben: '}</span>{m.text}</span>
+        {m.me && m.show && <small class="nt__state" data-nt-state>Seen</small>}
+      </li>
+    ))}
+  </ol>
+  <p class="nt__bar">
+    <span data-nt-draft>{next[0]}</span>
+    <button type="button" data-nt-send aria-label="Send the next message">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+    </button>
+  </p>
+</div>
+
+<style>
+  .nt {
+    --canvas: light-dark(#f7f4ef, #121110);
+    --theirs: light-dark(#ebe5dc, #2a2825);
+    --ink: light-dark(#1c1b19, #ede9e3);
+    --soft: light-dark(#67625a, #a59f95);
+    --mine: light-dark(#c2410c, #fb8a5b);
+    --on-mine: light-dark(#ffffff, #2a1205);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 5.6cqw;
+    line-height: 1.32;
+  }
+  .nt__top {
+    display: flex;
+    align-items: center;
+    gap: 3.2cqw;
+    padding: 6cqw 5cqw 4cqw;
+    border-bottom: 1px solid light-dark(#e2dbd0, #2e2b28);
+  }
+  .nt__top i {
+    display: grid;
+    place-items: center;
+    width: 12cqw;
+    height: 12cqw;
+    border-radius: 50%;
+    background: #7b6326;
+    color: #ffffff;
+    font-size: 4.4cqw;
+    font-style: normal;
+    font-weight: 600;
+  }
+  .nt__top span {
+    display: grid;
+  }
+  .nt__top b {
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .nt__top small {
+    font-size: 4.3cqw;
+    color: var(--soft);
+  }
+  .nt__list {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 2.4cqw;
+    min-height: 0;
+    padding: 4cqw 4.5cqw;
+    overflow: hidden;
+  }
+  .nt__row {
+    display: grid;
+    flex: none;
+    justify-items: start;
+  }
+  .nt__msg {
+    max-width: 82%;
+    padding: 2.5cqw 4.2cqw 2.8cqw;
+    border-radius: 5.4cqw 5.4cqw 5.4cqw 1.6cqw;
+    background: var(--theirs);
+    text-wrap: pretty;
+  }
+  .nt__row.is-me {
+    justify-items: end;
+  }
+  .is-me .nt__msg {
+    border-radius: 5.4cqw 5.4cqw 1.6cqw 5.4cqw;
+    background: var(--mine);
+    color: var(--on-mine);
+  }
+  .nt__state {
+    margin: 1cqw 1cqw 0;
+    font-size: 4.2cqw;
+    font-weight: 600;
+    color: light-dark(#a8380a, #fb8a5b);
+  }
+  .nt :global(.nt__row.is-new) {
+    animation: nt-in 260ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
+  }
+  @keyframes nt-in {
+    from {
+      opacity: 0;
+      transform: translate(var(--from, -5cqw), 2cqw) scale(0.96);
+    }
+  }
+  .nt__row.is-me {
+    --from: 5cqw;
+  }
+  .nt__row.is-out {
+    display: none;
+  }
+  .nt :global(.nt__typing) {
+    display: flex;
+    gap: 1.6cqw;
+    padding: 4.4cqw 4.6cqw;
+  }
+  .nt :global(.nt__typing i) {
+    width: 2.2cqw;
+    height: 2.2cqw;
+    border-radius: 50%;
+    background: var(--soft);
+    animation: nt-breathe 900ms ease-in-out infinite alternate;
+  }
+  .nt :global(.nt__typing i:nth-child(2)) {
+    animation-delay: 150ms;
+  }
+  .nt :global(.nt__typing i:nth-child(3)) {
+    animation-delay: 300ms;
+  }
+  @keyframes nt-breathe {
+    from {
+      opacity: 0.3;
+    }
+  }
+  .nt__bar {
+    display: flex;
+    align-items: center;
+    gap: 2.6cqw;
+    padding: 0 3.6cqw 5cqw;
+  }
+  .nt__bar span {
+    flex: 1;
+    min-width: 0;
+    padding: 3.2cqw 4.4cqw;
+    border-radius: 9cqw;
+    background: var(--theirs);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nt__bar button {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 13.5cqw;
+    height: 13.5cqw;
+    border-radius: 50%;
+    background: var(--mine);
+    color: var(--on-mine);
+    transition: scale 140ms var(--ease-out-quart), opacity 160ms ease;
+  }
+  .nt__bar button::after {
+    content: '';
+    position: absolute;
+    inset: -0.6rem;
+  }
+  .nt__bar button:active {
+    scale: 0.92;
+  }
+  .nt__bar button[disabled] {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .nt__bar svg {
+    width: 50%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (scripting: none) {
+    .nt__bar {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { showOnce } from '../../scripts/show';
+
+  document.querySelectorAll<HTMLElement>('[data-nt]').forEach((root) => {
+    const list = root.querySelector<HTMLElement>('[data-nt-list]')!;
+    const presence = root.querySelector<HTMLElement>('[data-nt-presence]')!;
+    const draft = root.querySelector<HTMLElement>('[data-nt-draft]')!;
+    const send = root.querySelector<HTMLButtonElement>('[data-nt-send]')!;
+    const lines: string[] = JSON.parse(root.dataset.lines!);
+    const pause = (ms: number) => new Promise<void>((go) => setTimeout(go, ms));
+
+    const typing = (on: boolean) => {
+      presence.textContent = on ? 'typing…' : 'online';
+      list.querySelector('.is-typing')?.remove();
+      if (!on) return;
+      const li = document.createElement('li');
+      li.className = 'nt__row is-typing';
+      li.setAttribute('aria-hidden', 'true');
+      li.innerHTML = '<span class="nt__msg nt__typing"><i></i><i></i><i></i></span>';
+      list.append(li);
+      dress(li);
+    };
+    // Styles here are scoped to elements that carry the component's attribute.
+    const scope = [...root.attributes].find((a) => a.name.startsWith('data-astro-cid'))?.name;
+    const dress = (el: Element) => scope && [el, ...el.querySelectorAll('*')].forEach((e) => e.setAttribute(scope, ''));
+
+    // By itself: the last three messages arrive one after another.
+    const rows = [...list.querySelectorAll<HTMLElement>('[data-show]')];
+    const settle = () => {
+      typing(false);
+      rows.forEach((r) => r.classList.remove('is-out'));
+      const state = list.querySelector('[data-nt-state]');
+      if (state) state.textContent = 'Seen';
+    };
+    showOnce(root, async (wait) => {
+      const [theirs, mine, last] = rows;
+      const state = mine.querySelector<HTMLElement>('[data-nt-state]')!;
+      const enter = (li: HTMLElement) => {
+        li.classList.remove('is-out');
+        li.classList.add('is-new');
+      };
+      rows.forEach((r) => r.classList.add('is-out'));
+      try {
+        await wait(500);
+        typing(true);
+        await wait(1100);
+        typing(false);
+        enter(theirs);
+        await wait(900);
+        state.textContent = 'Sending…';
+        enter(mine);
+        await wait(500);
+        state.textContent = 'Sent';
+        await wait(600);
+        state.textContent = 'Seen';
+        await wait(300);
+        typing(true);
+        await wait(1200);
+        typing(false);
+        enter(last);
+      } finally {
+        settle();
+      }
+    });
+
+    send.addEventListener('click', async () => {
+      const text = lines.shift();
+      if (!text) return;
+      send.disabled = true;
+      list.querySelectorAll('.nt__state').forEach((s) => s.remove());
+      const li = document.createElement('li');
+      li.className = 'nt__row is-me is-new';
+      li.innerHTML = '<span class="nt__msg"><span class="sr-only">You: </span></span><small class="nt__state">Sending…</small>';
+      li.firstElementChild!.append(text);
+      dress(li);
+      list.append(li);
+      draft.textContent = lines[0] ?? 'Message';
+      const state = li.querySelector('.nt__state')!;
+      await pause(450);
+      state.textContent = 'Sent';
+      await pause(700);
+      state.textContent = 'Seen';
+      send.disabled = !lines.length;
+    });
+  });
+</script>

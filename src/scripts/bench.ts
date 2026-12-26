@@ -90,7 +90,7 @@ if (bench) {
     stages[k].toggleAttribute(`data-${z.dataset.zone}`, inside);
     // It has arrived and stands upright: its working part shows what it does,
     // once, by itself (see scripts/show.ts).
-    if (z.dataset.zone === 'shut' && inside && pinned() && !calm.matches) stages[k].querySelector('.ex')?.dispatchEvent(new CustomEvent('arrive'));
+    if (z.dataset.zone === 'shut' && inside && pinned() && !calm.matches) stages[k].querySelectorAll('.ex').forEach((x) => x.dispatchEvent(new CustomEvent('arrive')));
     if (z.dataset.zone === 'open' && !inside && out && stages[k].contains(out.li)) release();
   });
 
