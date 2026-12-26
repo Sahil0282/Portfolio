@@ -39,29 +39,13 @@ export const profile = {
 } as const;
 
 /** Home hero. The headline is typeset from real glyph outlines at build time
-    (src/lib/headline.ts) — keep it short. `italic` marks the emphasized word. */
+    (src/lib/headline.ts), so keep it short. */
 export const hero = {
-  eyebrow: ['Sahil Dhawane', 'Full-stack developer', 'Pune, India'],
   headline: [
     { text: 'I build tools that make', break: true },
-    { text: 'opaque systems' },
-    { text: 'legible.', italic: true },
+    { text: 'opaque systems legible.' },
   ],
-  /** The word the lens parks on after its intro sweep. */
-  lensWord: 'opaque',
-  /** Strings, emphasized numbers ({ strong }) and project mentions
-      ({ project: slug }), which render as links to the case study in that
-      project's colour, so the work is named in the first screen. */
-  lede: [
-    { project: 'repoexplorer' },
-    ', a RAG assistant that explains any public GitHub repo. ',
-    { project: 'layerforge' },
-    ', a CLI that shows exactly where a Docker image’s bytes go. The ML engine behind ',
-    { project: 'roadrakshak' },
-    ' scored ',
-    { strong: '16,312' },
-    ' highway segments. I work end to end, from the retrieval pipeline to the last pixel.',
-  ] as (string | { strong: string } | { project: string })[],
+  lede: 'Full-stack developer in Pune. I build web apps and AI tools, from the database to the last pixel.',
 };
 
 export type ExperienceItem = {
@@ -128,85 +112,139 @@ export const education: EducationItem[] = [
 ];
 
 /**
- * The stack, organised the way a request travels. `projects` lists which
- * case studies (by slug) used the tool — the home page lights them up on hover.
- * Tools without projects come from the résumé's skills section.
+ * The skills on the home page (components/Drum.astro).
+ *
+ * TO ADD ONE: add a line under its group. That is all; the drum makes room.
+ *
+ *   { name: 'Redis', uses: { repoexplorer: 'What it did there.' } },
+ *   { name: 'Redis' },
+ *
+ * With `uses` it gets a slat on the drum, in that project's colour (the key is
+ * the name of the project's file). Keep every line to something the code can
+ * back up. Without it, it joins the "Also" line in the list beside the drum,
+ * and moves onto the drum the day a project uses it. A new group is a new
+ * `{ label, tools }`.
  */
-export type StackLayer = {
-  id: string;
-  label: string;
-  note: string;
-  tools: { name: string; projects?: string[] }[];
+export type Tool = {
+  name: string;
+  uses?: Record<string, string>;
 };
+export type StackLayer = { label: string; tools: Tool[] };
 
 export const stack: StackLayer[] = [
   {
-    id: 'interface',
     label: 'Interface',
-    note: 'What people touch',
     tools: [
-      { name: 'React', projects: ['repoexplorer', 'roadrakshak'] },
-      { name: 'Tailwind CSS', projects: ['repoexplorer', 'roadrakshak'] },
-      { name: 'Vite', projects: ['repoexplorer', 'roadrakshak'] },
-      { name: 'Leaflet', projects: ['roadrakshak'] },
-      { name: 'React Flow', projects: ['repoexplorer'] },
+      {
+        name: 'React',
+        uses: {
+          repoexplorer: 'The conversation, the code view and the flow drawing.',
+          roadrakshak: 'The team’s map, registry and report screens.',
+        },
+      },
+      {
+        name: 'Tailwind CSS',
+        uses: { repoexplorer: 'Styles every screen.', roadrakshak: 'Styles the team’s app.' },
+      },
+      {
+        name: 'Vite',
+        uses: { repoexplorer: 'Runs and builds the site.', roadrakshak: 'Runs and builds the team’s app.' },
+      },
+      { name: 'React Flow', uses: { repoexplorer: 'Lays an answer out as a flow, one box per step.' } },
+      { name: 'Leaflet', uses: { roadrakshak: 'Draws 16,312 road segments on one map.' } },
     ],
   },
   {
-    id: 'services',
-    label: 'Services',
-    note: 'APIs & the logic behind them',
+    label: 'Server',
     tools: [
-      { name: 'Node.js', projects: ['repoexplorer', 'layerforge'] },
-      { name: 'Express', projects: ['repoexplorer', 'roadrakshak'] },
-      { name: 'FastAPI', projects: ['repoexplorer', 'roadrakshak'] },
-      { name: 'REST APIs', projects: ['repoexplorer', 'roadrakshak'] },
-      { name: 'Commander (CLI)', projects: ['layerforge'] },
+      {
+        name: 'Node.js',
+        uses: {
+          repoexplorer: 'Copies a repo, reads its code and streams the answer back.',
+          layerforge: 'Reads image archives as they stream in, without unpacking them to disk.',
+        },
+      },
+      {
+        name: 'Express',
+        uses: {
+          repoexplorer: 'Joins the site, the code reader and the search service.',
+          roadrakshak: 'The team’s API: complaints, photo checks and reports.',
+        },
+      },
+      {
+        name: 'FastAPI',
+        uses: {
+          repoexplorer: 'Serves the search: index a repo, then find the right code.',
+          roadrakshak: 'Serves the scores from my engine.',
+        },
+      },
+      {
+        name: 'REST APIs',
+        uses: {
+          repoexplorer: 'How its three services talk to each other.',
+          roadrakshak: 'How the app reaches complaints, photo checks and reports.',
+        },
+      },
+      { name: 'Commander', uses: { layerforge: 'Reads the command you type and its options.' } },
     ],
   },
   {
-    id: 'data',
+    label: 'AI and search',
+    tools: [
+      {
+        name: 'Gemini API',
+        uses: {
+          repoexplorer: 'Writes the answer from the code it is given, citing lines as it goes.',
+          roadrakshak: 'Boxes the damage in a photo, and writes the text of a report.',
+        },
+      },
+      {
+        name: 'Hybrid search',
+        uses: { repoexplorer: 'Merges keyword and meaning rankings. 23 of 30 questions right, against 10 for keywords alone.' },
+      },
+      { name: 'RAG', uses: { repoexplorer: 'Finds the right code first, then lets the AI answer from that alone.' } },
+      { name: 'scikit-learn', uses: { roadrakshak: 'Trains the RandomForest that makes up 30% of each road’s score.' } },
+      { name: 'ChromaDB', uses: { repoexplorer: 'Keeps a vector for every piece of code, so search works by meaning.' } },
+    ],
+  },
+  {
+    label: 'Languages',
+    tools: [
+      {
+        name: 'JavaScript',
+        uses: {
+          repoexplorer: 'The site and the backend that reads the code.',
+          roadrakshak: 'The team’s app and its API.',
+          layerforge: 'All of it, with no build step.',
+        },
+      },
+      {
+        name: 'Python',
+        uses: {
+          repoexplorer: 'The search service and the test that scores it.',
+          roadrakshak: 'The scoring engine.',
+        },
+      },
+      { name: 'C++' },
+      { name: 'SQL' },
+      { name: 'C' },
+    ],
+  },
+  {
     label: 'Data',
-    note: 'Where it lives',
     tools: [
-      { name: 'ChromaDB', projects: ['repoexplorer'] },
       { name: 'MongoDB' },
       { name: 'MySQL' },
     ],
   },
   {
-    id: 'intelligence',
-    label: 'Intelligence',
-    note: 'Retrieval & models',
+    label: 'Tools',
     tools: [
-      { name: 'RAG', projects: ['repoexplorer'] },
-      { name: 'Hybrid search (BM25 + vectors)', projects: ['repoexplorer'] },
-      { name: 'scikit-learn', projects: ['roadrakshak'] },
-      { name: 'Gemini API', projects: ['repoexplorer', 'roadrakshak'] },
-    ],
-  },
-  {
-    id: 'delivery',
-    label: 'Delivery',
-    note: 'Shipping & proving it works',
-    tools: [
-      { name: 'Docker / OCI', projects: ['layerforge'] },
-      { name: 'Vitest', projects: ['layerforge'] },
-      { name: 'Zod', projects: ['layerforge'] },
-      { name: 'Git' },
+      { name: 'Docker', uses: { layerforge: 'The thing it takes apart: every layer of an image, byte by byte.' } },
+      { name: 'Vitest', uses: { layerforge: '245 unit tests, covering 84% of its lines.' } },
+      { name: 'Zod', uses: { layerforge: 'Checks every JSON report against a schema before it goes out.' } },
+      { name: 'Git', uses: { repoexplorer: 'Follows one function back through the commits that changed it.' } },
       { name: 'Linux' },
-    ],
-  },
-  {
-    id: 'languages',
-    label: 'Languages',
-    note: 'Day to day',
-    tools: [
-      { name: 'JavaScript', projects: ['repoexplorer', 'roadrakshak', 'layerforge'] },
-      { name: 'Python', projects: ['repoexplorer', 'roadrakshak'] },
-      { name: 'SQL' },
-      { name: 'C++' },
-      { name: 'C' },
     ],
   },
 ];

@@ -1,0 +1,60 @@
+---
+/**
+ * Every skill at once, by group, to scan or search. `data-name` marks the one
+ * in front on the drum. Those rows repeat what the drum's own list says, so
+ * they are left out of the accessibility tree.
+ */
+import { fundamentals } from '../data/profile';
+
+interface Props {
+  groups: { label: string; tools: { name: string; i: number }[] }[];
+  /** On the résumé, but not in any project here. */
+  also: string[];
+}
+const { groups, also } = Astro.props;
+---
+<dl class="index">
+  {groups.map((g) => (
+    <div aria-hidden="true"><dt>{g.label}</dt><dd>{g.tools.map((t) => <span data-name={t.i}>{t.name}</span>)}</dd></div>
+  ))}
+  {also.length > 0 && <div><dt>Also</dt><dd>{also.map((n) => <span>{n}</span>)}</dd></div>}
+  <div><dt>Basics</dt><dd>{fundamentals.map((n) => <span>{n}</span>)}</dd></div>
+</dl>
+
+<style>
+  .index {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .index > div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0 1rem;
+  }
+  dt {
+    color: var(--fg-3);
+  }
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+  }
+  span {
+    margin-inline: -0.2rem;
+    padding-inline: 0.2rem;
+    border-radius: 3px;
+    transition: background-color 120ms ease;
+  }
+  span:not(:last-child)::after {
+    content: ',';
+  }
+  span[data-on] {
+    background: var(--fg);
+    color: var(--on-fg);
+  }
+  span[data-on]::after {
+    color: transparent;
+  }
+</style>

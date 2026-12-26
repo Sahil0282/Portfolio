@@ -1,0 +1,524 @@
+---
+/**
+ * The skills, twice: a drum to scroll through and a list to scan.
+ *
+ * Every skill used in a project is a slat on the drum, all of them on a single
+ * turn. Scrolling turns it, and whichever slat faces you says what it did in
+ * which project. A slat has the colour of the project it is from; a white one
+ * is shared. The list beside it (below it on a phone) has everything at once,
+ * with a marker on the one in front, and ends with what no project here uses.
+ *
+ * To add a skill, add a line to `stack` in src/data/profile.ts. The slats share
+ * the drum, so each gets a little narrower and the section stays as long as it
+ * is.
+ *
+ * The drum is one element with one CSS animation on the section's view timeline
+ * (`--pin`); the slats are fixed to it. scripts/drum.ts only notes which one is
+ * in front.
+ *
+ *   html.pin   as above.
+ *   otherwise  a plain list, by group: very short screens, reduced motion, no
+ *              script.
+ */
+import Rail from './Rail.astro';
+import SkillList from './SkillList.astro';
+import { stack } from '../data/profile';
+import { plateOf, type Project } from '../lib/projects';
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+const known = new Map(projects.map((p) => [p.id, p]));
+const slug = (s: string) => `skills-${s.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+const named = stack.map((g) => ({
+  label: g.label,
+  tools: g.tools.map((t) => ({ name: t.name, uses: Object.entries(t.uses ?? {}).flatMap(([id, what]) => (known.has(id) ? [{ project: known.get(id)!, what }] : [])) })),
+}));
+let i = 0;
+const groups = named
+  .map((g) => ({ ...g, tools: g.tools.filter((t) => t.uses.length) }))
+  .filter((g) => g.tools.length)
+  .map((g) => ({ label: g.label, id: slug(g.label), start: i, tools: g.tools.map((t) => ({ ...t, i: i++ })) }));
+const also = named.flatMap((g) => g.tools.filter((t) => !t.uses.length).map((t) => t.name));
+const count = i;
+const skills = groups.flatMap((g) => g.tools);
+// A short list still has to look like a drum: blank slats fill the rest.
+const slats = Math.max(count, 20);
+// It rests on the first slat for a moment, and on the last.
+const [first, last] = [0.03, 0.97];
+const at = (n: number) => first + ((last - first) * n) / Math.max(1, count - 1);
+const tabs = groups.map((g, n) => ({
+  name: g.label,
+  href: `#${g.id}`,
+  from: n ? at(g.start - 0.5) : 0,
+  to: n < groups.length - 1 ? at(g.start + g.tools.length - 0.5) : 1,
+}));
+const colour = (uses: { project: Project }[]) => {
+  if (uses.length !== 1) return undefined;
+  const c = plateOf(uses[0].project);
+  return `--sb:${c.bg};--sf:${c.fg};`;
+};
+// The shade: a second, still drum just outside the first, in strips. Light
+// falls on the front, so a strip is as dark as it is turned away.
+const dark = (deg: number) => Math.round((1 - Math.cos((deg * Math.PI) / 180)) ** 1.15 * 100);
+const shade = Array.from({ length: 15 }, (_, n) => {
+  const mid = -84 + n * 12;
+  return `--deg:${-mid}deg;--from:${dark(mid - 6)}%;--to:${dark(mid + 6)}%`;
+});
+---
+<section
+  class="drum ink"
+  id="stack"
+  aria-labelledby="stack-title"
+  data-x="section#stack"
+  style={`--n:${slats};--count:${count};--first:${first * 100}%;--last:${last * 100}%`}
+>
+<div class="drum__scroll" data-drum data-first={first} data-last={last}>
+  <div class="drum__pin">
+    <header class="drum__head container">
+      <div>
+        <h2 class="drum__title" id="stack-title">What I build with</h2>
+        <p class="drum__sub">And what each one did in my projects.</p>
+      </div>
+      <div class="drum__beside"><SkillList groups={groups} also={also} /></div>
+    </header>
+
+    <div class="drum__object">
+      <div class="drum__view" aria-hidden="true">
+        <div class="drum__reel" data-reel>
+          {skills.map((t) => (
+            <span class:list={['slat', t.uses.length > 1 && 'slat--shared']} data-slat={t.i} style={`--i:${t.i};${colour(t.uses) ?? ''}`}>
+              <b>{t.name}</b>
+              {t.uses.length > 1 && <span class="slat__marks">{t.uses.map((u) => <i style={`background:${plateOf(u.project).bg}`}></i>)}</span>}
+            </span>
+          ))}
+          {Array.from({ length: slats - count }, (_, n) => <span class="slat slat--spare" style={`--i:${count + n}`}></span>)}
+          <i class="drum__end"></i>
+        </div>
+        <i class="drum__core"></i>
+        {shade.map((style) => <i class="drum__shade" style={style}></i>)}
+      </div>
+
+      <div class="drum__groups">
+        {groups.map((g) => (
+          <div class="drum__group" id={g.id}>
+            <h3 class="drum__label">{g.label}</h3>
+            <ul role="list">
+              {g.tools.map((t) => (
+                <li class="say" data-skill={t.i} data-on={t.i === 0 ? '' : undefined}>
+                  <p class="say__name">{t.name} <span class="say__kind" aria-hidden="true">{g.label}</span></p>
+                  {t.uses.map((u) => (
+                    <p class="say__use"><b><i style={`background:${plateOf(u.project).bg}`} aria-hidden="true"></i>{u.project.data.title}</b><span class="sr-only">: </span> {u.what}</p>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="drum__rail container">
+      <Rail label="Skills by group" items={tabs} />
+    </div>
+  </div>
+</div>
+<div class="drum__below"><SkillList groups={groups} also={also} /></div>
+</section>
+
+<style>
+  .drum {
+    --edge: light-dark(#aeb7bd, #3b4348);
+  }
+  .drum__scroll {
+    position: relative;
+  }
+  .drum__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-7);
+  }
+  .drum__title {
+    font-size: var(--t-h2);
+    line-height: 1;
+    font-weight: 560;
+    font-stretch: 116%;
+    letter-spacing: var(--track-h2);
+  }
+  .drum__sub {
+    margin-top: 0.5rem;
+    font-size: var(--t-lead);
+    line-height: 1.3;
+    color: var(--fg-2);
+  }
+
+  /* ── What a skill did ───────────────────────────────────────────────── */
+  .say__name {
+    font-size: var(--t-h3);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .say__use {
+    margin-top: 0.5rem;
+    max-width: 44ch;
+    line-height: 1.45;
+    color: var(--fg-2);
+  }
+  .say__use b {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-right: 0.35rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .say__use i {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px var(--line-2);
+  }
+
+  /* ── A slat ─────────────────────────────────────────────────────────── */
+  .slat {
+    --sb: #ffffff;
+    --sf: #15181a;
+    position: absolute;
+    left: 0;
+    top: calc(var(--slat) / -2 + 1px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: var(--wide);
+    height: calc(var(--slat) - 2px);
+    padding-inline: calc(var(--slat) * 0.42);
+    border-radius: 3px;
+    background: var(--sb);
+    color: var(--sf);
+    transform: rotateX(calc(var(--i) * -360deg / var(--n))) translateZ(calc(var(--radius) + var(--up, 0px)));
+    /* The ones round the back are left visible, behind the core: hidden, each
+       would be drawn for the first time as it comes into view, and that costs
+       a frame. */
+    transition: transform 200ms var(--ease-out-quart);
+  }
+  /* The one that is read stands up a little. */
+  .slat[data-on] {
+    --up: 5px;
+  }
+  .slat b {
+    font-size: min(calc(var(--slat) * 0.56), 3.25rem);
+    font-weight: 560;
+    font-stretch: 116%;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+  .slat--spare {
+    --sb: light-dark(#cfd6da, #2f353a);
+    --sf: light-dark(#3f474c, #c0c7cb);
+  }
+  .slat__marks {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .slat__marks i {
+    width: calc(var(--slat) * 0.34);
+    height: calc(var(--slat) * 0.34);
+    border-radius: 4px;
+  }
+
+  .drum__view,
+  .drum__beside,
+  .drum__rail {
+    display: none;
+  }
+
+  @media screen {
+    /* ── In the page ──────────────────────────────────────────────────── */
+    :global(html:not(.pin)) .drum {
+      padding-block: var(--section);
+    }
+    :global(html:not(.pin)) .drum__groups {
+      display: grid;
+      gap: var(--s-7);
+      max-width: calc(var(--maxw) + 2 * var(--margin));
+      margin: var(--s-7) auto 0;
+      padding-inline: var(--margin);
+    }
+    :global(html:not(.pin)) .drum__label {
+      margin-bottom: var(--s-4);
+      font-size: var(--t-small);
+      font-weight: 600;
+      color: var(--fg-2);
+    }
+    :global(html:not(.pin)) .drum__group ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+      gap: var(--s-6) var(--s-6);
+    }
+    :global(html:not(.pin)) .say__kind {
+      display: none;
+    }
+    /* The list above has the rest already. */
+    :global(html:not(.pin)) .drum__below {
+      max-width: calc(var(--maxw) + 2 * var(--margin));
+      margin: var(--s-7) auto 0;
+      padding-inline: var(--margin);
+    }
+    :global(html:not(.pin)) .drum__below :global([aria-hidden]) {
+      display: none;
+    }
+
+    /* ── Pinned ───────────────────────────────────────────────────────── */
+    :global(html.pin) .drum {
+      --w: min(100vw - 2 * var(--margin), 100rem);
+      --rail: 5.5rem;
+      --travel: min(var(--count) * 7svh, 150svh);
+      --radius: min((100svh - 18.5rem) / 2, 24rem);
+      /* The slats meet edge to edge all the way round. */
+      --slat: calc(2 * var(--radius) * tan(180deg / var(--n)));
+      --wide: calc(var(--w) * 0.46);
+      /* Where the front of the drum ends, seen from there. */
+      --right: calc(var(--radius) * 0.484 + var(--wide) * 0.985);
+    }
+    :global(html.pin) .drum__scroll {
+      height: calc(100svh + var(--travel));
+      view-timeline: --pin block;
+      /* Not the page's scroll padding, which it would take by itself. */
+      view-timeline-inset: 0px;
+    }
+    :global(html.pin) .drum__pin {
+      position: sticky;
+      top: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) var(--rail);
+      height: 100svh;
+      padding-top: 5rem;
+      overflow: clip;
+    }
+    /* In the corner the drum and its story leave free. */
+    :global(html.pin) .drum__beside {
+      display: block;
+      position: absolute;
+      top: 5rem;
+      left: calc((100vw - var(--w)) / 2 + var(--right) + 4rem);
+      right: calc((100vw - var(--w)) / 2);
+    }
+    :global(html.pin) .drum__below {
+      display: none;
+    }
+    :global(html.pin) .drum__object {
+      position: relative;
+      width: var(--w);
+      margin-inline: auto;
+    }
+    /* Seen a little from the side, with no perspective, like the plates. The
+       end of the drum is an ellipse 0.242 of its height wide: sin 14°. */
+    :global(html.pin) .drum__view {
+      display: block;
+      position: absolute;
+      left: calc(var(--radius) * 0.242);
+      top: 50%;
+      width: var(--wide);
+      height: 0;
+      transform-style: preserve-3d;
+      transform: rotateY(14deg);
+    }
+    :global(html.pin) .drum__reel {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+    /* The end cap turns with the drum, so it needs something on it to see. */
+    .drum__end {
+      --hole: radial-gradient(circle closest-side, var(--bg) 97%, transparent) no-repeat;
+      position: absolute;
+      left: calc(var(--radius) * -1);
+      top: calc(var(--radius) * -1);
+      width: calc(var(--radius) * 2);
+      height: calc(var(--radius) * 2);
+      border-radius: 50%;
+      background:
+        var(--hole) 50% 15% / 21% 21%,
+        var(--hole) 80.3% 67.5% / 21% 21%,
+        var(--hole) 19.7% 67.5% / 21% 21%,
+        radial-gradient(circle closest-side, var(--fg) 11%, transparent 11.6% 88%, light-dark(#8f9aa1, #2a3035) 88.6%),
+        var(--edge);
+      transform: rotateY(-90deg);
+    }
+    .drum__core {
+      position: absolute;
+      inset: calc(var(--radius) * -0.99) calc(var(--radius) * -0.235) calc(var(--radius) * -0.99) 0;
+      border-radius: 0 calc(var(--radius) * 0.235) calc(var(--radius) * 0.235) 0 / 0 50% 50% 0;
+      background: light-dark(#8f9aa1, #0b0c0d);
+    }
+    .drum__shade {
+      --ink: light-dark(#17222a, #000000);
+      --out: calc(var(--radius) * 1.014);
+      --tall: calc(2 * var(--out) * tan(6deg) + 1px);
+      position: absolute;
+      left: -3px;
+      top: calc(var(--tall) / -2);
+      width: calc(100% + 3px);
+      height: var(--tall);
+      background: linear-gradient(color-mix(in srgb, var(--ink) var(--from), transparent), color-mix(in srgb, var(--ink) var(--to), transparent));
+      transform: rotateX(var(--deg)) translateZ(var(--out));
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      pointer-events: none;
+    }
+
+    :global(html.pin) .drum__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    :global(html.pin) .say {
+      --lead: 4rem;
+      position: absolute;
+      left: calc(var(--right) + var(--lead));
+      right: 0;
+      top: calc(50% - 0.9rem);
+      opacity: 0;
+      transition: opacity 90ms ease;
+    }
+    /* Flying past, none of them shows; the one it stops on does. */
+    :global(html.pin) .say[data-on] {
+      opacity: 1;
+      transition: opacity 180ms ease 80ms;
+    }
+    :global(html.pin) .say__name {
+      font-size: clamp(1.5rem, 1rem + 1vw, 2.125rem);
+    }
+    :global(html.pin) .say__kind {
+      margin-left: 0.5rem;
+      font-size: var(--t-small);
+      font-weight: 400;
+      color: var(--fg-3);
+    }
+    :global(html.pin) .say__use {
+      margin-top: 0.75rem;
+      font-size: clamp(1rem, 0.7rem + 0.4vw, 1.25rem);
+      text-wrap: pretty;
+    }
+    :global(html.pin) .drum__object::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: calc(var(--right) + 0.6rem);
+      width: 2.6rem;
+      border-top: 1.5px solid var(--fg);
+    }
+    :global(html.pin) .drum__rail {
+      display: flex;
+      align-items: center;
+      padding-bottom: 0.75rem;
+    }
+
+    @media (max-width: 78em) and (min-width: 64em), (max-height: 50em) and (min-width: 64em) {
+      :global(html.pin) .drum__beside :global(.index) {
+        gap: 0.15rem;
+        font-size: 0.875rem;
+      }
+      :global(html.pin) .drum__beside :global(.index > div) {
+        grid-template-columns: 5.75rem minmax(0, 1fr);
+      }
+    }
+
+    /* ── Phones and tablets: the drum above, its story below ──────────── */
+    @media (max-width: 63.99em) {
+      :global(html.pin) .drum {
+        --rail: 2.75rem;
+        --side: 1rem;
+        --say: 10.5rem;
+        --radius: min((100svh - 13.75rem - var(--say)) / 2, 17rem);
+        --wide: calc((100vw - 2 * var(--side) - var(--radius) * 0.484) / 0.985);
+        --w: calc(100vw - 2 * var(--side));
+      }
+      :global(html.pin) .drum__pin {
+        padding-top: 4.5rem;
+      }
+      :global(html.pin) .drum__head {
+        padding-inline: var(--side);
+      }
+      :global(html.pin) .drum__sub {
+        margin-top: 0.25rem;
+        font-size: 1.0625rem;
+      }
+      :global(html.pin) .drum__view {
+        top: calc((100% - var(--say)) / 2);
+      }
+      :global(html.pin) .drum__beside {
+        display: none;
+      }
+      :global(html.pin) .drum__below {
+        display: block;
+        padding: var(--s-5) var(--side) var(--s-8);
+      }
+      :global(html.pin) .say {
+        left: 0;
+        top: auto;
+        bottom: 0;
+        height: calc(var(--say) - 0.5rem);
+      }
+      :global(html.pin) .say__name {
+        font-size: 1.375rem;
+      }
+      :global(html.pin) .say__use {
+        max-width: 60ch;
+        margin-top: 0.4rem;
+        line-height: 1.38;
+      }
+      :global(html.pin) .drum__object::after {
+        display: none;
+      }
+      :global(html.pin) .drum__rail {
+        padding: 0 var(--side);
+      }
+      .slat[data-on] {
+        --up: 3px;
+      }
+    }
+
+    @keyframes turn {
+      from {
+        transform: rotateX(0deg);
+      }
+      to {
+        transform: rotateX(calc((var(--count) - 1) * 360deg / var(--n)));
+      }
+    }
+    @supports (animation-timeline: view()) {
+      :global(html.pin) .drum__reel {
+        animation: turn linear both;
+      }
+      /* In a rule of its own: see the note in Stage.astro. */
+      :global(html.pin) .drum__view .drum__reel {
+        animation-timeline: --pin;
+        animation-range: contain var(--first) contain var(--last);
+      }
+    }
+    @supports not (animation-timeline: view()) {
+      :global(html.pin) .drum__reel {
+        transition: transform 260ms var(--ease-out-quart);
+        transform: rotateX(calc(var(--now, 0) * 360deg / var(--n)));
+      }
+    }
+  }
+  @media print {
+    .drum__groups ul {
+      columns: 2;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/drum';
+</script>
