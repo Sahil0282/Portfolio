@@ -1,0 +1,110 @@
+---
+/**
+ * The front plate of a project that has no working part of its own yet: what
+ * it is, its headline number, and its real screen or real output. To give a
+ * project a working part, add src/components/exhibits/<file name>.astro.
+ */
+import { Picture } from 'astro:assets';
+import { plateOf, type Project } from '../lib/projects';
+
+const { project } = Astro.props as { project: Project };
+const { summary, metrics, cover, terminal } = project.data;
+const c = plateOf(project);
+---
+<div class="ex ed" style={`--pb:${c.bg};--pf:${c.fg}`} data-x={`exhibit · ${project.data.title}`}>
+  <div class="ed__text">
+    <p class="ed__value">{metrics[0].value}</p>
+    <p class="ed__label">{metrics[0].label}</p>
+    <p class="ed__sum">{summary}</p>
+  </div>
+  <div class="ed__shot">
+    {cover ? (
+      <Picture src={cover.src} alt={cover.alt} formats={['avif', 'webp']} widths={[640, 1100, 1600]} sizes="(min-width: 64em) 55vw, 100vw" loading="lazy" />
+    ) : terminal && (
+      <pre tabindex="0" role="region" aria-label={terminal.title}>{terminal.lines}</pre>
+    )}
+  </div>
+</div>
+
+<style>
+  .ed {
+    --focus: var(--pf);
+    display: grid;
+    height: 100%;
+    background: var(--pb);
+    color: var(--pf);
+  }
+  .ed__text {
+    padding: clamp(1.25rem, 3.4cqw, 3.25rem);
+  }
+  .ed__value {
+    font-size: clamp(2.5rem, 1.5rem + 4cqw, 5rem);
+    font-weight: 560;
+    font-stretch: 116%;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .ed__label {
+    margin-top: var(--s-2);
+    font-size: clamp(1.0625rem, 0.9rem + 0.45cqw, 1.25rem);
+    font-weight: 600;
+  }
+  .ed__sum {
+    margin-top: var(--s-5);
+    max-width: 40ch;
+    line-height: 1.5;
+  }
+  .ed__shot {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .ed__shot :global(picture) {
+    display: block;
+    height: 100%;
+  }
+  .ed__shot :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+  .ed__shot pre {
+    height: 100%;
+    padding: 1.25rem;
+    overflow: auto;
+    background: var(--pf);
+    color: var(--pb);
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+  @container (max-width: 53.99rem) {
+    :global(html.pin) .ed {
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+  }
+  @container (max-width: 53.99rem) and (max-height: 40rem) {
+    .ed__text {
+      padding: 1.1rem 1.15rem;
+    }
+    .ed__sum {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+      overflow: hidden;
+      margin-top: 0.6rem;
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+  }
+  @container (min-width: 54rem) {
+    .ed {
+      grid-template-columns: 4fr 8fr;
+    }
+    .ed__text {
+      align-self: center;
+      padding-right: 1.5cqw;
+    }
+  }
+</style>

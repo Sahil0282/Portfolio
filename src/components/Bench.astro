@@ -1,0 +1,356 @@
+---
+/**
+ * The projects, by scrolling alone. The bench holds still while the page is
+ * scrolled: a project slides in as the working thing, comes apart into its
+ * layers, each layer steps forward in turn, and it slides away as the next one
+ * arrives. Nothing has to be pressed to see any of it.
+ *
+ * It never gets longer than `--cap`: the projects share that distance. The
+ * first five by `order` are taken apart, and the rest close it off as one slide
+ * of smaller plates.
+ *
+ * Every movement is a CSS animation on the section's own view timeline
+ * (`--pin`), so it runs on the compositor in the same frame as the scroll,
+ * with no script in between. `--k` is a project's place in the row, and the
+ * phases below say what happens at which part of its turn. scripts/bench.ts
+ * only answers choices.
+ *
+ *   html.pin   as above, on wide screens and on phones.
+ *   otherwise  every project, one after another: very short screens, reduced
+ *              motion, no script.
+ */
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import Rail from './Rail.astro';
+import Stage from './Stage.astro';
+import { topOf, plateOf, type Project } from '../lib/projects';
+
+interface Props {
+  projects: Project[];
+  /** How many there are in total, when not all of them are on the bench. */
+  total: number;
+}
+const { projects, total } = Astro.props;
+const shown = projects.slice(0, 5);
+const rest = projects.slice(5);
+const more = rest.slice(0, 8);
+// How many turns the scroll is divided into. The last one ends open: it leaves
+// with the page, not sideways.
+const units = shown.length + (rest.length ? 0.45 : -0.18);
+const tabs = [
+  ...shown.map((p) => ({ name: p.data.title, href: `#${p.id}`, image: topOf(p), colour: plateOf(p).bg })),
+  ...(rest.length ? [{ name: `${rest.length} more`, href: '#more-projects' }] : []),
+].map((t, k, all) => ({ ...t, from: (k - 0.08) / units, to: k === all.length - 1 ? 1 : (k + 0.92) / units }));
+---
+<section class="bench" id="work" data-bench aria-labelledby="work-title" data-x="section#work" style={`--units:${units}`}>
+  <h2 class="sr-only" id="work-title">Projects</h2>
+  {[...shown, ...(rest.length ? [null] : [])].map((p, k, all) => (
+    <>
+      <i class:list={['bench__zone', 'bench__zone--on', !k && 'bench__zone--first', k === all.length - 1 && 'bench__zone--last']} data-zone="on" data-k={k} aria-hidden="true" style={`--k:${k}`}></i>
+      {p && <i class="bench__zone bench__zone--shut" data-zone="shut" data-k={k} aria-hidden="true" style={`--k:${k}`}></i>}
+      {p && <i class="bench__zone bench__zone--tilt" data-zone="tilt" data-k={k} aria-hidden="true" style={`--k:${k}`}></i>}
+      {p && <i class="bench__zone bench__zone--open" data-zone="open" data-k={k} aria-hidden="true" style={`--k:${k}`}></i>}
+    </>
+  ))}
+  <div class="bench__pin">
+    {shown.map((p, k) => <Stage project={p} k={k} last={k === shown.length - 1 && !rest.length} />)}
+    {rest.length > 0 && (
+      <div class="more container" id="more-projects" data-stage data-last style={`--k:${shown.length}`}>
+        <div class="more__in">
+          <h3 class="more__title">More projects</h3>
+          <ul class="more__grid" role="list">
+            {more.map((p) => {
+              const top = topOf(p);
+              const c = plateOf(p);
+              return (
+                <li>
+                  <a class="more__item" href={`/work/${p.id}/`}>
+                    <span class="more__plate" style={`background:${c.bg}`}>
+                      {top && <Picture src={top} alt="" formats={['webp']} widths={[320, 640]} sizes="20rem" loading="lazy" />}
+                    </span>
+                    <b>{p.data.title}</b>
+                    <span class="more__q">{p.data.question}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          {total > shown.length + more.length && <p><a class="link" href="/work/">All {total} projects <Icon name="arrow-right" /></a></p>}
+        </div>
+      </div>
+    )}
+    <div class="bench__rail container">
+      <Rail label="Projects on this page" items={tabs} />
+      <p class="bench__hint" aria-hidden="true">Press a layer to read it</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bench {
+    position: relative;
+    /* The tilt of an opened stack. The labels are placed with its sine and
+       cosine, see Stage.astro. */
+    --turn: -36deg;
+    --tip: 56deg;
+    --edge: light-dark(#aeb7bd, #3b4348);
+    /* How far a project slides, clear of its own shadow. */
+    --away: 105vw;
+
+    /* One project's turn, from 0 to 1: it stands there and works until
+       `shut`, is open from `open`, starts to leave at `out`, and the next one
+       is in place at 1. */
+    --shut: 0.17;
+    --open: 0.5;
+    --out: 0.82;
+    /* The scroll one turn takes, and the most all of them may take. */
+    --per: 115svh;
+    --cap: 400svh;
+    --travel: min(var(--units) * var(--per), var(--cap));
+    --one: calc(var(--travel) / var(--units));
+  }
+  .bench__zone {
+    display: none;
+  }
+
+  @media screen {
+    :global(html:not(.pin)) .bench__rail {
+      display: none;
+    }
+
+    /* ── Pinned ───────────────────────────────────────────────────────── */
+    :global(html.pin) .bench {
+      --w: min(100vw - 2 * var(--margin), 100rem);
+      --rail: 5.5rem;
+      height: calc(100svh + var(--travel));
+      view-timeline: --pin block;
+      /* Not the page's scroll padding, which it would take by itself. */
+      view-timeline-inset: 0px;
+    }
+    :global(html.pin) .bench__pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+    }
+    /* Where along the scroll each phase starts and ends. */
+    :global(html.pin) .bench__zone {
+      --a: -0.08;
+      --b: 0.92;
+      display: block;
+      position: absolute;
+      top: max(0px, var(--one) * (var(--k) + var(--a)));
+      height: calc(var(--one) * (var(--b) - var(--a)));
+      width: 1px;
+      visibility: hidden;
+    }
+    /* The first and the last reach a screen past the section, so the right one
+       is there already when somebody lands lower down, or comes back to where
+       they were, and scrolls to it from there. */
+    :global(html.pin) .bench__zone--first {
+      top: -100svh;
+      height: calc(var(--one) * var(--b) + 100svh);
+    }
+    :global(html.pin) .bench__zone--last {
+      height: auto;
+      bottom: 0;
+    }
+    :global(html.pin) .bench__zone--shut {
+      --a: 0;
+      --b: var(--shut);
+    }
+    :global(html.pin) .bench__zone--tilt {
+      --a: calc(var(--shut) + 0.02);
+      --b: 0.9;
+    }
+    :global(html.pin) .bench__zone--open {
+      --a: calc(var(--open) - 0.05);
+      --b: var(--out);
+    }
+
+    /* ── The rail: where you are, and a way to jump ───────────────────── */
+    :global(html.pin) .bench__rail {
+      position: absolute;
+      z-index: 40;
+      inset: auto 0 0;
+      display: flex;
+      align-items: center;
+      gap: var(--s-5);
+      height: var(--rail);
+      padding-bottom: 0.75rem;
+      pointer-events: none;
+    }
+    .bench__hint {
+      display: none;
+    }
+    @media (min-width: 72em) {
+      :global(html.pin) .bench__hint {
+        display: block;
+        flex: none;
+        font-size: var(--t-small);
+        color: var(--fg-2);
+        opacity: 0;
+        transition: opacity 260ms ease;
+      }
+      :global(html.pin) .bench:has(:global([data-on][data-open])) .bench__hint {
+        opacity: 1;
+      }
+    }
+  }
+
+  /* ── The projects past the fifth ────────────────────────────────────── */
+  .more {
+    padding-block: var(--s-7);
+  }
+  .more__title {
+    font-size: var(--t-h2);
+    line-height: 1;
+    font-weight: 560;
+    font-stretch: 116%;
+    letter-spacing: var(--track-h2);
+  }
+  .more__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--s-6) var(--s-5);
+    margin-block: var(--s-6);
+  }
+  .more__item {
+    display: block;
+  }
+  .more__plate {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 0.9rem;
+    border-radius: 8px;
+    box-shadow: -3px 5px 0 var(--edge), -14px 24px 34px -18px light-dark(rgb(25 35 42 / 0.36), rgb(0 0 0 / 0.7));
+    transition: translate 260ms var(--ease-out-quart);
+  }
+  .more__plate :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+    border-radius: inherit;
+  }
+  .more__item b {
+    display: block;
+    font-size: var(--t-h3);
+    line-height: 1.2;
+  }
+  .more__q {
+    display: block;
+    margin-top: 0.25rem;
+    line-height: 1.4;
+    color: var(--fg-2);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .more__item:hover .more__plate {
+      translate: 0.35rem -0.35rem;
+    }
+    .more__item:hover b {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.2em;
+    }
+  }
+  @media screen {
+    :global(html.pin) .more {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      padding-block: 5rem var(--rail);
+      pointer-events: none;
+    }
+    :global(html.pin) .more__in {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      justify-content: center;
+    }
+    :global(html.pin) .more[data-on] .more__in {
+      pointer-events: auto;
+    }
+    :global(html.pin) .more__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    /* Two rows have to share the height that is left. */
+    :global(html.pin) .more__plate {
+      max-height: 17svh;
+      width: 100%;
+    }
+    :global(html.pin) .more:not([data-near]) {
+      opacity: 0;
+    }
+    @media (max-width: 63.99em) {
+      :global(html.pin) .more__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--s-4);
+        margin-block: var(--s-4);
+      }
+      :global(html.pin) .more__plate {
+        max-height: 9svh;
+        margin-bottom: 0.5rem;
+      }
+      :global(html.pin) .more__q {
+        display: none;
+      }
+      :global(html.pin) .more__item b {
+        font-size: 1rem;
+      }
+    }
+    @supports (animation-timeline: view()) {
+      :global(html.pin) .more[data-near] .more__in {
+        animation: slide-in cubic-bezier(0.45, 0, 0.3, 1) backwards;
+      }
+      :global(html.pin) .more[data-near] > .more__in {
+        animation-timeline: --pin;
+        animation-range: contain calc((var(--k) + var(--out) - 1) / var(--units) * 100%) contain calc((var(--k) - 0.03) / var(--units) * 100%);
+      }
+    }
+    @supports not (animation-timeline: view()) {
+      :global(html.pin) .more__in {
+        transition: transform 700ms var(--ease-in-out);
+      }
+      :global(html.pin) .more:not([data-on]) .more__in {
+        transform: translateX(var(--away));
+      }
+    }
+
+    /* ── Phones and tablets ───────────────────────────────────────────── */
+    @media (max-width: 63.99em) {
+      .bench {
+        --shut: 0.15;
+        --open: 0.42;
+        --out: 0.85;
+        --per: 135svh;
+        --cap: 470svh;
+        --away: 130vw;
+      }
+      :global(html.pin) .bench {
+        --rail: 2.75rem;
+      }
+      :global(html.pin) .bench__rail {
+        padding-bottom: 0;
+      }
+    }
+  }
+  /* Used by the slides in Stage.astro too, so they are declared once, here. */
+  @keyframes slide-in {
+    from {
+      transform: translateX(var(--away));
+    }
+  }
+  @keyframes slide-out {
+    to {
+      transform: translateX(calc(var(--away) * -1));
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/bench';
+</script>

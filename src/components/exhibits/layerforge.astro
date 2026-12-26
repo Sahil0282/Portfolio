@@ -1,0 +1,378 @@
+---
+/**
+ * LayerForge, working: one real report (from the project's README), opened up.
+ * Pick a finding and the image bar shows its share, with the reason and the fix.
+ *
+ * The report says its top three fixes would cut about 226 MB, 19.5% of the
+ * final filesystem. The bar is drawn from those two figures and the two
+ * savings the report states; nothing else is estimated.
+ */
+const TOTAL = 226 / 0.195;
+const findings = [
+  {
+    id: 'tools',
+    name: 'Build tools left in',
+    save: '168 MB',
+    mb: 168,
+    why: 'The compilers that built the app were shipped along with it. Nothing uses them once the image is running.',
+    fix: 'Compile in a builder stage and copy only the result...',
+    rule: 'LF-OPT-007, medium',
+  },
+  {
+    id: 'ghost',
+    name: 'Files deleted too late',
+    save: '24.6 MB',
+    mb: 24.6,
+    why: 'A file deleted in a later layer still downloads with every pull. It just can’t be seen any more.',
+    fix: 'RUN curl -O big.tgz && tar xf big.tgz && rm big.tgz   # one layer, nothing ships',
+    rule: 'LF-OPT-008, high',
+  },
+  {
+    id: 'secret',
+    name: 'A secret baked in',
+    save: 'Critical',
+    mb: 0,
+    why: 'Anyone who can pull the image can read this key. LayerForge finds it, and never prints it in full.',
+    fix: 'API_SECRET_KEY · Stripe live key: sk_liv…',
+    rule: 'LF-SEC-004, critical',
+  },
+];
+const pct = (mb: number) => `${((mb / TOTAL) * 100).toFixed(2)}%`;
+---
+<div class="ex lf" data-lf data-x="exhibit · LayerForge">
+  <div class="lf__top">
+    <p class="lf__cmd"><span aria-hidden="true">$ </span>layerforge analyze my-app</p>
+    <p class="lf__health"><strong>47</strong><span>of 100. Grade F.</span></p>
+  </div>
+
+  <div class="lf__bar" role="img" aria-label="The image as one bar. The top three fixes would remove 19.5 percent of it.">
+    <span class="lf__seg" data-seg="tools" style={`width:${pct(168)}`}></span>
+    <span class="lf__seg" data-seg="ghost" style={`width:${pct(24.6)}`}></span>
+    <span class="lf__seg" data-seg="rest" style={`width:${pct(226 - 168 - 24.6)}`}></span>
+    <span class="lf__keep">The rest of the image</span>
+  </div>
+  <p class="lf__sum"><strong>About 226 MB could go</strong> with the top three fixes. <span>That is 19.5% of its final size.</span></p>
+
+  <div class="lf__body">
+    <div class="lf__list" role="tablist" aria-label="Findings" aria-orientation="vertical">
+      {findings.map((f, i) => (
+        <button class="lf__tab" type="button" role="tab" id={`lf-t-${f.id}`} aria-controls={`lf-p-${f.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-seg={f.id}>
+          <span>{f.name}</span><b>{f.save}</b>
+        </button>
+      ))}
+    </div>
+    <div class="lf__panels">
+      {findings.map((f, i) => (
+        <div class="lf__panel" role="tabpanel" id={`lf-p-${f.id}`} aria-labelledby={`lf-t-${f.id}`} tabindex="0" data-on={i === 0 ? '' : undefined}>
+          <p class="lf__name">{f.name}, {f.save}</p>
+          <p class="lf__why">{f.why}</p>
+          <pre class="lf__fix"><code>{f.fix}</code></pre>
+          <p class="lf__rule">{f.rule}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .lf {
+    color-scheme: light;
+    --focus: #06283d;
+    display: grid;
+    align-content: center;
+    height: 100%;
+    padding: clamp(1.25rem, 3.4cqw, 3.25rem);
+    background: #cfe6f2;
+    color: #06283d;
+  }
+  .lf__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-6);
+  }
+  .lf__cmd {
+    font-family: var(--ff-mono);
+    font-size: clamp(0.9375rem, 0.8rem + 0.5cqw, 1.1875rem);
+    font-weight: 600;
+  }
+  .lf__health {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-weight: 600;
+  }
+  .lf__health strong {
+    font-size: clamp(2.5rem, 1.8rem + 2cqw, 3.5rem);
+    font-weight: 560;
+    font-stretch: 116%;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .lf__bar {
+    display: flex;
+    gap: 3px;
+    height: clamp(4rem, 8.5cqw, 7rem);
+    margin-top: var(--s-4);
+  }
+  .lf__seg {
+    background: #e9a27f;
+    transition: background-color 180ms ease;
+  }
+  .lf__seg.is-on {
+    background: #d9480f;
+  }
+  .lf__keep {
+    flex: 1;
+    display: flex;
+    align-items: end;
+    justify-content: flex-end;
+    padding: 0.7rem 0.9rem;
+    background: #06283d;
+    color: #cfe6f2;
+    font-size: var(--t-small);
+    font-weight: 600;
+    text-align: right;
+  }
+  .lf__sum {
+    margin-top: var(--s-3);
+    font-size: clamp(1.0625rem, 0.9rem + 0.45cqw, 1.25rem);
+    line-height: 1.4;
+  }
+  .lf__body {
+    display: grid;
+    gap: var(--s-5) clamp(1.5rem, 4cqw, 4rem);
+    margin-top: var(--s-5);
+  }
+  .lf__tab {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--r-1);
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: left;
+    transition: background-color 140ms ease, scale 140ms var(--ease-out-quart);
+  }
+  .lf__tab b {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .lf__tab:active {
+    scale: 0.985;
+  }
+  .lf__tab[aria-selected='true'] {
+    background: #06283d;
+    color: #ffffff;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lf__tab:not([aria-selected='true']):hover {
+      background: #b5d7e8;
+    }
+  }
+  .lf__panels {
+    display: grid;
+    min-width: 0;
+  }
+  /* All panels share one cell, so choosing another never moves the page. */
+  .lf__panel {
+    grid-area: 1 / 1;
+    min-width: 0;
+    visibility: hidden;
+  }
+  .lf__panel[data-on] {
+    visibility: visible;
+  }
+  /* Without scripts there are no tabs, so each finding carries its name. */
+  .lf__name {
+    display: none;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .lf__why {
+    max-width: 48ch;
+    font-size: clamp(1.0625rem, 0.9rem + 0.45cqw, 1.25rem);
+    line-height: 1.45;
+  }
+  .lf__fix {
+    margin: var(--s-4) 0 0;
+    padding: 1rem 1.15rem;
+    border-radius: var(--r-1);
+    background: #ffffff;
+    font-family: var(--ff-mono);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .lf__rule {
+    margin-top: var(--s-3);
+    font-size: var(--t-mono-sm);
+    color: #2c4d61;
+  }
+  @container (max-width: 49.99rem) and (max-height: 40rem) {
+    .lf {
+      padding: 1rem 1.15rem;
+    }
+    .lf__cmd {
+      display: none;
+    }
+    .lf__health strong {
+      font-size: 2rem;
+    }
+    .lf__bar {
+      height: 2.5rem;
+      margin-top: 0.4rem;
+    }
+    .lf__keep {
+      align-items: center;
+      padding-block: 0;
+      font-size: 0.9375rem;
+    }
+    .lf__sum,
+    .lf__why {
+      margin-top: 0.5rem;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+    .lf__sum span,
+    .lf__rule {
+      display: none;
+    }
+    .lf__body {
+      gap: 0.35rem;
+      margin-top: 0.6rem;
+    }
+    .lf__tab {
+      min-height: 2.5rem;
+      padding: 0.45rem 0.8rem;
+      font-size: 1rem;
+    }
+    .lf__fix {
+      margin-top: 0.6rem;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+  }
+  @container (max-width: 49.99rem) and (max-height: 29rem) {
+    .lf {
+      padding-block: 0.6rem;
+    }
+    .lf__health strong {
+      font-size: 1.75rem;
+    }
+    .lf__bar {
+      height: 2.25rem;
+    }
+    .lf__tab {
+      min-height: 2.3rem;
+      padding-block: 0.35rem;
+    }
+    .lf__fix {
+      margin-top: 0.4rem;
+      padding-block: 0.45rem;
+    }
+  }
+  @container (min-width: 50rem) {
+    .lf__body {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+  /* The smallest phones: the bar and the findings say it already. */
+  @container (max-width: 49.99rem) and (max-height: 26.5rem) {
+    .lf__sum {
+      display: none;
+    }
+  }
+  /* Wide but low: a small laptop. */
+  @container (min-width: 50rem) and (max-height: 29rem) {
+    .lf {
+      padding-block: 1.25rem;
+    }
+    .lf__bar {
+      height: 4.25rem;
+      margin-top: 0.5rem;
+    }
+    .lf__body {
+      margin-top: var(--s-4);
+    }
+    .lf__tab {
+      min-height: 2.9rem;
+      padding-block: 0.6rem;
+    }
+    .lf__fix {
+      margin-top: 0.6rem;
+      padding-block: 0.7rem;
+    }
+    .lf__rule {
+      margin-top: 0.5rem;
+    }
+  }
+  @media (scripting: none) {
+    .lf__list {
+      display: none;
+    }
+    .lf__name {
+      display: block;
+    }
+    .lf__panels {
+      gap: var(--s-6);
+    }
+    .lf__panel {
+      grid-area: auto;
+      visibility: visible;
+    }
+  }
+  @media (forced-colors: active) {
+    .lf__tab[aria-selected='true'],
+    .lf__seg.is-on {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+</style>
+
+<script>
+  import { showOnce } from '../../scripts/show';
+
+  document.querySelectorAll<HTMLElement>('[data-lf]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const segs = [...root.querySelectorAll<HTMLElement>('.lf__seg')];
+    const choose = (tab: HTMLButtonElement, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.toggleAttribute('data-on', on);
+      });
+      segs.forEach((s) => s.classList.toggle('is-on', s.dataset.seg === tab.dataset.seg));
+      if (focus) tab.focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => choose(tab));
+      tab.addEventListener('keydown', (e) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        const to = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : -1;
+        if (to < 0) return;
+        e.preventDefault();
+        choose(tabs[to], true);
+      });
+    });
+    choose(tabs[0]);
+    // By itself: each finding in turn, with its share of the bar.
+    showOnce(root, async (wait) => {
+      await wait(900);
+      for (const tab of [...tabs.slice(1), tabs[0]]) {
+        choose(tab);
+        await wait(1100);
+      }
+    });
+  });
+</script>

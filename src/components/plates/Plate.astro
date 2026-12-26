@@ -1,0 +1,327 @@
+---
+/**
+ * The face of one layer. Everything is drawn from the real project: Express's
+ * own source and calls, the scoring weights, the rule list, the report. A
+ * layer with no drawing here shows its `image` or `code` from the project's
+ * file, or its own name. Sizes are in cqw so a face looks the same however big
+ * its plate is.
+ */
+import { Picture } from 'astro:assets';
+import { raw } from '../../data/express-raw';
+import { rules, fired } from '../../data/layerforge-rules';
+import roads from '../../assets/projects/roads.webp';
+import geoview from '../../assets/projects/roadrakshak-01-map.png';
+
+import { plateOf, type Project } from '../../lib/projects';
+
+interface Props {
+  project: Project;
+  index: number;
+}
+const { project, index } = Astro.props;
+const id = `${project.id}-${index}`;
+const drawn = ['repoexplorer-1', 'repoexplorer-2', 'repoexplorer-3', 'roadrakshak-1', 'roadrakshak-2', 'roadrakshak-3', 'layerforge-1', 'layerforge-2', 'layerforge-3'];
+const layer = drawn.includes(id) ? null : project.data.layers![index];
+const c = plateOf(project);
+// Deeper layers get darker, so the stack reads as a stack.
+const depth = Math.min(60, index * 16);
+
+// Open, a plate shows its left side and bottom half; the plate above covers the
+// rest. So what matters sits low and to the left.
+
+// Who calls whom in Express's lib/response.js.
+const N: Record<string, [number, number]> = {
+  redirect: [140, 70], render: [140, 200], jsonp: [140, 325], sendStatus: [140, 450], json: [140, 575],
+  location: [500, 70], cookie: [500, 200], send: [500, 500], append: [800, 200],
+  status: [800, 350], type: [800, 470], end: [800, 585], get: [1050, 330], set: [1050, 520],
+};
+const E: [string, string][] = [
+  ['render', 'send'], ['json', 'send'], ['jsonp', 'send'], ['sendStatus', 'send'], ['redirect', 'location'], ['redirect', 'status'],
+  ['send', 'type'], ['send', 'status'], ['send', 'end'], ['send', 'get'], ['send', 'set'], ['cookie', 'append'],
+  ['append', 'get'], ['append', 'set'], ['type', 'set'], ['location', 'set'],
+];
+const half = (n: string) => (n === 'send' ? 105 : 34 + n.length * 7.2);
+const curve = ([a, b]: [string, string]) => {
+  const [x1, y1] = [N[a][0] + half(a), N[a][1]];
+  const [x2, y2] = [N[b][0] - half(b), N[b][1]];
+  const m = (x1 + x2) / 2;
+  return `M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`;
+};
+const functions = ['links', 'sendFile', 'download', 'format', 'attachment', 'append', 'clearCookie', 'cookie', 'render', 'location', 'redirect', 'vary', 'type', 'status', 'set', 'get', 'send', 'json', 'jsonp', 'sendStatus'];
+const hits = new Set(['send', 'json', 'type']);
+
+// PDI_WEIGHTS in road_cibil_scoring.py.
+const weights: [string, number][] = [
+  ['Pothole depth', 2], ['Patches', 4], ['Broken edges', 6], ['Ravelling', 7], ['Cross cracks', 7],
+  ['Long cracks', 8], ['Rutting', 12], ['Potholes', 14], ['Alligator cracks', 18], ['Roughness', 22],
+];
+---
+{id === 'repoexplorer-1' && (
+  <div class="p p--graph">
+    <svg viewBox="0 0 1180 640" preserveAspectRatio="xMidYMid slice">
+      {E.map((e) => <path d={curve(e)} class:list={[(e[0] === 'json' || e[1] === 'json') && 'on']} />)}
+      {Object.entries(N).map(([name, [x, y]]) => (
+        <g class:list={[name === 'send' && 'main']}>
+          <rect x={x - half(name)} y={y - (name === 'send' ? 38 : 25)} width={half(name) * 2} height={name === 'send' ? 76 : 50} rx="10" />
+          <text x={x} y={y + (name === 'send' ? 11 : 7)}>{name === 'send' ? 'res.send' : name}</text>
+        </g>
+      ))}
+    </svg>
+  </div>
+)}
+{id === 'repoexplorer-2' && (
+  <div class="p p--index">
+    {functions.map((f) => <span class:list={[hits.has(f) && 'on']}>res.{f}</span>)}
+  </div>
+)}
+{id === 'repoexplorer-3' && <pre class="p p--code">{raw}</pre>}
+
+{id === 'roadrakshak-1' && (
+  <div class="p p--shot"><Picture src={geoview} alt="" formats={['avif', 'webp']} widths={[640, 1100]} sizes="(min-width: 64em) 55vw, 100vw" loading="lazy" /></div>
+)}
+{id === 'roadrakshak-2' && (
+  <div class="p p--engine">
+    {weights.map(([name, w]) => (
+      <p><span>{name}</span><i style={`width:${(w / 22) * 54}%`}></i><b>{w}%</b></p>
+    ))}
+  </div>
+)}
+{id === 'roadrakshak-3' && (
+  <div class="p p--roads"><Picture src={roads} alt="" formats={['webp']} fallbackFormat="webp" widths={[640, 960]} sizes="(min-width: 64em) 50vw, 100vw" loading="lazy" /></div>
+)}
+
+{id === 'layerforge-1' && (
+  <div class="p p--rules">
+    {rules.map(([rule, text]) => <p class:list={[fired.has(rule) && 'on']}><b>{rule}</b>{text}</p>)}
+  </div>
+)}
+{id === 'layerforge-2' && (
+  <div class="p p--replay">
+    <p><s>/tmp/big.tgz</s><b>11.1 MB</b><small>added in layer 12, deleted later</small></p>
+    <p><s>/var/cache/debconf/templates.dat</s><b>2.44 MB</b><small>overwritten, final copy in layer 3</small></p>
+    <p class="on"><span>Ships, but never seen</span><b>24.6 MB</b></p>
+  </div>
+)}
+{id === 'layerforge-3' && (
+  <div class="p p--image"><p>my-app</p><strong>1.16 GB</strong></div>
+)}
+{layer && (
+  <div class="p p--own" style={`--pb:color-mix(in oklab, ${c.bg}, ${c.fg} ${depth}%);--pf:${depth > 40 ? c.bg : c.fg}`}>
+    {layer.image ? (
+      <Picture src={layer.image} alt="" formats={['avif', 'webp']} widths={[640, 1100]} sizes="(min-width: 64em) 55vw, 100vw" loading="lazy" />
+    ) : layer.code ? <pre>{layer.code}</pre> : <p>{layer.name}</p>}
+  </div>
+)}
+
+<style>
+  .p {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-size: 2cqw;
+    line-height: 1.3;
+  }
+  .p :global(img),
+  .p :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
+  .p--graph {
+    background: #d9eedb;
+    color: #12241a;
+  }
+  .p--graph svg {
+    width: 100%;
+    height: 100%;
+    font: 600 22px var(--ff-mono);
+    text-anchor: middle;
+  }
+  .p--graph path {
+    fill: none;
+    stroke: #7fa88a;
+    stroke-width: 3;
+  }
+  .p--graph path.on {
+    stroke: #d9480f;
+    stroke-width: 6;
+  }
+  .p--graph rect {
+    fill: #ffffff;
+  }
+  .p--graph text {
+    fill: #12241a;
+  }
+  .p--graph .main rect {
+    fill: #12241a;
+  }
+  .p--graph .main text {
+    fill: #ffffff;
+    font-size: 32px;
+  }
+
+  .p--index {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2cqw;
+    padding: 2.6cqw;
+    background: #1d3b2a;
+    color: #cfe7d3;
+    font-family: var(--ff-mono);
+    font-weight: 600;
+  }
+  .p--index span {
+    display: grid;
+    align-items: end;
+    padding: 1.2cqw 1.4cqw;
+    border-radius: 0.8cqw;
+    background: #2b4f3a;
+  }
+  .p--index .on {
+    background: #ffa24d;
+    color: #12241a;
+  }
+
+  .p--code {
+    padding: 2cqw 2.4cqw;
+    background: #f7faf7;
+    color: #5f7467;
+    font-size: 1.12cqw;
+    line-height: 1.42;
+    columns: 3;
+    column-gap: 2cqw;
+    column-fill: auto;
+    white-space: pre;
+  }
+
+  .p--own {
+    display: grid;
+    background: var(--pb);
+    color: var(--pf);
+  }
+  .p--own p {
+    align-self: end;
+    padding: 3.4cqw;
+    font-size: 8cqw;
+    font-weight: 560;
+    font-stretch: 116%;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .p--own pre {
+    align-self: end;
+    padding: 3.4cqw;
+    font-size: 2cqw;
+    line-height: 1.5;
+  }
+  .p--shot {
+    background: #ffffff;
+  }
+  .p--engine {
+    display: grid;
+    align-content: space-evenly;
+    padding: 2cqw 3.4cqw;
+    background: #ff8a3c;
+    color: #24120a;
+    font-size: 2.5cqw;
+    font-weight: 600;
+  }
+  .p--engine p {
+    display: flex;
+    align-items: center;
+    gap: 1.6cqw;
+  }
+  .p--engine span {
+    width: 25cqw;
+  }
+  .p--engine i {
+    height: 2.4cqw;
+    border-radius: 0.4cqw;
+    background: #24120a;
+  }
+  .p--roads {
+    padding: 2cqw;
+    background: #dfe3e2;
+  }
+  .p--roads :global(img) {
+    object-fit: contain;
+    object-position: 50% 50%;
+  }
+
+  .p--rules {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 0.9cqw;
+    padding: 1.8cqw;
+    background: #8fb9d1;
+    color: #06283d;
+    font-size: 1.34cqw;
+    line-height: 1.25;
+  }
+  .p--rules p {
+    padding: 0.9cqw 1.1cqw;
+    border-radius: 0.6cqw;
+    background: #b5d5e5;
+  }
+  .p--rules b {
+    display: block;
+    font-weight: 600;
+  }
+  .p--rules .on {
+    background: #ff8a3c;
+  }
+  .p--replay {
+    display: grid;
+    align-content: end;
+    gap: 2.6cqw;
+    padding: 3.4cqw;
+    background: #174863;
+    color: #dcecf5;
+    font-size: 3cqw;
+    font-weight: 600;
+  }
+  .p--replay p {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.6cqw 2cqw;
+  }
+  .p--replay s {
+    font-family: var(--ff-mono);
+    text-decoration-thickness: 0.4cqw;
+    text-decoration-color: #ff8a3c;
+  }
+  .p--replay small {
+    grid-column: 1 / -1;
+    font-size: 2cqw;
+    font-weight: 400;
+    color: #a9cbdc;
+  }
+  .p--replay .on {
+    margin-top: 1cqw;
+    padding: 1.8cqw 2.2cqw;
+    border-radius: 0.8cqw;
+    background: #ff8a3c;
+    color: #06283d;
+  }
+  .p--image {
+    display: grid;
+    place-content: end start;
+    padding: 2.4cqw 3.4cqw;
+    background: #0b1d29;
+    color: #eaf3f8;
+    font-family: var(--ff-mono);
+    font-size: 3cqw;
+  }
+  .p--image strong {
+    font-family: var(--ff-text);
+    font-size: 15cqw;
+    font-weight: 560;
+    font-stretch: 116%;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+  }
+</style>

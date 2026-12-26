@@ -1,0 +1,322 @@
+---
+/**
+ * RepoExplorer, working: a real answer, recorded from the live app, beside the
+ * code it is about. Each number marks the lines that back that sentence, which
+ * is what the product does.
+ */
+import { code, first } from '../../data/express-send';
+
+const answer = [
+  { text: 'A string defaults to an `html` content type and gets a UTF-8 charset.', from: 136, to: 144 },
+  { text: 'A Buffer views binary data and sets a binary content type if none exists.', from: 151, to: 154 },
+  { text: 'Any other non-null object, number, or boolean triggers a redirection to `res.json` to serialize the data.', from: 146, to: 157 },
+];
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const prose = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const paint = (s: string) =>
+  s.trimStart().startsWith('//')
+    ? `<i class="c">${esc(s)}</i>`
+    : esc(s)
+        .replace(/('[^']*')/g, '<i class="s">$1</i>')
+        .replace(/\b(switch|typeof|case|const|if|else|break|return|var|null|this)\b(?![^<]*<\/i>)/g, '<i class="k">$1</i>');
+const lines = code.split('\n').map((text, i) => ({ n: first + i, indent: text.match(/^ */)![0], html: paint(text.trimStart()) }));
+const on = answer[0];
+---
+<div class="ex rx" data-rx data-x="exhibit · RepoExplorer">
+  <div class="rx__answer">
+    <p class="rx__q">What does res.send do differently for a Buffer, a string, and an object?</p>
+    <p class="rx__a">
+      {answer.map((a, i) => (
+        <>
+          <span set:html={prose(a.text)} />{' '}
+          <button class="rx__cite" type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-from={a.from} data-to={a.to}>
+            <span class="sr-only">Show the code: lines {a.from} to {a.to}. Source </span>{i + 1}
+          </button>{' '}
+        </>
+      ))}
+    </p>
+    <p class="rx__try">Press a number to see the lines behind it.</p>
+  </div>
+  <div class="rx__code" role="region" aria-label="lib/response.js from Express" tabindex="0">
+    <p class="rx__file"><b>lib/response.js</b> <span data-rx-lines>lines {on.from}–{on.to} marked</span></p>
+    <ol class="rx__lines" role="list">
+      {lines.map((l) => (
+        <li class:list={['rx__line', l.n >= on.from && l.n <= on.to && 'is-on']} data-n={l.n}><span class="rx__n">{l.n}</span><code>{l.indent}{l.html ? <mark set:html={l.html} /> : ' '}</code></li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<style>
+  /* The product's own colours: green-bar paper, and orange for proof only. */
+  .rx {
+    color-scheme: light;
+    --focus: #12241a;
+    display: grid;
+    height: 100%;
+    background: #cfe9d1;
+    color: #12241a;
+  }
+  .rx__answer {
+    padding: clamp(1.25rem, 3.4cqw, 3.25rem);
+  }
+  .rx__q {
+    font-size: clamp(1.375rem, 0.9rem + 1.5cqw, 2rem);
+    line-height: 1.14;
+    font-weight: 560;
+    font-stretch: 112%;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .rx__a {
+    margin-top: var(--s-5);
+    font-size: clamp(1.0625rem, 0.9rem + 0.45cqw, 1.25rem);
+    line-height: 1.6;
+    max-width: 40ch;
+  }
+  .rx__a :global(code) {
+    font-family: var(--ff-mono);
+    font-size: 0.86em;
+  }
+  .rx__cite {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 3px;
+    background: #ffe0bf;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+    vertical-align: 0.02em;
+    transition: background-color 140ms ease, scale 140ms var(--ease-out-quart);
+  }
+  /* A bigger target than the mark. */
+  .rx__cite::after {
+    content: '';
+    position: absolute;
+    inset: -0.55rem;
+  }
+  .rx__cite:active {
+    scale: 0.94;
+  }
+  .rx__cite[aria-pressed='true'] {
+    background: #ffa24d;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rx__cite:hover {
+      background: #ffa24d;
+    }
+  }
+  .rx__try {
+    margin-top: var(--s-5);
+    font-size: var(--t-small);
+    color: #2f4a39;
+  }
+  .rx__code {
+    min-width: 0;
+    background: #ffffff;
+    min-height: 0;
+    overflow: auto;
+    padding-bottom: var(--s-3);
+  }
+  .rx__file {
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    background: #ffffff;
+    padding: 0.8rem 1.25rem;
+    font-size: var(--t-small);
+    color: #41594a;
+  }
+  .rx__file b {
+    margin-right: 0.6em;
+    color: #12241a;
+  }
+  .rx__lines {
+    width: max-content;
+    min-width: 100%;
+    font-family: var(--ff-mono);
+    font-size: clamp(0.75rem, 0.5rem + 0.6cqw, 0.9375rem);
+    line-height: 1.6;
+  }
+  .rx__line {
+    display: flex;
+    padding-right: 1.25rem;
+    white-space: pre;
+  }
+  .rx__line:nth-child(6n + 4),
+  .rx__line:nth-child(6n + 5),
+  .rx__line:nth-child(6n + 6) {
+    background: #e6f3e5;
+  }
+  .rx__n {
+    flex: none;
+    width: 3.9em;
+    padding-right: 1.4em;
+    text-align: right;
+    color: #54695b;
+    user-select: none;
+  }
+  .rx__line mark {
+    padding: 0.16em 0.3em;
+    margin-inline: -0.3em;
+    border-radius: 2px;
+    background: transparent;
+    color: inherit;
+    transition: background-color 160ms ease;
+  }
+  .rx__line.is-on .rx__n {
+    color: #12241a;
+    font-weight: 600;
+  }
+  .rx__line.is-on mark {
+    background: #ffa24d;
+  }
+  .rx__line :global(i) {
+    font-style: normal;
+  }
+  .rx__line :global(.k) {
+    color: #0b4f7d;
+  }
+  .rx__line :global(.s) {
+    color: #7a3410;
+  }
+  .rx__line :global(.c) {
+    color: #4c6354;
+  }
+  .rx__line.is-on :global(i) {
+    color: #12241a;
+  }
+  @container (min-width: 54rem) {
+    .rx {
+      grid-template-columns: 5fr 7fr;
+    }
+    .rx__answer {
+      align-self: center;
+    }
+  }
+  /* On a phone's plate the answer keeps its height and the code has the rest. */
+  @container (max-width: 53.99rem) {
+    :global(html.pin) .rx {
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    :global(html.pin) .rx__code {
+      overflow: hidden;
+    }
+    /* Long lines wrap, so none is cut off at the edge. */
+    .rx__lines {
+      width: 100%;
+    }
+    .rx__line {
+      padding-right: 0.75rem;
+    }
+    .rx__line code {
+      min-width: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .rx__line mark {
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .rx__n {
+      width: 3em;
+      padding-right: 0.9em;
+    }
+  }
+  @container (max-width: 53.99rem) and (max-height: 40rem) {
+    .rx__answer {
+      padding: 1.1rem 1.15rem 0.9rem;
+    }
+    .rx__q {
+      font-size: 1.25rem;
+    }
+    .rx__a {
+      margin-top: 0.6rem;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .rx__cite {
+      min-width: 1.6rem;
+      height: 1.5rem;
+      font-size: 0.9375rem;
+    }
+    .rx__try {
+      display: none;
+    }
+    .rx__file {
+      padding: 0.45rem 1.15rem;
+      font-size: 0.875rem;
+    }
+  }
+  @container (max-height: 28rem) {
+    .rx__try {
+      display: none;
+    }
+  }
+  @media (scripting: none) {
+    .rx__try,
+    .rx__cite {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .rx__line.is-on mark,
+    .rx__cite[aria-pressed='true'] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+  /* As a plate the box has a fixed height: 27 rows of code share it. */
+  :global(html.pin) .rx__lines {
+    font-size: clamp(0.6875rem, calc((100cqh - 3.5rem) / 43), 0.9375rem);
+  }
+</style>
+
+<script>
+  import { showOnce } from '../../scripts/show';
+
+  document.querySelectorAll<HTMLElement>('[data-rx]').forEach((root) => {
+    const cites = [...root.querySelectorAll<HTMLButtonElement>('.rx__cite')];
+    const lines = [...root.querySelectorAll<HTMLElement>('.rx__line')];
+    const label = root.querySelector<HTMLElement>('[data-rx-lines]')!;
+    const box = root.querySelector<HTMLElement>('.rx__code')!;
+    // Where the box is too short for all of it, start at the marked lines.
+    const show = (from: number, behavior: ScrollBehavior = 'smooth') => {
+      const first = lines.find((l) => Number(l.dataset.n) === from)!;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (box.clientHeight < box.scrollHeight - 60) box.scrollTo({ top: first.offsetTop - lines[0].offsetTop - 3, behavior: calm ? 'instant' : behavior });
+    };
+    show(Number(cites[0].dataset.from), 'instant');
+    const mark = (cite: HTMLButtonElement) => {
+      const from = Number(cite.dataset.from);
+      const to = Number(cite.dataset.to);
+      cites.forEach((c) => c.setAttribute('aria-pressed', String(c === cite)));
+      lines.forEach((l) => l.classList.toggle('is-on', Number(l.dataset.n) >= from && Number(l.dataset.n) <= to));
+      label.textContent = `lines ${from}–${to} marked`;
+      show(from);
+    };
+    // By itself: each number in turn, and the lines behind it.
+    showOnce(root, async (wait) => {
+      await wait(900);
+      for (const cite of [...cites.slice(1), cites[0]]) {
+        mark(cite);
+        await wait(1100);
+      }
+    });
+    cites.forEach((cite) =>
+      cite.addEventListener('click', () => {
+        mark(cite);
+        // On a phone the code sits below the answer: bring it into view.
+        if (box.getBoundingClientRect().top > innerHeight * 0.8) {
+          const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          box.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+        }
+      }),
+    );
+  });
+</script>

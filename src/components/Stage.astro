@@ -1,0 +1,778 @@
+---
+/**
+ * One project on the bench: the working thing on top, and under it the layers
+ * it is made of.
+ *
+ * The view is orthographic, like a technical drawing, so every plate is a flat
+ * 2D transform of its own: no 3D scene, no perspective, and the labels can be
+ * placed with the same arithmetic. How the bench moves is in Bench.astro.
+ */
+import { Picture } from 'astro:assets';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import Icon from './Icon.astro';
+import Plate from './plates/Plate.astro';
+import ExhibitDefault from './ExhibitDefault.astro';
+import { topOf, type Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+  /** Its place in the row, from 0. */
+  k: number;
+  /** Nothing comes after it, so it doesn't slide away. */
+  last: boolean;
+}
+const { project, k, last } = Astro.props;
+const p = project.data;
+const id = project.id;
+const href = `/work/${id}/`;
+const live = p.links.find((l) => /demo|live/i.test(l.label));
+const source = p.links.find((l) => /github|source|repo/i.test(l.label));
+const proof = p.proof ?? p.metrics[0];
+const layers = p.layers ?? [];
+const top = topOf(project);
+// A working part named after the project's file is picked up by itself.
+const exhibits = import.meta.glob<{ default: AstroComponentFactory }>('./exhibits/*.astro', { eager: true });
+const Exhibit = exhibits[`./exhibits/${id}.astro`]?.default;
+---
+<article
+  class="st"
+  id={id}
+  data-stage
+  data-on={k === 0 ? '' : undefined}
+  data-near={k < 2 ? '' : undefined}
+  data-first={k === 0 ? '' : undefined}
+  data-last={last ? '' : undefined}
+  data-plain={layers.length ? undefined : ''}
+  data-wake={live?.wake}
+  aria-labelledby={`st-${id}`}
+  style={`--n:${layers.length || 1};--k:${k}`}
+  data-x={`article.project · ${id}`}
+>
+  <header class="st__head">
+    <div>
+      <h3 class="st__title" id={`st-${id}`}><a href={href}>{p.title}</a></h3>
+      <p class="st__q">{p.question}</p>
+    </div>
+    <div class="st__side">
+      <p class="st__proof"><b>{proof.value}</b> <span>{proof.label}</span></p>
+      <p class:list={['st__credit', /solo/i.test(p.kind) && 'st__credit--solo']}>{p.credit ?? p.kind}</p>
+      <p class="st__links">
+        <a class="link" href={href}>Case study<span class="sr-only">: {p.title}</span></a>
+        {live && <a class="link" href={live.href} target="_blank" rel="noopener">{live.label} <Icon name="arrow-up-right" /><span class="sr-only"> (opens in a new tab)</span></a>}
+        {source && <a class="link" href={source.href} target="_blank" rel="noopener">Code <Icon name="arrow-up-right" /><span class="sr-only"> for {p.title} (opens in a new tab)</span></a>}
+      </p>
+    </div>
+  </header>
+
+  <div class="st__object">
+    <div class="st__slot st__slot--front" style="--i:0">
+      <div class="st__front" data-front>
+        <div class="st__face">{Exhibit ? <Exhibit /> : <ExhibitDefault project={project} />}</div>
+      </div>
+    </div>
+    {layers.length > 0 && (
+      <ol class="st__layers" role="list" aria-label={`What ${p.title} is made of, from the top down`}>
+        {layers.map((l, i) => (
+          <li class="st__slot st__layer" style={`--i:${i}`} data-layer>
+            <div class="st__plate" aria-hidden="true">
+              <div class="st__face">
+                {i > 0 ? <Plate project={project} index={i} /> : top && <Picture src={top} alt="" formats={['webp']} widths={[640, 1180]} sizes="(min-width: 64em) 50vw, 100vw" loading="lazy" />}
+              </div>
+            </div>
+            <div class="st__label">
+              <p class="st__name"><span data-pull>{l.name}</span>{l.mine && <em>I built this</em>}</p>
+              <p class="st__what"><b class="st__which" aria-hidden="true">{l.name}. </b>{l.what}</p>
+              {l.made && <p class="st__made">{l.made}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    )}
+  </div>
+
+</article>
+
+<style>
+  .st {
+    --r: clamp(8px, 1vw, 14px);
+    /* Which plate is in the middle. */
+    --c: calc((var(--n) - 1) / 2);
+    --rise: 0px;
+  }
+  .st__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-7);
+  }
+  .st__title {
+    font-size: var(--t-h2);
+    line-height: 1;
+    font-weight: 560;
+    font-stretch: 116%;
+    letter-spacing: var(--track-h2);
+  }
+  .st__title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.14em;
+  }
+  .st__q {
+    margin-top: 0.5rem;
+    font-size: var(--t-lead);
+    line-height: 1.3;
+    color: var(--fg-2);
+  }
+  .st__side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem var(--s-5);
+  }
+  /* The one number to remember. */
+  .st__proof {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .st__proof b {
+    font-size: clamp(1.625rem, 1.2rem + 0.9vw, 2.25rem);
+    font-weight: 560;
+    font-stretch: 116%;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+  .st__proof span {
+    max-width: 25ch;
+    font-size: var(--t-small);
+    line-height: 1.3;
+    text-wrap: balance;
+    color: var(--fg-2);
+  }
+  .st__credit {
+    font-size: var(--t-small);
+    color: var(--fg-2);
+  }
+  .st__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+  }
+  .st__object {
+    position: relative;
+  }
+  .st__plate,
+  .st__front {
+    border-radius: var(--r);
+  }
+  .st__face {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    container-type: inline-size;
+  }
+
+  /* ── A plate, and how it comes apart ────────────────────────────────── */
+  .st__plate {
+    position: absolute;
+    width: var(--w);
+    height: var(--h);
+    transform: translate(-50%, -50%) translate(var(--dx), calc((var(--i) - var(--c)) * var(--gap) - var(--rise)))
+      rotateX(var(--tip)) rotateZ(var(--turn)) scale(var(--fit));
+    /* Thin edges, stacked towards "down" as seen on screen: the slab's
+       thickness. Then the shadow it throws on the plate below. */
+    box-shadow:
+      -1.05px 1.45px 0 var(--edge),
+      -2.1px 2.9px 0 var(--edge),
+      -3.15px 4.35px 0 var(--edge),
+      -4.2px 5.8px 0 var(--edge),
+      -5.25px 7.25px 0 var(--edge),
+      -6.3px 8.7px 0 var(--edge),
+      -40px 56px 70px -20px light-dark(rgb(25 35 42 / 0.32), rgb(0 0 0 / 0.6));
+    transition: opacity 260ms ease 200ms, translate 420ms var(--ease-out-quart);
+  }
+  /* Closed, the plates under the first show as a thin edge: there is more. */
+  @keyframes apart {
+    from {
+      transform: translate(-50%, -50%) translate(0px, calc(var(--i) * 9px))
+        rotateX(0deg) rotateZ(0deg) scale(calc(var(--shut-fit, 1) - var(--i) * 0.018));
+      animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1);
+    }
+    to {
+      transform: translate(-50%, -50%) translate(var(--dx), calc((var(--i) - var(--c)) * var(--gap) - var(--rise)))
+        rotateX(var(--tip)) rotateZ(var(--turn)) scale(var(--fit));
+    }
+  }
+  @keyframes label {
+    from {
+      opacity: 0;
+      transform: translateX(-1rem);
+    }
+  }
+  @keyframes gone {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes title-in {
+    from {
+      opacity: 0;
+      transform: translateX(22vw);
+    }
+  }
+  @keyframes title-out {
+    to {
+      opacity: 0;
+      transform: translateX(-22vw);
+    }
+  }
+  /* One plate is pulled out: the others step back. It passes in front of them,
+     but only once they have faded; going back it slips behind before they
+     return. */
+  .st__layers[data-pulled] .st__layer:not([data-out]) .st__plate {
+    opacity: 0.07;
+    transition: opacity 180ms ease;
+  }
+  .st__layer[data-out] .st__plate {
+    cursor: zoom-out;
+  }
+  .st__plate :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ── Labels ─────────────────────────────────────────────────────────── */
+  .st__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.7rem;
+    font-size: clamp(1.1875rem, 0.85rem + 0.4vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .st__name :global(.st__pull) {
+    position: relative;
+    text-align: left;
+    text-decoration: underline transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 160ms ease;
+  }
+  .st__name :global(.st__pull)::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem -0.75rem;
+  }
+  .st__layer[data-out] .st__name :global(.st__pull) {
+    text-decoration-color: currentColor;
+  }
+  .st__name em {
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    background: var(--signal);
+    color: #24120a;
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+  .st__what {
+    margin-top: 0.3rem;
+    max-width: 44ch;
+    text-wrap: balance;
+    font-size: clamp(1rem, 0.7rem + 0.33vw, 1.1875rem);
+    line-height: 1.42;
+    color: var(--fg-2);
+  }
+  .st__which {
+    display: none;
+    color: var(--fg);
+  }
+  .st__made {
+    margin-top: 0.2rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--fg-3);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .st__layer:hover .st__name :global(.st__pull) {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  @media screen {
+    /* ── In the page: very short screens, reduced motion, no script ───── */
+    :global(html:not(.pin)) .st {
+      padding: clamp(3rem, 8vw, 6rem) 0;
+    }
+    :global(html:not(.pin)) .st__head {
+      max-width: calc(var(--maxw) + 2 * var(--margin));
+      margin-inline: auto;
+      padding-inline: var(--margin);
+    }
+    :global(html:not(.pin)) .st__front {
+      margin: var(--s-5) auto 0;
+      width: calc(100% - 2 * min(var(--margin), 1rem));
+      max-width: var(--maxw);
+    }
+    :global(html:not(.pin)) .st__layers {
+      --w: min(100vw, 40rem);
+      --h: calc(var(--w) * 0.56);
+      --fit: 0.66;
+      --out-fit: 0.92;
+      --gap: calc(var(--w) * 0.57 / max(var(--n) - 1, 1));
+      --dx: 0px;
+      --read: 0px;
+      --fig: calc(var(--w) * 1.02);
+      display: grid;
+      gap: var(--s-5);
+      margin: var(--s-6) auto 0;
+      padding: var(--fig) var(--margin) 0;
+      position: relative;
+      view-timeline: --stack block;
+    }
+    :global(html:not(.pin)) .st__plate {
+      z-index: calc(10 - var(--i));
+      left: 50%;
+      top: calc(var(--fig) / 2 - var(--w) * 0.02);
+    }
+    :global(html:not(.pin)) .st__layer[data-out] .st__plate {
+      z-index: 30;
+    }
+    /* The stack opens while it travels up the screen. */
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        :global(html:not(.pin)) .st__plate {
+          animation: apart linear both;
+        }
+        :global(html:not(.pin)) .st__layers .st__plate {
+          animation-timeline: --stack;
+          animation-range: cover 5svh cover 62svh;
+        }
+      }
+    }
+    @media (min-width: 64em) {
+      :global(html:not(.pin)) .st__layers {
+        max-width: calc(var(--maxw) + 2 * var(--margin));
+        min-height: var(--fig);
+        align-content: center;
+        padding: 0 var(--margin) 0 54%;
+      }
+      :global(html:not(.pin)) .st__plate {
+        left: 27%;
+        top: 50%;
+      }
+    }
+
+    /* ── Pinned: everything below follows the scroll ──────────────────── */
+    :global(html.pin) .st {
+      --h: min(100svh - 19.5rem, 54rem);
+      --fit: 0.54;
+      --out-fit: 0.6;
+      --gap: calc(var(--spread) / max(var(--n) - 1, 1));
+      --spread: 37.5svh;
+      --lead: 4rem;
+      --dx: calc(var(--w) * -0.19);
+      --read: var(--dx);
+      --rise: 2.4rem;
+      position: absolute;
+      inset: 0;
+      z-index: calc(var(--k) + 1);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      width: var(--w);
+      margin-inline: auto;
+      padding: 5rem 0 var(--rail);
+      pointer-events: none;
+    }
+    /* All of them stay readable to a screen reader and reachable by Tab; only
+       the one in front and its neighbours are drawn. */
+    :global(html.pin) .st:not([data-near]) {
+      opacity: 0;
+    }
+    :global(html.pin) .st[data-on] :is(.st__head, .st__front, .st__plate, .st__label) {
+      pointer-events: auto;
+    }
+    @media (min-width: 64em) {
+      /* Clear of the opened stack, which comes up between it and the title. */
+      :global(html.pin) .st__side {
+        width: min(41%, 34rem);
+      }
+    }
+    :global(html.pin) .st__slot {
+      position: absolute;
+      inset: 0;
+      z-index: calc(10 - var(--i));
+    }
+    :global(html.pin) .st__slot--front {
+      z-index: 11;
+    }
+    :global(html.pin) .st__layer[data-out] {
+      z-index: 30;
+      transition: z-index 0s 120ms;
+    }
+    :global(html.pin) .st__layer {
+      transition: z-index 0s 300ms;
+    }
+    :global(html.pin) .st__front,
+    :global(html.pin) .st__plate {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+    }
+    :global(html.pin) .st__front {
+      width: var(--w);
+      height: var(--h);
+      transform: translate(-50%, -50%);
+      box-shadow:
+        0 0 0 1px light-dark(rgb(20 30 36 / 0.08), rgb(255 255 255 / 0.08)),
+        -4px 6px 0 var(--edge),
+        -24px 40px 60px -28px light-dark(rgb(25 35 42 / 0.36), rgb(0 0 0 / 0.7));
+      transition: opacity 260ms ease 200ms, translate 420ms var(--ease-out-quart);
+    }
+    :global(html.pin) .st__front .st__face {
+      container-type: size;
+    }
+    /* Tilted, it is a drawing; upright, it is the working thing. */
+    :global(html.pin) .st[data-tilt]:not([data-plain]) .st__front {
+      pointer-events: none;
+    }
+    :global(html.pin) .st__object:has([data-pulled]) .st__front {
+      opacity: 0.07;
+      transition: opacity 180ms ease;
+    }
+    :global(html.pin) .st[data-open] .st__plate {
+      cursor: zoom-in;
+    }
+    :global(html.pin) .st[data-open] .st__layer[data-out] .st__plate {
+      cursor: zoom-out;
+    }
+    :global(html.pin) .st:not([data-open]) .st__label {
+      pointer-events: none;
+    }
+    /* The layer whose turn it is, or the one under the pointer, slides a
+       little way out along its own plane. */
+    :global(html.pin) .st__layers:not([data-pulled]) .st__layer[data-read] .st__plate,
+    :global(html.pin) .st__object:not(:has([data-pulled])):has(.st__layer:first-child[data-read]) .st__front {
+      translate: var(--step-x, -1.9rem) var(--step-y, 0.78rem);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      :global(html.pin) .st[data-open] .st__layers:not([data-pulled]) .st__layer:hover .st__plate,
+      :global(html.pin) .st[data-open] .st__object:has(.st__layer:first-child:hover) .st__front {
+        translate: -1.9rem 0.78rem;
+      }
+    }
+
+    @supports (animation-timeline: view()) {
+      /* The timeline sits in rules of its own, below: next to the shorthand
+         the CSS minifier folds the two together, into something no browser
+         accepts. */
+      :global(html.pin) .st[data-near] .st__front,
+      :global(html.pin) .st[data-near] .st__plate {
+        animation: apart linear both;
+      }
+      :global(html.pin) .st[data-near] .st__object .st__front,
+      :global(html.pin) .st[data-near] .st__object .st__plate {
+        animation-timeline: --pin;
+        animation-range: contain calc((var(--k) + var(--shut)) / var(--units) * 100%) contain calc((var(--k) + var(--open)) / var(--units) * 100%);
+      }
+
+      /* Coming and going: a project's plates slide in as one pile and leave
+         from the top down. The same curve for both, so the one leaving and
+         the one arriving keep their distance. */
+      :global(html.pin) .st[data-near] .st__slot {
+        animation: slide-in cubic-bezier(0.45, 0, 0.3, 1) backwards, slide-out cubic-bezier(0.45, 0, 0.3, 1) forwards;
+      }
+      :global(html.pin) .st[data-near] .st__object .st__slot {
+        --late: calc(var(--i) * 0.008);
+        animation-timeline: --pin;
+        animation-range:
+          contain calc((var(--k) + var(--out) - 1 + var(--late)) / var(--units) * 100%) contain calc((var(--k) - 0.03 + var(--late)) / var(--units) * 100%),
+          contain calc((var(--k) + var(--out) + var(--late)) / var(--units) * 100%) contain calc((var(--k) + 0.97 + var(--late)) / var(--units) * 100%);
+      }
+      :global(html.pin) .st[data-near] .st__label {
+        animation: label linear backwards, gone linear forwards;
+      }
+      :global(html.pin) .st[data-near] .st__object .st__label {
+        animation-timeline: --pin;
+        animation-range:
+          contain calc((var(--k) + var(--open) - 0.1 + var(--i) * 0.022) / var(--units) * 100%) contain calc((var(--k) + var(--open) - 0.03 + var(--i) * 0.022) / var(--units) * 100%),
+          contain calc((var(--k) + var(--out)) / var(--units) * 100%) contain calc((var(--k) + var(--out) + 0.05) / var(--units) * 100%);
+      }
+      :global(html.pin) .st[data-near] .st__head {
+        animation: title-in linear backwards, title-out linear forwards;
+      }
+      :global(html.pin) .st[data-near] > .st__head {
+        animation-timeline: --pin;
+        animation-range:
+          contain calc((var(--k) - 0.09) / var(--units) * 100%) contain calc((var(--k) - 0.02) / var(--units) * 100%),
+          contain calc((var(--k) + var(--out)) / var(--units) * 100%) contain calc((var(--k) + 0.9) / var(--units) * 100%);
+      }
+      /* The first is there from the start, the last stays to the end. */
+      :global(html.pin) .st[data-near][data-first] :is(.st__slot, .st__head) {
+        animation-name: none, slide-out;
+      }
+      :global(html.pin) .st[data-near][data-first] .st__head {
+        animation-name: none, title-out;
+      }
+      :global(html.pin) .st[data-near][data-last] .st__slot {
+        animation-name: slide-in, none;
+      }
+      :global(html.pin) .st[data-near][data-last] .st__head {
+        animation-name: title-in, none;
+      }
+      :global(html.pin) .st[data-near][data-last] .st__label {
+        animation-name: label, none;
+      }
+      :global(html.pin) .st[data-near][data-first][data-last] :is(.st__slot, .st__head) {
+        animation-name: none, none;
+      }
+    }
+    /* Browsers without scroll timelines make the same moves in one go, as each
+       phase is reached. */
+    @supports not (animation-timeline: view()) {
+      :global(html.pin) .st__front,
+      :global(html.pin) .st__plate {
+        transform: translate(-50%, -50%) translate(0px, calc(var(--i) * 9px)) rotateX(0deg) rotateZ(0deg) scale(calc(var(--shut-fit, 1) - var(--i) * 0.018));
+        transition: transform 900ms var(--ease-in-out), opacity 260ms ease, translate 420ms var(--ease-out-quart);
+      }
+      :global(html.pin) .st[data-tilt] .st__front,
+      :global(html.pin) .st[data-tilt] .st__plate {
+        transform: translate(-50%, -50%) translate(var(--dx), calc((var(--i) - var(--c)) * var(--gap) - var(--rise))) rotateX(var(--tip)) rotateZ(var(--turn)) scale(var(--fit));
+      }
+      :global(html.pin) .st__slot,
+      :global(html.pin) .st__head {
+        transition: transform 700ms var(--ease-in-out), opacity 260ms ease;
+      }
+      :global(html.pin) .st__label {
+        transition: opacity 300ms ease calc(500ms + var(--i) * 60ms);
+      }
+      :global(html.pin) .st:not([data-tilt]) .st__label {
+        opacity: 0;
+        transition-delay: 0ms;
+      }
+      :global(html.pin) .st:not([data-on]) .st__slot {
+        transform: translateX(var(--away));
+      }
+      :global(html.pin) .st:not([data-on])[data-past] .st__slot {
+        transform: translateX(calc(var(--away) * -1));
+      }
+      :global(html.pin) .st:not([data-on]) .st__head {
+        opacity: 0;
+      }
+    }
+    /* Nothing to take apart: it just stays. */
+    :global(html.pin) .st[data-plain] .st__front {
+      animation: none;
+      transform: translate(-50%, -50%);
+    }
+
+    /* ── Wide screens ─────────────────────────────────────────────────── */
+    @media (min-width: 64em) {
+      /* The picture stands in for the working part only when it can't tilt. */
+      :global(html.pin) .st__layer:first-child .st__plate {
+        display: none;
+      }
+      :global(html.pin) .st__label {
+        position: absolute;
+        /* The plate's right-hand corner, by the same turn, tip and scale. */
+        left: calc(50% + var(--dx) + (var(--w) * 0.4045 + var(--h) * 0.2939) * var(--fit) + var(--lead));
+        top: calc(50% + (var(--i) - var(--c)) * var(--gap) - var(--rise) + (var(--h) * 0.2262 - var(--w) * 0.1643) * var(--fit) - 0.75rem);
+        right: 0;
+      }
+      :global(html.pin) .st__label::before {
+        content: '';
+        position: absolute;
+        top: 0.75rem;
+        right: calc(100% + 0.9rem);
+        width: calc(var(--lead) - 1.4rem);
+        border-top: 1.5px solid var(--line-2);
+        transition: border-color 240ms ease;
+      }
+      :global(html.pin) .st__layer[data-read] .st__label::before {
+        border-color: var(--fg);
+      }
+      /* Small laptops: a smaller stack keeps clear of the title, and the
+         labels say less. */
+      @media (max-width: 78em), (max-height: 50em) {
+        :global(html.pin) .st {
+          --fit: 0.47;
+          --spread: 32svh;
+          --lead: 3rem;
+          --rise: 0rem;
+          --out-fit: 0.53;
+          --read: calc(var(--w) * -0.232);
+          --dx: calc(var(--w) * -0.215);
+        }
+        :global(html.pin) .st__made {
+          display: none;
+        }
+        :global(html.pin) .st__name {
+          font-size: 1.125rem;
+        }
+        :global(html.pin) .st__what {
+          margin-top: 0.1rem;
+          max-width: 48ch;
+          font-size: 0.9375rem;
+          line-height: 1.34;
+        }
+      }
+    }
+
+    /* ── Phones and tablets ───────────────────────────────────────────── */
+    /* The working part fills the screen and turns into the stack; the names
+       stand beside the plates, and one sentence at a time runs below. */
+    @media (max-width: 63.99em) {
+      :global(html.pin) .st {
+        --pw: min(100vw, 46rem);
+        --side: max(1rem, (100vw - var(--pw)) / 2 + 1rem);
+        --h: calc(var(--pw) * 0.56);
+        --fit: 0.57;
+        --out-fit: 0.92;
+        --foot: calc(var(--pw) * 1.138 * var(--fit));
+        --spread: 26svh;
+        --say: 5.75rem;
+        --rise: calc(var(--say) / 2 + 0.25rem);
+        --dx: calc(var(--side) - 0.35rem + var(--foot) / 2 - 50vw);
+        --read: 0px;
+        --step-x: -0.6rem;
+        --step-y: 0.25rem;
+        width: 100%;
+        padding: 4.25rem 0 calc(var(--rail) + 0.25rem);
+      }
+      :global(html.pin) .st__head {
+        gap: 0.35rem var(--s-5);
+        padding-inline: var(--side);
+      }
+      :global(html.pin) .st__q {
+        margin-top: 0.25rem;
+        font-size: 1.0625rem;
+      }
+      :global(html.pin) .st__side {
+        gap: 0.2rem var(--s-4);
+      }
+      :global(html.pin) .st__proof {
+        gap: 0.6rem;
+      }
+      :global(html.pin) .st__proof b {
+        font-size: 1.375rem;
+      }
+      :global(html.pin) .st__proof span {
+        max-width: none;
+        font-size: 0.9375rem;
+        line-height: 1.2;
+      }
+      :global(html.pin) .st__credit,
+      :global(html.pin) .st__links {
+        margin: 0;
+        font-size: 0.9375rem;
+      }
+      :global(html.pin) .st__front {
+        --w: calc(100vw - 2 * var(--side));
+        top: calc(50% + 0.25rem);
+        height: calc(100% - 1.75rem);
+      }
+      :global(html.pin) .st__plate {
+        --w: var(--pw);
+        --shut-fit: 0.84; /* closed, they keep behind the working part */
+      }
+      :global(html.pin) .st__label {
+        position: absolute;
+        inset: 0;
+      }
+      :global(html.pin) .st[data-on] .st__label {
+        pointer-events: none;
+      }
+      :global(html.pin) .st[data-open] .st__name {
+        pointer-events: auto;
+      }
+      :global(html.pin) .st__name {
+        position: absolute;
+        left: calc(var(--side) + var(--foot) + 0.15rem);
+        right: 0.5rem;
+        top: calc(50% + (var(--i) - var(--c)) * var(--gap) - var(--rise) + (var(--h) * 0.2262 - var(--pw) * 0.1643) * var(--fit) - 0.6rem);
+        gap: 0.1rem 0.5rem;
+        font-size: clamp(0.9375rem, 0.6rem + 1.3vw, 1.25rem);
+        line-height: 1.15;
+        text-wrap: balance;
+        color: var(--fg-2);
+        transition: color 240ms ease;
+      }
+      :global(html.pin) .st__layer[data-read] .st__name {
+        color: var(--fg);
+      }
+      :global(html.pin) .st__name em {
+        font-size: 0.8125rem;
+        line-height: 1.1;
+        padding: 0.12rem 0.3rem;
+      }
+      :global(html.pin) .st__what {
+        position: absolute;
+        inset: auto var(--side) 0;
+        height: var(--say);
+        margin: 0;
+        padding-top: 0.75rem;
+        max-width: 40ch;
+        text-wrap: pretty;
+        font-size: clamp(1.0625rem, 0.9rem + 0.7vw, 1.375rem);
+        line-height: 1.4;
+        opacity: 0;
+        transition: opacity 120ms ease;
+      }
+      :global(html.pin) .st__which {
+        display: inline;
+      }
+      @media (max-width: 24em) {
+        :global(html.pin) .st__what {
+          padding-top: 0.5rem;
+          font-size: 1rem;
+          line-height: 1.32;
+        }
+      }
+      /* The solo ones say less on a short phone; who built what stays. */
+      @media (max-height: 46em) {
+        :global(html.pin) .st__credit--solo {
+          display: none;
+        }
+      }
+      :global(html.pin) .st__layer[data-read] .st__what {
+        opacity: 1;
+        transition: opacity 240ms ease 90ms;
+      }
+      :global(html.pin) .st__made {
+        display: none;
+      }
+      /* Upright it is as tall as the screen, so it can't become a plate: it
+         turns with the stack and gives way to its picture. */
+      @supports (animation-timeline: view()) {
+        :global(html.pin) .st[data-near]:not([data-plain]) .st__front {
+          animation: apart linear both, gone linear both;
+        }
+        :global(html.pin) .st[data-near]:not([data-plain]) .st__object .st__front {
+          animation-timeline: --pin;
+          animation-range:
+            contain calc((var(--k) + var(--shut)) / var(--units) * 100%) contain calc((var(--k) + var(--open)) / var(--units) * 100%),
+            contain calc((var(--k) + var(--shut) + 0.07) / var(--units) * 100%) contain calc((var(--k) + var(--shut) + 0.15) / var(--units) * 100%);
+        }
+      }
+      @supports not (animation-timeline: view()) {
+        :global(html.pin) .st[data-tilt]:not([data-plain]) .st__front {
+          opacity: 0;
+        }
+      }
+    }
+  }
+  @media print {
+    .st__plate {
+      display: none;
+    }
+    .st {
+      padding-block: var(--s-6);
+    }
+  }
+</style>
