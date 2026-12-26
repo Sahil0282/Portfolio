@@ -10,6 +10,7 @@
 title: My Project
 order: 4                    # 1 comes first; the first five are taken apart
 featured: true              # false keeps it off the home page
+# side: true                # built to learn or for fun: goes on the closing slide
 accent: '#5b5bd6'           # one colour from the project itself
 
 question: What question does it answer?

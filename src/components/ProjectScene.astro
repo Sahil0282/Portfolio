@@ -44,7 +44,15 @@ const sizes = isCover ? '(min-width: 64em) 70vw, 92vw' : '(min-width: 64em) 44vw
 >
   <div class="scene__stage" {...motion('wipe', 0)}>
     <div class="scene__inner">
-      <div class:list={['scene__main', !p.secondary && 'scene__main--solo']} {...motion('tilt', 260)}>
+      {p.phones && (
+        <div class:list={['scene__phones', p.cover && 'scene__phones--beside']} {...motion('tilt', 520)}>
+          {p.phones.map((s) => (
+            <Picture class="scene__phone" src={s.src} alt={isCover ? s.alt : ''} formats={['avif']} fallbackFormat="webp" widths={[270, 460, 540].filter((w) => w <= s.src.width)} sizes="(min-width: 64em) 20vw, 30vw" loading={isCover ? 'eager' : 'lazy'} />
+          ))}
+        </div>
+      )}
+      {(p.cover || p.terminal) && (
+      <div class:list={['scene__main', !p.secondary && !p.phones && 'scene__main--solo']} {...motion('tilt', 260)}>
         <Window title={mainTitle} tone={p.cover?.tone ?? 'dark'} depth={1}>
           {p.cover ? (
             <Picture
@@ -70,6 +78,7 @@ const sizes = isCover ? '(min-width: 64em) 70vw, 92vw' : '(min-width: 64em) 44vw
           ) : null}
         </Window>
       </div>
+      )}
       {p.secondary && (
         <div class="scene__sub" {...motion('tilt', 520)}>
           <Window title={p.secondary.label} tone={p.secondary.tone} depth={2.4}>
@@ -161,6 +170,49 @@ const sizes = isCover ? '(min-width: 64em) 70vw, 92vw' : '(min-width: 64em) 44vw
       right: 4%;
       bottom: 5%;
       width: 42%;
+    }
+  }
+  /* Screens of a phone app: in a row, or one in front of a window. */
+  .scene__phones {
+    position: absolute;
+    inset: 9% 6% auto;
+    display: flex;
+    justify-content: center;
+    gap: 4.5%;
+  }
+  .scene__phones :global(picture) {
+    display: block;
+    flex: 0 1 25%;
+  }
+  .scene__phones :global(.scene__phone) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: clamp(3px, 0.4vw, 6px) solid #0b0b0c;
+    border-radius: clamp(12px, 1.9vw, 30px);
+    box-shadow: 0 30px 60px -28px rgb(0 0 0 / 0.55);
+  }
+  .scene__phones :global(picture:nth-child(2)) {
+    translate: 0 9%;
+  }
+  .scene__phones--beside {
+    z-index: 2;
+    inset: auto 6% -6% auto;
+    width: 21%;
+  }
+  .scene__phones--beside :global(picture) {
+    flex: 1;
+  }
+  @media (max-width: 47.99em) {
+    .scene__phones {
+      inset-inline: 4%;
+    }
+    .scene__phones :global(picture) {
+      flex-basis: 31%;
+    }
+    .scene__phones--beside {
+      inset: auto 5% 4% auto;
+      width: 30%;
     }
   }
   /* Terminal and code inside windows */

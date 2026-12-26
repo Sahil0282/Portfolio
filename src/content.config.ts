@@ -28,6 +28,9 @@ const projects = defineCollection({
       order: z.number(),
       /** Hide from the home page while keeping the case study live. */
       featured: z.boolean().default(true),
+      /** A smaller thing, built to learn or for its own sake. On the home page
+          the side projects share the closing slide instead of a turn each. */
+      side: z.boolean().default(false),
       /** The project's identity colour (one hex). Tints its stage, numbers and
           accents in light and dark mode; pick something from the product. */
       accent: z
@@ -108,6 +111,10 @@ const projects = defineCollection({
           lines: z.string(),
         })
         .optional(),
+      /** Screens of a phone app, tall and without a frame. On their own they are
+          the cover; next to a `cover` the first one stands in front of it. */
+      phones: z.array(z.object({ src: image(), alt: z.string().min(8) })).max(3).optional(),
+      phonesCaption: z.string().optional(),
       /** A second, smaller window layered over the cover: either a crop of a real
           screenshot (src + alt) or real output shown as code. */
       secondary: z

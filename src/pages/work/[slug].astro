@@ -141,7 +141,7 @@ const jsonLd = {
       <figcaption class="cs-cover__cap" data-enter="fade" style="--d:700ms">
         <span class="mono cs-cover__label">Fig. 01</span>
         <span class="cs-cover__text">
-          {p.cover ? p.cover.caption : (p.terminal?.source ?? p.title)}
+          {p.cover ? p.cover.caption : (p.terminal?.source ?? p.phonesCaption ?? p.title)}
         </span>
         {coverFull && p.cover && (
           <a class="cs-zoom mono" href={coverFull.src} data-zoom={coverFull.src} data-zoom-alt={p.cover.alt} aria-label={`Enlarge: ${p.cover.alt}`}>

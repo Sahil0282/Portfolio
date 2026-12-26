@@ -16,7 +16,7 @@ export async function featuredProjects(): Promise<Project[]> {
 const tops = import.meta.glob<{ default: ImageMetadata }>('../assets/plates/*.png', { eager: true });
 /** The picture on a project's top plate: its working part, photographed by
     scripts/shoot-plates.mjs, or else its cover. */
-export const topOf = (p: Project): ImageMetadata | undefined => tops[`../assets/plates/${p.id}.png`]?.default ?? p.data.cover?.src;
+export const topOf = (p: Project): ImageMetadata | undefined => tops[`../assets/plates/${p.id}.png`]?.default ?? p.data.cover?.src ?? p.data.phones?.[0].src;
 
 const mix = (hex: string, with_: number, amount: number) =>
   `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - amount) + with_ * amount).toString(16).padStart(2, '0')).join('')}`;

@@ -29,7 +29,12 @@ const projects = await allProjects();
         <li class="wi__row p-scope" style={`--p:${p.data.accent}`}>
           <a class="wi__link" href={`/work/${p.id}/`}>
             <span class="wi__thumb" aria-hidden="true">
-              <span class="wi__win">
+              {!p.data.cover && p.data.phones && (
+                <span class="wi__phones">
+                  {p.data.phones.slice(0, 2).map((s) => <Image src={s.src} alt="" width={360} format="webp" loading="lazy" class="wi__phone" />)}
+                </span>
+              )}
+              <span class:list={['wi__win', !p.data.cover && !p.data.terminal && 'wi__win--none']}>
                 {p.data.cover ? (
                   <Image src={p.data.cover.src} alt="" width={720} format="webp" loading={i < 2 ? 'eager' : 'lazy'} class="wi__img" />
                 ) : p.data.terminal ? (
@@ -120,6 +125,29 @@ const projects = await allProjects();
   @media (hover: hover) and (pointer: fine) {
     .wi__link:hover .wi__win {
       transform: translate(-3%, -4%);
+    }
+  }
+  .wi__win--none {
+    display: none;
+  }
+  .wi__phones {
+    position: absolute;
+    inset: 12% 0 auto;
+    display: flex;
+    justify-content: center;
+    gap: 7%;
+    transition: transform 320ms var(--ease-out);
+  }
+  .wi__phones :global(.wi__phone) {
+    display: block;
+    width: 34%;
+    height: auto;
+    border: 3px solid #0b0b0c;
+    border-radius: 14px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wi__link:hover .wi__phones {
+      transform: translateY(-4%);
     }
   }
   .wi__win :global(.wi__img) {
