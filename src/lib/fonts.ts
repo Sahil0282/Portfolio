@@ -20,9 +20,10 @@ function load(file: string): Font {
   return font;
 }
 
-export const displayRoman = () => load('newsreader-display.ttf');
-export const displayItalic = () => load('newsreader-display-italic.ttf');
-export const mono = () => load('jetbrains-mono-500.ttf');
+/** Headlines, drawn as outlines. */
+export const display = () => load('mona-display.ttf');
+/** Small lines on Open Graph images. */
+export const label = () => load('mona-label.ttf');
 
 /** Round to one decimal — plenty at 2000 units/em, and keeps markup small. */
 export const r1 = (n: number) => Math.round(n * 10) / 10;

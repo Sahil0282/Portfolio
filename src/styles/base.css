@@ -18,6 +18,7 @@ html {
   text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;
+  -webkit-tap-highlight-color: transparent; /* presses have their own feedback */
   hanging-punctuation: first last;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--fg) 26%, transparent) transparent;
@@ -42,34 +43,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
 }
-/* Film grain: one static, composited layer over the whole page. Barely there,
-   but it turns flat fills into paper and ink. */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-grain);
-  pointer-events: none;
-  opacity: 0.075;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 1.25 -0.52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-:root[data-theme='dark'] body::after,
-:root[data-theme='light'][data-xray] body::after {
-  opacity: 0.09;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.96 0 0 0 0 0.9 0 0 0 1.25 -0.56'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-@media print {
-  body::after {
-    display: none;
-  }
-}
-/* Texture costs contrast; drop it when the reader asks for more. */
-@media (prefers-contrast: more) {
-  body::after {
-    display: none;
-  }
-}
-
 img,
 picture,
 svg,
@@ -93,6 +66,15 @@ button {
   background: none;
   border: 0;
   padding: 0;
+  /* Controls, not text: a long press on a phone shouldn't select the label. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+a,
+button,
+label,
+summary {
+  touch-action: manipulation;
 }
 a {
   color: inherit;
@@ -114,11 +96,20 @@ h2,
 h3,
 h4 {
   text-wrap: balance;
-  font-weight: 400;
+  font-weight: 560;
+  font-stretch: 116%;
+  letter-spacing: var(--track-h2);
+}
+/* Set wide only at display sizes; smaller headings read better at normal width. */
+h3,
+h4 {
+  font-weight: 600;
+  font-stretch: 100%;
+  letter-spacing: -0.015em;
 }
 ::selection {
   background: var(--selection);
-  color: var(--fg);
+  color: #24120a;
 }
 [hidden] {
   display: none !important;
@@ -126,7 +117,7 @@ h4 {
 
 /* ── Focus ─────────────────────────────────────────────────────────────── */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
   border-radius: var(--r-1);
 }
@@ -157,92 +148,17 @@ h4 {
   border-top: var(--hair);
 }
 
-/* ── Ink chapters ──────────────────────────────────────────────────────────
-   Full-bleed dark sheets that break the paper rhythm ("How I build", and
-   contact + footer). They flip color-scheme, so every token inverts for free.
-   On a dark page they can't get darker, so they change material instead: a
-   lifted, warmer charcoal with a lit top edge. The sheet itself is ::before,
-   which opens from slightly inset to full-bleed as it scrolls in. */
+/* ── Dark surfaces ─────────────────────────────────────────────────────────
+   The footer flips color-scheme, so every token inverts. */
 .ink {
-  --r-sheet: clamp(1.25rem, 3vw, 2.75rem);
   color-scheme: dark;
   position: relative;
-  isolation: isolate;
+  background: var(--bg);
   color: var(--fg);
 }
-@media screen {
-  :root[data-theme='dark']:not([data-xray]) .ink,
-  :root[data-theme='light'][data-xray] .ink {
-    --bg: #1b1916;
-    --bg-2: #24221e;
-    --bg-3: #2e2b26;
-    --line: #36332d;
-    --line-2: #4a463e;
-    --fg-3: #9d978b;
-    --on-fg: #1b1916;
-  }
-}
-@media screen and (prefers-contrast: more) {
-  :root[data-theme='dark']:not([data-xray]) .ink,
-  :root[data-theme='light'][data-xray] .ink {
-    --line: #5e584f;
-    --line-2: #7f796d;
-    --fg-3: #c2bcb0;
-  }
-}
-.ink::before,
-.ink::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: var(--r-sheet);
-}
-.ink::before {
-  background:
-    /* grain, baked at low alpha so it survives on ink */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' opacity='0.07'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.96 0 0 0 0 0.9 0 0 0 1.25 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse 55% 42% at 92% -4%, rgb(255 92 61 / 0.2), transparent 70%),
-    radial-gradient(ellipse 50% 40% at -6% 104%, rgb(255 168 92 / 0.07), transparent 70%),
-    var(--bg);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-}
-/* Blueprint grid, strongest under the glow and gone by the edges. */
-.ink::after {
-  background:
-    linear-gradient(var(--x-grid) 1px, transparent 1px) 0 0 / 4rem 4rem,
-    linear-gradient(90deg, var(--x-grid) 1px, transparent 1px) 0 0 / 4rem 4rem;
-  mask-image: radial-gradient(ellipse 70% 60% at 85% 0%, #000 10%, transparent 75%);
-}
-.ink--end::before,
-.ink--end::after {
-  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
-}
-/* A small ink object (a card) rather than a chapter: no opening motion. */
-.ink--static {
-  view-timeline: none !important;
-}
-.ink--static::before {
-  animation: none !important;
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .ink {
-      view-timeline: --ink block;
-    }
-    .ink::before {
-      animation: ink-open linear both;
-      animation-timeline: --ink;
-      animation-range: entry 0% entry 90%;
-    }
-  }
-}
-@keyframes ink-open {
-  from {
-    scale: 0.93 1;
-    translate: 0 3rem;
-  }
+:root[data-theme='dark']:not([data-xray]) .ink,
+:root[data-theme='light'][data-xray] .ink {
+  --bg: #0d0f10;
 }
 
 /* ── Typography helpers ────────────────────────────────────────────────── */
@@ -256,13 +172,14 @@ h4 {
   font-family: var(--ff-display);
   font-size: var(--t-h2);
   line-height: var(--lh-heading);
-  letter-spacing: -0.014em;
+  letter-spacing: var(--track-h2);
 }
 .h3 {
   font-size: var(--t-h3);
-  line-height: 1.18;
-  font-weight: 500;
-  letter-spacing: -0.008em;
+  line-height: 1.2;
+  font-weight: 600;
+  font-stretch: 100%;
+  letter-spacing: -0.015em;
 }
 .lead {
   font-size: var(--t-lead);
@@ -282,7 +199,7 @@ h4 {
 .prose a,
 a.inline {
   text-decoration: underline;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.18em;
   text-decoration-color: var(--line-2);
   transition: text-decoration-color var(--dur-1) ease, color var(--dur-1) ease;
@@ -305,26 +222,27 @@ code.inline {
   border: 1px solid var(--line);
   white-space: nowrap;
 }
+code,
+pre,
+kbd {
+  font-family: var(--ff-mono);
+  font-variant-ligatures: none; /* === is three signs, not one */
+}
 em,
 i {
-  font-style: italic;
+  font-style: normal;
 }
+/* Small supporting text: dates, places, labels. (The name is from when it was
+   set in capitals.) */
 .mono {
-  font-family: var(--ff-mono);
   font-size: var(--t-mono);
   line-height: 1.45;
-  letter-spacing: var(--track-mono);
-  text-transform: uppercase;
-  font-weight: 450;
 }
 .mono-lg {
-  font-family: var(--ff-mono);
   font-size: var(--t-mono-lg);
-  letter-spacing: 0.01em;
   line-height: 1.5;
 }
 .num {
-  font-family: var(--ff-mono);
   font-variant-numeric: tabular-nums;
 }
 .muted {
@@ -360,10 +278,7 @@ i {
   padding: var(--s-3) var(--s-4);
   background: var(--fg);
   color: var(--on-fg);
-  font-family: var(--ff-mono);
-  font-size: var(--t-mono);
-  letter-spacing: var(--track-mono);
-  text-transform: uppercase;
+  font-weight: 600;
   border-radius: var(--r-1);
   transform: translateY(-200%);
   transition: transform var(--dur-2) var(--ease-out);
@@ -374,105 +289,56 @@ i {
 
 /* ── Buttons ───────────────────────────────────────────────────────────────
    .btn          ink-filled (primary)
-   .btn--line    hairline outline
-   .btn--ghost   text only, arrow nudges
-   Magnetic motion is added by scripts/magnetic.ts on fine pointers. */
+   .btn--line    outlined */
 .btn {
   --btn-bg: var(--fg);
   --btn-fg: var(--on-fg);
   --btn-bd: var(--fg);
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.6em;
-  min-height: 3rem;
-  padding: 0 1.25rem;
-  border: 1px solid var(--btn-bd);
-  border-radius: var(--r-1);
+  gap: 0.55em;
+  min-height: 3.25rem;
+  padding: 0 1.4rem;
+  border: 1.5px solid var(--btn-bd);
+  border-radius: var(--r-2);
   background: var(--btn-bg);
   color: var(--btn-fg);
-  font-family: var(--ff-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  font-weight: 500;
+  font-size: 1.0625rem;
+  font-weight: 600;
   white-space: nowrap;
-  isolation: isolate;
-  overflow: hidden;
   transition:
-    color var(--dur-2) var(--ease-out),
-    border-color var(--dur-2) var(--ease-out),
-    background-color var(--dur-2) var(--ease-out);
-}
-/* The fill wipes up from the bottom on hover — a small, satisfying beat. */
-.btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--accent);
-  transform: translateY(101%);
-  transition: transform var(--dur-3) var(--ease-out);
-}
-.btn:hover::before,
-.btn:focus-visible::before {
-  transform: translateY(0);
-}
-.btn:hover,
-.btn:focus-visible {
-  --btn-bd: var(--accent);
-  color: light-dark(#fff, #11100e);
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    scale 160ms var(--ease-out-quart);
 }
 .btn .icon {
-  transition: transform var(--dur-3) var(--ease-spring);
+  transition: transform 200ms var(--ease-out-quart);
 }
-.btn:hover .icon--arrow-right,
-.btn:focus-visible .icon--arrow-right {
-  transform: translateX(3px);
-}
-.btn:hover .icon--arrow-down,
-.btn:focus-visible .icon--arrow-down {
-  transform: translateY(3px);
-}
-.btn:hover .icon--arrow-up-right,
-.btn:focus-visible .icon--arrow-up-right {
-  transform: translate(2px, -2px);
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    --btn-bg: color-mix(in oklab, var(--fg) 84%, var(--bg));
+    --btn-bd: var(--btn-bg);
+  }
+  .btn--line:hover {
+    --btn-bg: var(--bg-3);
+    --btn-bd: var(--fg);
+  }
+  .btn:hover .icon--arrow-right {
+    transform: translateX(3px);
+  }
+  .btn:hover .icon--arrow-down {
+    transform: translateY(3px);
+  }
+  .btn:hover .icon--arrow-up-right {
+    transform: translate(2px, -2px);
+  }
 }
 .btn--line {
   --btn-bg: transparent;
   --btn-fg: var(--fg);
-  --btn-bd: var(--line-2);
 }
-.btn--ghost {
-  --btn-bg: transparent;
-  --btn-fg: var(--fg);
-  --btn-bd: transparent;
-  padding-inline: 0.25rem;
-}
-.btn--ghost::before {
-  display: none;
-}
-.btn--ghost:hover,
-.btn--ghost:focus-visible {
-  --btn-bd: transparent;
-  color: var(--accent-fg);
-}
-.btn[data-magnetic] {
-  will-change: transform;
-}
-/* Press: a quick physical dip (independent `scale`, so it composes with the
-   magnetic `transform`). */
-.btn {
-  transition:
-    color var(--dur-2) var(--ease-out),
-    border-color var(--dur-2) var(--ease-out),
-    background-color var(--dur-2) var(--ease-out),
-    scale var(--dur-2) var(--ease-spring);
-}
-.btn:active {
-  scale: 0.965;
-  transition-duration: 90ms;
-}
+.btn:active,
 .link:active,
 .tag:active {
   scale: 0.97;
@@ -489,31 +355,19 @@ i {
   padding-block: 0.2em;
   color: var(--fg);
 }
-.link::before,
-.link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
+.link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 0.28em;
+  transition: text-decoration-color 160ms ease;
 }
-.link::before {
-  background: currentColor;
-  opacity: 0.28;
-}
-.link::after {
-  background: var(--accent);
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform var(--dur-3) var(--ease-out);
-}
-.link:hover::after,
-.link:focus-visible::after {
-  transform: scaleX(1);
+.link:hover {
+  text-decoration-color: currentColor;
 }
 .link .icon {
-  transition: transform var(--dur-3) var(--ease-spring);
+  transition: transform 200ms var(--ease-out-quart);
 }
 .link:hover .icon--arrow-up-right,
 .link:focus-visible .icon--arrow-up-right {
@@ -534,7 +388,7 @@ i {
   flex: none;
   stroke: currentColor;
   fill: none;
-  stroke-width: 1.5;
+  stroke-width: 1.75;
   stroke-linecap: square;
   vector-effect: non-scaling-stroke;
 }
@@ -550,13 +404,11 @@ i {
 .tag {
   display: inline-flex;
   align-items: center;
-  min-height: 1.75rem;
-  padding: 0 0.6rem;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-pill);
-  font-family: var(--ff-mono);
+  min-height: 2rem;
+  padding: 0 0.7rem;
+  border-radius: var(--r-1);
+  background: var(--bg-2);
   font-size: var(--t-mono-sm);
-  letter-spacing: 0.04em;
   color: var(--fg-2);
   white-space: nowrap;
 }
@@ -597,198 +449,24 @@ i {
   }
 }
 
-/* ── Motion vocabulary ─────────────────────────────────────────────────────
-   Two mechanisms, both progressive (content is visible without JS, and under
-   reduced motion everything simply shows):
-
-   1. Scroll reveals — scripts/motion.ts adds html.js-reveal, then .is-in to
-      each [data-reveal-group] (or standalone [data-r]) as it enters. Inside a
-      group, children declare a verb and a delay, so a section enters as a
-      choreographed sequence instead of everything fading the same way:
-        data-r="rise"   body copy: lift + fade
-        data-r="fade"   opacity only
-        data-r="lines"  headings: each .mask-line rises out of its mask, tilted
-        data-r="wipe"   images: clip-path unveil while the image settles 1.14→1
-        data-r="rule"   hairlines draw left → right (an engineering drawing)
-        data-r="pop"    small tokens spring in
-        data-r="tilt"   windows swing up into place in 3D
-      style="--d: 240ms" sets the delay within the group.
-
-   2. Page-load entrances — [data-enter="…"] plays once on load via CSS alone
-      (same verbs), starting at opacity .001 so LCP still counts the paint. */
-
-/* Legacy alias: [data-reveal] behaves like a standalone rise/lines/fade. */
-html.js-reveal [data-reveal]:not(.is-in) {
-  opacity: 0;
-  translate: 0 1.5rem;
-}
-html.js-reveal [data-reveal] {
-  transition:
-    opacity var(--dur-4) var(--ease-out),
-    translate var(--dur-4) var(--ease-out);
-  transition-delay: calc(var(--i, 0) * var(--stagger));
-}
-html.js-reveal [data-reveal='fade']:not(.is-in) {
-  translate: none;
-}
-
+/* ── Motion ────────────────────────────────────────────────────────────────
+   The lens is the one thing here that performs. Everything else holds still
+   and answers when it's used. [data-enter] is a short settle on page load. */
 .mask-line {
   display: block;
-  overflow: clip;
-  overflow-clip-margin: 0.14em;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
 }
-.mask-line > span {
-  display: inline-block;
-  transform-origin: 0 100%;
-}
-html.js-reveal [data-reveal='lines']:not(.is-in) {
-  opacity: 1;
-  translate: none;
-}
-html.js-reveal [data-reveal='lines'] .mask-line > span,
-html.js-reveal [data-r='lines'] .mask-line > span {
-  transition:
-    translate var(--dur-4) var(--ease-out),
-    rotate var(--dur-4) var(--ease-out);
-  transition-delay: calc(var(--d, 0ms) + var(--l, 0) * 80ms + var(--i, 0) * var(--stagger));
-}
-html.js-reveal [data-reveal='lines']:not(.is-in) .mask-line > span,
-html.js-reveal [data-r='lines']:not(.is-in, .is-in *) .mask-line > span {
-  translate: 0 108%;
-  rotate: 3deg;
-}
-
-/* Group verbs */
-html.js-reveal [data-r] {
-  transition-delay: var(--d, 0ms);
-}
-html.js-reveal [data-r='rise'],
-html.js-reveal [data-r='fade'] {
-  transition-property: opacity, translate;
-  transition-duration: 900ms;
-  transition-timing-function: var(--ease-out);
-}
-html.js-reveal [data-r='rise']:not(.is-in, .is-in *) {
-  opacity: 0;
-  translate: 0 1.25rem;
-}
-html.js-reveal [data-r='fade']:not(.is-in, .is-in *) {
-  opacity: 0;
-}
-html.js-reveal [data-r='pop'] {
-  transition-property: opacity, scale;
-  transition-duration: 700ms, 800ms;
-  transition-timing-function: var(--ease-out), var(--ease-pop);
-}
-html.js-reveal [data-r='pop']:not(.is-in, .is-in *) {
-  opacity: 0;
-  scale: 0.8;
-}
-html.js-reveal [data-r='rule'] {
-  transform-origin: 0 50%;
-  transition: scale 1100ms var(--ease-in-out) var(--d, 0ms);
-}
-html.js-reveal [data-r='rule']:not(.is-in, .is-in *) {
-  scale: 0 1;
-}
-html.js-reveal [data-r='wipe'] {
-  transition: clip-path var(--dur-5) var(--ease-in-out) var(--d, 0ms);
-}
-html.js-reveal [data-r='wipe'] [data-wipe-inner] {
-  transition: scale 1800ms var(--ease-out) var(--d, 0ms);
-}
-html.js-reveal [data-r='wipe']:not(.is-in, .is-in *) {
-  clip-path: inset(0 0 100% 0);
-}
-html.js-reveal [data-r='wipe']:not(.is-in, .is-in *) [data-wipe-inner] {
-  scale: 1.14;
-}
-html.js-reveal [data-r='tilt'] {
-  transform-origin: 50% 100%;
-  transition:
-    opacity 700ms var(--ease-out) var(--d, 0ms),
-    translate 1300ms var(--ease-out) var(--d, 0ms),
-    rotate 1300ms var(--ease-out) var(--d, 0ms);
-}
-html.js-reveal [data-r='tilt']:not(.is-in, .is-in *) {
-  opacity: 0;
-  translate: 0 12% 0;
-  rotate: x 22deg;
-}
-
-/* Page-load entrances (CSS only) */
 [data-enter] {
-  animation-duration: 1100ms;
-  animation-timing-function: var(--ease-out);
-  animation-fill-mode: both;
-  animation-delay: var(--d, 0ms);
+  animation: enter 500ms var(--ease-out) both;
 }
-[data-enter='rise'] {
-  animation-name: enter-rise;
-}
-[data-enter='fade'] {
-  animation-name: enter-fade;
-}
-[data-enter='wipe'] {
-  animation-name: enter-wipe;
-  animation-duration: var(--dur-5);
-  animation-timing-function: var(--ease-in-out);
-}
-[data-enter='rule'] {
-  animation-name: enter-rule;
-  animation-timing-function: var(--ease-in-out);
-  transform-origin: 0 50%;
-}
-[data-enter='lines'] .mask-line > span {
-  animation: enter-line 1100ms var(--ease-out) both;
-  animation-delay: calc(var(--d, 0ms) + var(--l, 0) * 90ms);
-}
-@keyframes enter-rise {
+@keyframes enter {
   from {
     opacity: 0.001;
-    translate: 0 1.25rem;
+    translate: 0 0.75rem;
   }
 }
-@keyframes enter-fade {
-  from {
-    opacity: 0.001;
-  }
-}
-@keyframes enter-wipe {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-}
-@keyframes enter-rule {
-  from {
-    scale: 0 1;
-  }
-}
-@keyframes enter-line {
-  from {
-    translate: 0 108%;
-    rotate: 3deg;
-    opacity: 0.001;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  html.js-reveal [data-reveal],
-  html.js-reveal [data-reveal] .mask-line > span,
-  html.js-reveal [data-r],
-  html.js-reveal [data-r] :is(img, [data-wipe-inner], .mask-line > span) {
-    opacity: 1 !important;
-    translate: none !important;
-    rotate: none !important;
-    scale: none !important;
-    clip-path: none !important;
-    transition: none !important;
-  }
-  [data-enter],
-  [data-enter] .mask-line > span {
-    animation: none !important;
+  [data-enter] {
+    animation: none;
   }
 }
 
@@ -800,43 +478,13 @@ html.js-img img {
   transition: opacity 700ms var(--ease-out);
 }
 
-/* ── Cross-document view transitions (Chrome / Edge / Safari; others just
-   navigate). A curtain: the new page rises over the old one, which settles
-   back and dims; the new page's own [data-enter] choreography plays as it
-   arrives. (No shared-element morphs: a case study's cover starts below the
-   fold, so a card morphing into it would slide off screen.) ─────────── */
+/* ── Page changes: a quick crossfade ───────────────────────────────────── */
 @view-transition {
   navigation: auto;
 }
-::view-transition-old(root) {
-  animation: vt-settle 720ms var(--ease-in-out) both;
-}
+::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: vt-curtain 720ms var(--ease-in-out) both;
-}
-@keyframes vt-settle {
-  to {
-    opacity: 0.35;
-    scale: 0.965;
-    translate: 0 -2%;
-  }
-}
-@keyframes vt-curtain {
-  from {
-    clip-path: inset(100% 0 0 0);
-    translate: 0 6%;
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    translate: 0 0;
-  }
-}
-::view-transition-group(*) {
-  animation-duration: 760ms;
-  animation-timing-function: var(--ease-in-out);
-}
-::view-transition-group(root) {
-  animation: none;
+  animation-duration: 180ms;
 }
 /* The theme / x-ray switch runs its own circular reveal (scripts/theme.ts),
    so the curtain is disabled while it plays. */
@@ -872,30 +520,9 @@ html.js-img img {
     color-scheme: light !important;
   }
   html,
-  body {
+  body,
+  .ink {
     background: #fff !important;
-  }
-  /* Everything that reveals on scroll is simply shown. The reveal states
-     are qualified with html.js-reveal and :not(.is-in), so these rules are
-     anchored on the root id (<html id="top">) to outrank them. */
-  #top [data-reveal],
-  #top [data-reveal] .mask-line > span,
-  #top [data-r],
-  #top [data-r] *,
-  #top [data-enter],
-  #top [data-enter] .mask-line > span {
-    opacity: 1 !important;
-    /* Individual properties only: adding a transform declaration here makes
-       the minifier merge these into it, which leaves the reveal offsets
-       (set with translate/rotate) in place. */
-    translate: none !important;
-    rotate: none !important;
-    scale: none !important;
-    clip-path: none !important;
-    animation: none !important;
-    /* switching to print would otherwise start the reveal transitions, and
-       the page would be captured mid-slide */
-    transition: none !important;
   }
   /* Chrome and decoration: navigation, skip link, lenses, the form, the
      route and packet, outline numerals and ink-sheet textures. */
@@ -914,11 +541,7 @@ html.js-img img {
   .nf__ring,
   .sm__route,
   .sm__filters,
-  .cs-head__num,
-  .cs-next__num,
   .cs-next__arrow,
-  .scene__num,
-  .scene__light,
   .contact__copy,
   .hero__local,
   .footer__hint,
@@ -928,18 +551,11 @@ html.js-img img {
   .footer__top {
     display: none !important;
   }
-  .ink::before,
-  .ink::after {
-    display: none !important;
-  }
   /* Filled buttons lose their fill on paper; print them as outlines. */
   .btn {
     --btn-bg: transparent !important;
     --btn-fg: var(--fg) !important;
     --btn-bd: var(--fg) !important;
-  }
-  .btn::before {
-    display: none !important;
   }
   /* Keep related things together on a page; never split a heading (its
      masked lines would be clipped at the page edge). */
@@ -963,44 +579,4 @@ html.js-img img {
   .sm__layer {
     break-inside: avoid;
   }
-}
-
-/* ── Cursor badge (scripts/interactions.ts) ───────────────────────────── */
-html.has-cursor [data-cursor] {
-  cursor: none;
-}
-.cursor-badge {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: var(--z-cursor);
-  pointer-events: none;
-  width: 0;
-  height: 0;
-}
-.cursor-badge__label {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: grid;
-  place-items: center;
-  width: 5.5rem;
-  height: 5.5rem;
-  margin: -2.75rem 0 0 -2.75rem;
-  border-radius: 50%;
-  background: var(--fg);
-  color: var(--on-fg);
-  font-family: var(--ff-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  scale: 0;
-  transition: scale 420ms var(--ease-pop);
-}
-.cursor-badge.is-on .cursor-badge__label {
-  scale: 1;
-}
-.cursor-badge.is-down .cursor-badge__label {
-  scale: 0.86;
-  transition-duration: 120ms;
 }

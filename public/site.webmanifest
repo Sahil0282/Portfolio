@@ -3,8 +3,8 @@
   "short_name": "Sahil Dhawane",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#f2efe8",
-  "theme_color": "#f2efe8",
+  "background_color": "#15181a",
+  "theme_color": "#15181a",
   "icons": [
     {
       "src": "/icon-192.png",

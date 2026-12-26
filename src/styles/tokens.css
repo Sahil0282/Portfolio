@@ -8,20 +8,26 @@
 :root {
   color-scheme: light dark;
 
-  /* ── Color ─────────────────────────────────────────────────────────────── */
-  --bg: light-dark(#f2efe8, #100f0d);
-  --bg-2: light-dark(#e9e5db, #191815);
-  --bg-3: light-dark(#dfdacd, #24221e);
-  --fg: light-dark(#16140f, #ede9e0);
-  --fg-2: light-dark(#4a463e, #bdb8ac);
-  --fg-3: light-dark(#6b665c, #928c81);
-  --line: light-dark(#d6d1c5, #2a2824);
-  --line-2: light-dark(#bdb6a7, #3d3a34);
-  --accent: light-dark(#e0421f, #ff5c3d);
-  --accent-fg: light-dark(#b5331a, #ff6e52);
-  --ok: light-dark(#2d6e45, #6fcf97);
-  --on-fg: light-dark(#f2efe8, #100f0d); /* text on an --fg fill */
-  --glow: light-dark(rgb(224 66 31 / 0.16), rgb(255 92 61 / 0.14));
+  /* ── Color ───────────────────────────────────────────────────────────────
+     A studio: cool, even grey by day, graphite by night, so the only colour on
+     the page is the work itself. One signal, orange, means the same thing in
+     every project: this is what the tool found. */
+  --signal: #ff8a3c;
+  --bg: light-dark(#e9ecee, #131517);
+  --bg-2: light-dark(#dde2e5, #1e2225);
+  --bg-3: light-dark(#d0d7db, #2a2f33);
+  --fg: light-dark(#15181a, #eef1f2);
+  --fg-2: light-dark(#3f474c, #c0c7cb);
+  --fg-3: light-dark(#555e64, #9aa3a9);
+  --line: light-dark(#cbd2d6, #2b3034);
+  --line-2: light-dark(#8f9aa1, #566067);
+  --accent: var(--signal);
+  --accent-fg: light-dark(#9c3a06, #ff9d5c); /* accent as text */
+  --on-accent: #24120a;
+  --focus: light-dark(#15181a, #ff9d5c);
+  --ok: light-dark(#1d6b3f, #7fd9a4);
+  --bad: light-dark(#a8231b, #ff9b8f);
+  --on-fg: light-dark(#ffffff, #131517); /* text on an --fg fill */
 
   /* X-ray furniture (drawn on an inverted surface) */
   --x-grid: color-mix(in srgb, var(--fg) 7%, transparent);
@@ -29,7 +35,7 @@
   --x-label: color-mix(in srgb, var(--fg) 62%, transparent);
   --x-box: color-mix(in srgb, var(--fg) 30%, transparent);
 
-  --selection: color-mix(in srgb, var(--accent) 30%, transparent);
+  --selection: var(--signal);
 
   /* Per-project identity: see .p-scope below. */
   --p: var(--accent);
@@ -37,30 +43,32 @@
   /* ── Type ──────────────────────────────────────────────────────────────── */
   /* --font-text / --font-display / --font-mono are defined by Astro's <Font>
      component (with metric-matched fallbacks). These are safety nets. */
-  --ff-text: var(--font-text, Georgia, serif);
-  --ff-display: var(--font-display, Georgia, serif);
+  /* Mona Sans: normal width to read, set wide (116%) for headings.
+     JetBrains Mono is for code only. */
+  --ff-text: var(--font-text, 'Helvetica Neue', Arial, sans-serif);
+  --ff-display: var(--ff-text);
   --ff-mono: var(--font-mono, ui-monospace, 'SFMono-Regular', Menlo, monospace);
 
-  --t-mega: clamp(3.1rem, 0.6rem + 8.4vw, 9.5rem);
-  --t-display: clamp(2.75rem, 1.05rem + 5vw, 6.5rem);
-  --t-h2: clamp(2.25rem, 1.4rem + 3vw, 4.25rem);
-  --t-h3: clamp(1.5rem, 1.3rem + 0.7vw, 2rem);
-  --t-lead: clamp(1.25rem, 1.12rem + 0.5vw, 1.625rem);
+  --t-mega: clamp(2.25rem, 0.6rem + 6.3vw, 7rem);
+  --t-display: clamp(2.1rem, 1.3rem + 2.7vw, 4rem);
+  --t-h2: clamp(1.8rem, 1.3rem + 1.6vw, 2.75rem);
+  --t-h3: clamp(1.3rem, 1.2rem + 0.4vw, 1.6rem);
+  --t-lead: clamp(1.1875rem, 1.1rem + 0.36vw, 1.4375rem);
   --t-body: clamp(1.0625rem, 1.03rem + 0.12vw, 1.125rem);
-  --t-small: 0.9375rem;
-  --t-mono: 0.75rem;
-  --t-mono-lg: 0.875rem;
-  --t-mono-sm: 0.6875rem;
+  --t-small: 1rem;
+  --t-mono: 0.9375rem;
+  --t-mono-lg: 0.9375rem;
+  --t-mono-sm: 0.875rem;
 
-  --lh-mega: 0.9;
-  --lh-tight: 0.96;
-  --lh-heading: 1.04;
-  --lh-lead: 1.4;
+  --lh-mega: 1;
+  --lh-tight: 1.02;
+  --lh-heading: 1.08;
+  --lh-lead: 1.45;
   --lh-body: 1.6;
-  --track-mono: 0.06em;
-  --track-mega: -0.042em;
-  --track-display: -0.032em;
-  --track-h2: -0.022em;
+  --track-mono: 0;
+  --track-mega: -0.05em;
+  --track-display: -0.045em;
+  --track-h2: -0.04em;
 
   /* ── Space ─────────────────────────────────────────────────────────────── */
   --s-1: 0.25rem;
@@ -74,7 +82,7 @@
   --s-9: 6rem;
   --s-10: 8rem;
   --s-11: 11rem;
-  --section: clamp(6rem, 12vw, 11rem);
+  --section: clamp(5rem, 9.5vw, 9rem);
 
   /* ── Grid ──────────────────────────────────────────────────────────────── */
   --margin: clamp(1.25rem, 5vw, 5rem);
@@ -83,8 +91,8 @@
   --measure: 68ch;
 
   /* ── Shape ─────────────────────────────────────────────────────────────── */
-  --r-1: 2px;
-  --r-2: 4px;
+  --r-1: 5px;
+  --r-2: 9px;
   --r-3: 10px; /* app windows: real screens have rounded corners */
   --r-pill: 999px;
   --hair: 1px solid var(--line);
@@ -100,29 +108,14 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo: arrivals */
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1); /* UI settles */
   --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1); /* wipes, page turns */
-  --ease-emph: cubic-bezier(0.2, 0, 0, 1); /* decisive, no float */
-  --ease-spring: linear(
-    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%,
-    1.061 22.4%, 1.075 25.5%, 1.064 29.3%, 1.017 38.2%, 0.997 42.9%, 0.989 48.6%,
-    1.001 69.4%, 1
-  );
-  --ease-pop: linear(
-    0, 0.013 0.6%, 0.05 1.2%, 0.2 2.5%, 0.747 7.3%, 0.931 9.7%, 1.064 12.6%,
-    1.132 15.8%, 1.144 17.6%, 1.133 19.8%, 1.058 25.4%, 1.008 30.9%, 0.984 36.8%,
-    0.983 42.9%, 1.001 60.4%, 1
-  );
   --dur-1: 150ms;
   --dur-2: 280ms;
-  --dur-3: 560ms;
-  --dur-4: 1000ms;
-  --dur-5: 1400ms;
-  --stagger: 70ms;
+  --dur-3: 360ms;
+  --dur-4: 700ms;
 
   --z-nav: 50;
-  --z-cursor: 70;
   --z-overlay: 80;
   --z-hud: 90;
-  --z-grain: 95;
 }
 
 /* Per-project identity. An element sets --p (one hex from the project's front
@@ -134,23 +127,9 @@
   --p-soft: color-mix(in oklab, var(--p) 12%, var(--bg));
   --p-mid: color-mix(in oklab, var(--p) 32%, var(--bg));
   --p-line: color-mix(in oklab, var(--p) 45%, var(--bg));
-  --p-ink: var(--accent-fg);
+  --p-ink: var(--fg);
+  --p-strong: var(--fg);
   --p-bright: var(--p);
-  --p-strong: var(--p);
-}
-@supports (color: oklch(from red l c h)) {
-  :root,
-  .p-scope {
-    /* Text-safe project colour: darker on paper, lighter on ink. */
-    --p-ink: light-dark(
-      oklch(from var(--p) calc(min(l, 0.62) - 0.2) c h),
-      oklch(from var(--p) calc(min(max(l, 0.55) + 0.18, 0.84)) calc(c * 0.85) h)
-    );
-    --p-bright: light-dark(var(--p), oklch(from var(--p) calc(l + 0.12) c h));
-    /* Graphics that carry meaning (lines, markers, filled controls): never
-       lighter than L 0.6 on paper, so even saffron clears 3:1. */
-    --p-strong: light-dark(oklch(from var(--p) min(l, 0.6) c h), var(--p-bright));
-  }
 }
 
 :root[data-theme='light'] {
@@ -168,33 +147,16 @@
   color-scheme: light;
 }
 
-/* Surfaces that are "x-ray" by nature (the hero lens) invert relative to the
-   page. In whole-page X-ray mode the page is already inverted, so they match. */
-.invert {
-  color-scheme: dark;
-}
-:root[data-theme='dark'] .invert {
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .invert {
-    color-scheme: light;
-  }
-}
-:root[data-xray] .invert {
-  color-scheme: inherit;
-}
-
 /* "Increase contrast" (macOS / iOS / Windows): secondary text, meta text and
    rules step up to strong contrast. Hierarchy still reads through size,
    weight and face, so nothing is lost. Ink chapters get the same treatment
    in base.css. */
 @media (prefers-contrast: more) {
   :root {
-    --fg-2: light-dark(#322f29, #dad5ca);
-    --fg-3: light-dark(#4a463e, #c2bcb0);
-    --line: light-dark(#a8a194, #57524a);
-    --line-2: light-dark(#7d776b, #7a7469);
+    --fg-2: light-dark(#23292d, #e2e7ea);
+    --fg-3: light-dark(#3a4247, #cdd4d8);
+    --line: light-dark(#7d888f, #6b757c);
+    --line-2: light-dark(#555e64, #929ca3);
   }
 }
 
@@ -204,7 +166,5 @@
     --dur-2: 0ms;
     --dur-3: 0ms;
     --dur-4: 0ms;
-    --dur-5: 0ms;
-    --stagger: 0ms;
-  }
+    }
 }

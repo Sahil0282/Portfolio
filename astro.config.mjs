@@ -34,26 +34,11 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Newsreader',
+      name: 'Mona Sans',
       cssVariable: '--font-text',
-      fallbacks: ['Georgia', 'serif'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
       options: {
-        variants: [
-          { src: [`${fontDir}/newsreader-text.woff2`], weight: '400 600', style: 'normal' },
-          { src: [`${fontDir}/newsreader-text-italic.woff2`], weight: '400', style: 'italic' },
-        ],
-      },
-    },
-    {
-      provider: fontProviders.local(),
-      name: 'Newsreader Display',
-      cssVariable: '--font-display',
-      fallbacks: ['Georgia', 'serif'],
-      options: {
-        variants: [
-          { src: [`${fontDir}/newsreader-display.woff2`], weight: '400', style: 'normal' },
-          { src: [`${fontDir}/newsreader-display-italic.woff2`], weight: '400', style: 'italic' },
-        ],
+        variants: [{ src: [`${fontDir}/mona.woff2`], weight: '400 700', stretch: '100% 116%', style: 'normal' }],
       },
     },
     {

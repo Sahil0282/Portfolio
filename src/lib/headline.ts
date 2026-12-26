@@ -2,7 +2,7 @@
  * The lens headline typesetter.
  *
  * At build time we lay out a short headline word by word from the real glyph
- * outlines of Newsreader (display optical size), and emit:
+ * outlines of Mona Sans, set wide, and emit:
  *   - one <path> per unique glyph (the filled "surface" and the x-ray outline
  *     both <use> it, so the two layers are geometrically identical),
  *   - the glyph's TrueType control polygon and its on-/off-curve points,
@@ -13,15 +13,15 @@
  * Units: font units (2000/em), y pointing down (SVG), baseline at y = 0.
  */
 import type { Font, Glyph } from 'opentype.js';
-import { displayItalic, displayRoman, pathData, r1 } from './fonts';
+import { display, pathData, r1 } from './fonts';
 
-export type Segment = { text: string; italic?: boolean; break?: boolean };
+export type Segment = { text: string; break?: boolean };
 
 /** The line box, in font units: 1560 above the baseline, 480 below (1.02em). */
 export const ASC = 1560;
 export const DESC = 480;
-/** Display tracking: −0.008em. */
-const TRACK = -16;
+/** Display tracking: −0.045em. */
+const TRACK = -90;
 
 export type GlyphDef = {
   id: string; // e.g. "r71" (roman glyph index 71)
@@ -34,7 +34,6 @@ export type GlyphDef = {
 
 export type Word = {
   text: string;
-  italic: boolean;
   /** Advance width in font units (kerning + tracking applied). */
   units: number;
   /** Width in em. */
@@ -65,25 +64,23 @@ export function typeset(segments: Segment[]): Headline {
   const hit = cache.get(key);
   if (hit) return hit;
 
-  const roman = displayRoman();
-  const italic = displayItalic();
+  const roman = display();
   const upm = roman.unitsPerEm;
   const defs = new Map<string, GlyphDef>();
   const words: Word[] = [];
 
   for (const seg of segments) {
-    const font = seg.italic ? italic : roman;
-    const prefix = seg.italic ? 'i' : 'r';
+    const font = roman;
+    const prefix = 'r';
     const parts = seg.text.trim().split(/\s+/);
     parts.forEach((text, i) => {
       const w = setWord(font, prefix, text, defs);
-      w.italic = !!seg.italic;
       w.breakAfter = !!seg.break && i === parts.length - 1;
       words.push(w);
     });
   }
 
-  const spaceUnits = roman.charToGlyph(' ').advanceWidth + TRACK;
+  const spaceUnits = roman.charToGlyph(' ').advanceWidth * 0.72 + TRACK;
   const space = spaceUnits / upm;
 
   // Longest explicit line (for fit-to-width sizing). Every word carries a
@@ -133,7 +130,6 @@ function setWord(font: Font, prefix: string, text: string, defs: Map<string, Gly
   });
   return {
     text,
-    italic: false,
     units: r1(x),
     em: r4(x / font.unitsPerEm),
     glyphs: placed,
