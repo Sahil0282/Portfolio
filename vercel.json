@@ -16,6 +16,14 @@
     {
       "source": "/natter/(.*)",
       "destination": "https://natter-chat-delta.vercel.app/natter/$1"
+    },
+    {
+      "source": "/road-rakshak",
+      "destination": "https://road-rakshak-ten.vercel.app/road-rakshak"
+    },
+    {
+      "source": "/road-rakshak/(.*)",
+      "destination": "https://road-rakshak-ten.vercel.app/road-rakshak/$1"
     }
   ],
   "headers": [
@@ -30,6 +38,15 @@
     },
     {
       "source": "/natter/(.*)",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "source": "/road-rakshak/(.*)",
       "headers": [
         {
           "key": "x-vercel-enable-rewrite-caching",

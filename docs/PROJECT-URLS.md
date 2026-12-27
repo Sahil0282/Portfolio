@@ -10,13 +10,20 @@ Visitors stay on `www.sahildhawane.in` the whole time.
 | --- | --- | --- | --- |
 | `/` | Portfolio | `Sahil0282/Portfolio` | Vercel, project `portfolio` |
 | `/repo-explorer` | RepoExplorer | `Sahil0282/repo-explorer` | Vercel, `repo-explorer-one.vercel.app`; its API stays on Render |
+| `/road-rakshak` | RoadRakshak | `Sahil0282/RoadRakshak`, a fork of the team's `VedantChandore/RoadRakshak` | Vercel, `road-rakshak-ten.vercel.app` |
 | `/natter` | Natter | `Sahil0282/flutter_chat_app` | Vercel, `natter-chat-delta.vercel.app`; its data stays in Firebase |
 
 `sahildhawane.in` redirects to `www.sahildhawane.in`. DNS is untouched.
 
-Not on the map, because nothing is running to send people to: RoadRakshak and
-FaceAi (their old Vercel addresses are gone), Ticker (its server on Render is
-suspended), LayerForge (a command-line tool) and SwipeClean (an iPhone app).
+RoadRakshak is a team project, and the team's own copy at
+`road-rakshak-three.vercel.app` belongs to a teammate's Vercel account. This domain
+uses a separate copy, from Sahil's fork, because that one is ours to set up: the
+team's expects a whole domain to itself. The two do not affect each other. To take
+in the team's later changes, sync the fork on GitHub; it deploys by itself.
+
+Not on the map, because nothing is running to send people to: FaceAi (its old
+Vercel address is gone), Ticker (its server on Render is suspended), LayerForge
+(a command-line tool) and SwipeClean (an iPhone app).
 
 ## How it works
 
@@ -33,6 +40,7 @@ The same files answer at the project's own address too, so old links still work.
 | Project | Where its path is set | Its own address |
 | --- | --- | --- |
 | RepoExplorer | `frontend/src/lib/base.js` (the build folder, the router and shared links follow it) | `frontend/vercel.json` sends everything to its page |
+| RoadRakshak | `road-health-system/src/lib/base.ts` (Next.js `basePath`, data files and API calls follow it) | `next.config.ts` redirects the root to the path |
 | Natter | `scripts/vercel-build.sh` (`--base-href /natter/` and the build folder) | `vercel.json` sends the root into the folder |
 
 RepoExplorer's API only answers to sites it knows. `CORS_ORIGIN` on the Render
@@ -48,7 +56,9 @@ Pick a short lowercase path, say `my-app`.
 - *Vite (React, Vue):* set `base: '/my-app/'` and `build.outDir: 'dist/my-app'`
   in `vite.config.js`, give the router `basename="/my-app"`, and use this
   `vercel.json`: `{ "rewrites": [{ "source": "/(.*)", "destination": "/my-app/index.html" }] }`
-- *Next.js:* set `basePath: '/my-app'` in `next.config.js`. Nothing else.
+- *Next.js:* set `basePath: '/my-app'` in `next.config.js`. That covers pages and
+  its own files, but not a `fetch('/api/...')` or `fetch('/data.json')` written by
+  hand: put the path in front of those.
 - *Flutter:* build with `--base-href /my-app/` into a folder called `my-app`.
 - *Astro:* set `base: '/my-app'`.
 - *Plain HTML:* put the files in a folder called `my-app`.

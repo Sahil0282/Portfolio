@@ -17,6 +17,9 @@ stack:
   - scikit-learn
   - Gemini 2.5 Flash
 links:
+  - label: Live demo
+    href: https://www.sahildhawane.in/road-rakshak
+    note: Real roads, demo data for their condition. The map takes a few seconds to load.
   - label: Team repo on GitHub
     href: https://github.com/VedantChandore/RoadRakshak
 metrics:

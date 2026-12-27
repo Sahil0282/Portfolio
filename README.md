@@ -110,9 +110,10 @@ A side project's working part goes in `src/components/pocket/` instead, drawn in
 
 ### Put a hosted project under this domain
 
-`www.sahildhawane.in/repo-explorer` and `/natter` are separate projects with their
-own repositories, passed on by `vercel.json`. The map, how it works, how to add
-one and how to undo it are in [docs/PROJECT-URLS.md](docs/PROJECT-URLS.md).
+`www.sahildhawane.in/repo-explorer`, `/road-rakshak` and `/natter` are separate
+projects with their own repositories, passed on by `vercel.json`. The map, how it
+works, how to add one and how to undo it are in
+[docs/PROJECT-URLS.md](docs/PROJECT-URLS.md).
 
 ### Add a skill
 
