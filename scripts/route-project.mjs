@@ -22,7 +22,7 @@ if (own.has(path)) stop(`/${path} already belongs to the portfolio. Pick another
 
 const file = 'vercel.json';
 const config = JSON.parse(readFileSync(file, 'utf8'));
-const mine = (r) => r.source === `/${path}` || r.source === `/${path}/:path*`;
+const mine = (r) => r.source.split('/')[1] === path;
 config.rewrites = (config.rewrites ?? []).filter((r) => !mine(r));
 config.headers = (config.headers ?? []).filter((r) => !mine(r));
 
@@ -36,10 +36,11 @@ if (target !== '--remove') {
   if (origin.protocol !== 'https:') stop('The address has to start with https://');
   config.rewrites.push(
     { source: `/${path}`, destination: `${origin.origin}/${path}` },
-    { source: `/${path}/:path*`, destination: `${origin.origin}/${path}/:path*` },
+    // (.*) and not :path*, which Vercel doesn't match when only a slash follows.
+    { source: `/${path}/(.*)`, destination: `${origin.origin}/${path}/$1` },
   );
   // Always ask the project itself, so a new deploy of it shows at once.
-  config.headers.push({ source: `/${path}/:path*`, headers: [{ key: 'x-vercel-enable-rewrite-caching', value: '0' }] });
+  config.headers.push({ source: `/${path}/(.*)`, headers: [{ key: 'x-vercel-enable-rewrite-caching', value: '0' }] });
 }
 writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
 console.log(target === '--remove' ? `/${path} removed.` : `/${path} now goes to ${target}. Test it on a preview before merging.`);

@@ -108,11 +108,11 @@ test.describe('projects under this domain', () => {
     expect(paths.length).toBeGreaterThan(0);
     for (const p of paths) {
       const to = Object.fromEntries(rewrites.filter((r) => r.source.split('/')[1] === p).map((r) => [r.source, new URL(r.destination)]));
-      expect(Object.keys(to).sort()).toEqual([`/${p}`, `/${p}/:path*`]);
+      expect(Object.keys(to).sort()).toEqual([`/${p}`, `/${p}/(.*)`]); // ":path*" would miss the bare slash
       expect(to[`/${p}`].protocol).toBe('https:');
       expect(to[`/${p}`].pathname).toBe(`/${p}`);
-      expect(to[`/${p}/:path*`].href).toBe(`${to[`/${p}`].href}/:path*`);
-      expect(headers.map((h) => h.source)).toContain(`/${p}/:path*`);
+      expect(to[`/${p}/(.*)`].href).toBe(`${to[`/${p}`].href}/$1`);
+      expect(headers.map((h) => h.source)).toContain(`/${p}/(.*)`);
     }
   });
 
@@ -566,11 +566,19 @@ test.describe('interactions', () => {
     await turn(page, IDS.length, 0.05);
     const chat = page.locator('[data-nt]');
     const send = chat.getByRole('button', { name: 'Send the next message' });
+    // Each state only lasts a moment, so they are written down as they come.
+    await chat.evaluate((el) => {
+      const seen: string[] = ((window as any).__states = []);
+      new MutationObserver(() => {
+        const now = el.querySelector('.nt__row:last-child .nt__state')?.textContent ?? '';
+        if (now && seen.at(-1) !== now) seen.push(now);
+      }).observe(el, { subtree: true, childList: true, characterData: true });
+    });
     await send.click();
     const mine = chat.locator('.nt__row').last();
     await expect(mine).toContainText('perfect. bring an appetite');
-    await expect(mine.locator('.nt__state')).toHaveText('Sending…');
     await expect(mine.locator('.nt__state')).toHaveText('Seen');
+    expect((await page.evaluate(() => (window as any).__states as string[])).slice(-3)).toEqual(['Sending…', 'Sent', 'Seen']);
     await expect(send).toBeEnabled();
     await send.click();
     await expect(chat.locator('.nt__state')).toHaveCount(1);

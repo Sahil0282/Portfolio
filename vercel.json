@@ -6,21 +6,21 @@
       "destination": "https://repo-explorer-one.vercel.app/repo-explorer"
     },
     {
-      "source": "/repo-explorer/:path*",
-      "destination": "https://repo-explorer-one.vercel.app/repo-explorer/:path*"
+      "source": "/repo-explorer/(.*)",
+      "destination": "https://repo-explorer-one.vercel.app/repo-explorer/$1"
     },
     {
       "source": "/natter",
       "destination": "https://natter-chat-delta.vercel.app/natter"
     },
     {
-      "source": "/natter/:path*",
-      "destination": "https://natter-chat-delta.vercel.app/natter/:path*"
+      "source": "/natter/(.*)",
+      "destination": "https://natter-chat-delta.vercel.app/natter/$1"
     }
   ],
   "headers": [
     {
-      "source": "/repo-explorer/:path*",
+      "source": "/repo-explorer/(.*)",
       "headers": [
         {
           "key": "x-vercel-enable-rewrite-caching",
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "source": "/natter/:path*",
+      "source": "/natter/(.*)",
       "headers": [
         {
           "key": "x-vercel-enable-rewrite-caching",
