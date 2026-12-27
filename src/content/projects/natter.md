@@ -21,7 +21,7 @@ stack:
   - GitHub Actions
 links:
   - label: Live demo
-    href: https://natter-chat-delta.vercel.app
+    href: https://www.sahildhawane.in/natter
     note: Create an account, then search for a friend’s username.
   - label: Source on GitHub
     href: https://github.com/Sahil0282/flutter_chat_app

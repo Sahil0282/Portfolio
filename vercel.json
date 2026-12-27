@@ -1,0 +1,41 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/repo-explorer",
+      "destination": "https://repo-explorer-one.vercel.app/repo-explorer"
+    },
+    {
+      "source": "/repo-explorer/:path*",
+      "destination": "https://repo-explorer-one.vercel.app/repo-explorer/:path*"
+    },
+    {
+      "source": "/natter",
+      "destination": "https://natter-chat-delta.vercel.app/natter"
+    },
+    {
+      "source": "/natter/:path*",
+      "destination": "https://natter-chat-delta.vercel.app/natter/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/repo-explorer/:path*",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "source": "/natter/:path*",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "0"
+        }
+      ]
+    }
+  ]
+}

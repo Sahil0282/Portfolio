@@ -22,7 +22,7 @@ stack:
   - Gemini API
 links:
   - label: Live demo
-    href: https://repo-explorer-one.vercel.app
+    href: https://www.sahildhawane.in/repo-explorer
     note: Runs on a free-tier server, so the first visit can take about a minute to wake it.
     wake: https://repo-explorer-backend.onrender.com/api/wake
   - label: Source on GitHub

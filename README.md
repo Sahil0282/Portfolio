@@ -108,6 +108,12 @@ server on, to photograph it for the hero.
 A side project's working part goes in `src/components/pocket/` instead, drawn in
 `cqw` for a phone-shaped box, and tall screenshots go under `phones:`.
 
+### Put a hosted project under this domain
+
+`www.sahildhawane.in/repo-explorer` and `/natter` are separate projects with their
+own repositories, passed on by `vercel.json`. The map, how it works, how to add
+one and how to undo it are in [docs/PROJECT-URLS.md](docs/PROJECT-URLS.md).
+
 ### Add a skill
 
 Add one line under its group in `stack`, in `src/data/profile.ts`:

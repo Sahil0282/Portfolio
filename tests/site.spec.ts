@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -96,6 +97,41 @@ test.describe('every page', () => {
     expect(res?.status()).toBe(404);
     await expect(page.locator('h1')).toContainText('opaque');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  });
+});
+
+test.describe('projects under this domain', () => {
+  const { rewrites, headers } = JSON.parse(readFileSync('vercel.json', 'utf8')) as { rewrites: { source: string; destination: string }[]; headers: { source: string }[] };
+  const paths = [...new Set(rewrites.map((r) => r.source.split('/')[1]))];
+
+  test('each path is passed on whole, and to the same path there', () => {
+    expect(paths.length).toBeGreaterThan(0);
+    for (const p of paths) {
+      const to = Object.fromEntries(rewrites.filter((r) => r.source.split('/')[1] === p).map((r) => [r.source, new URL(r.destination)]));
+      expect(Object.keys(to).sort()).toEqual([`/${p}`, `/${p}/:path*`]);
+      expect(to[`/${p}`].protocol).toBe('https:');
+      expect(to[`/${p}`].pathname).toBe(`/${p}`);
+      expect(to[`/${p}/:path*`].href).toBe(`${to[`/${p}`].href}/:path*`);
+      expect(headers.map((h) => h.source)).toContain(`/${p}/:path*`);
+    }
+  });
+
+  test('no path hides a page or a file of the portfolio', () => {
+    // Vercel serves its own files first, so a clash would hide the project.
+    for (const p of paths) for (const own of [`dist/${p}`, `dist/${p}.html`, `public/${p}`]) expect(existsSync(own), own).toBe(false);
+  });
+
+  test('every link into this domain leads to a page or a project', async ({ page, request }) => {
+    for (const path of PAGES) {
+      await page.goto(path);
+      for (const href of await page.$$eval('a[href^="https://www.sahildhawane.in/"]', (as) => as.map((a) => (a as HTMLAnchorElement).href))) {
+        const { pathname } = new URL(href);
+        if (!paths.includes(pathname.split('/')[1])) expect((await request.get(pathname)).status(), href).toBe(200);
+      }
+      // Nobody is sent to an address that now has a path here.
+      const old = rewrites.map((r) => new URL(r.destination).hostname);
+      expect(await page.$$eval('a[href]', (as, old) => as.map((a) => (a as HTMLAnchorElement).hostname).filter((h) => old.includes(h)), old)).toEqual([]);
+    }
   });
 });
 
